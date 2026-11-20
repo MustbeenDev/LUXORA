@@ -1,0 +1,44 @@
+import { ChevronRight } from 'lucide-react';
+import { Link, useNavigate } from 'react-router';
+import { useShop } from '../../hooks/useShop';
+import { getCategoryLabel } from '../../utils/product';
+
+const Separator = () => <ChevronRight className="h-3 w-3 shrink-0 text-muted/60" aria-hidden="true" />;
+
+export default function ProductBreadcrumb({ product }) {
+  const { applyQuickAction } = useShop();
+  const navigate = useNavigate();
+
+  const openCategory = () => {
+    applyQuickAction({ type: 'category', value: product.category });
+    navigate('/', { state: { scrollTo: 'products' } });
+  };
+
+  return (
+    <nav aria-label="Breadcrumb" className="py-4 lg:py-5">
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted">
+        <li>
+          <Link to="/" className="hover:text-ink">
+            Home
+          </Link>
+        </li>
+        <Separator />
+        <li>
+          <Link to="/#products" className="hover:text-ink">
+            Shop
+          </Link>
+        </li>
+        <Separator />
+        <li>
+          <button type="button" onClick={openCategory} className="hover:text-ink">
+            {getCategoryLabel(product.category)}
+          </button>
+        </li>
+        <Separator />
+        <li aria-current="page" className="font-medium text-ink">
+          {product.name}
+        </li>
+      </ol>
+    </nav>
+  );
+}

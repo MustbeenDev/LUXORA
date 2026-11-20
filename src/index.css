@@ -1,0 +1,97 @@
+
+@import "tailwindcss";
+
+/* Fonts — Gilda Display (headings / logo) + Inter (body). Must stay above the Tailwind import. */
+@import url("https://fonts.googleapis.com/css2?family=Gilda+Display&family=Inter:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+/* Brand palette — single source of truth. Do not change these values. */
+:root {
+  --bg-primary: #F7F4EE;
+  --bg-secondary: #EAE3D7;
+  --text-primary: #24231F;
+  --text-secondary: #77736A;
+  --accent-olive: #65734E;
+  --accent-gold: #B99562;
+  --border-color: #DED7CB;
+  --card-bg: #FFFFFF;
+}
+
+/* Palette ko Tailwind classes banata hai: bg-page, bg-sand, text-ink, text-muted, bg-olive, text-gold, border-line, bg-card */
+@theme inline {
+  --color-page: var(--bg-primary);
+  --color-sand: var(--bg-secondary);
+  --color-ink: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-olive: var(--accent-olive);
+  --color-gold: var(--accent-gold);
+  --color-line: var(--border-color);
+  --color-card: var(--card-bg);
+}
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Gilda Display", Georgia, "Times New Roman", serif;
+
+  --breakpoint-xs: 30rem;
+  --breakpoint-wide: 85rem;
+  --breakpoint-3xl: 95rem;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: "Inter", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  a {
+    transition: all 0.3s ease;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  ::selection {
+    background-color: var(--accent-gold);
+    color: var(--card-bg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-olive);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
