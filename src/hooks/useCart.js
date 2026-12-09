@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
-import { getDefaultFinish, getFinishLabel } from '../utils/product';
+import { getFinishLabel, getDefaultFinish } from '../utils/product';
+import { getEffectivePrice } from '../utils/offers';
 import { usePersistentState } from './usePersistentState';
 
 /** One cart line per product + finish, e.g. "2:beige". */
@@ -35,18 +36,28 @@ export function useCart(products, { initialCart = [], initialWishlist = [] } = {
     (productId, quantity = 1, finish) => {
       const product = productById.get(productId);
       if (!product) return;
+      const stockQuantity = Number.isInteger(product.stockQuantity) ? product.stockQuantity : (product.inStock ? 25 : 0);
+      if (!product.inStock || stockQuantity <= 0) return;
+
       const chosenFinish = finish ?? getDefaultFinish(product);
       const key = getCartKey(productId, chosenFinish);
 
       setCartEntries((prev) => {
         const entries = prev.map(normalize).filter(Boolean);
+        const existingTotal = entries
+          .filter((entry) => entry.id === productId)
+          .reduce((sum, entry) => sum + entry.quantity, 0);
         const existing = entries.find((entry) => entry.key === key);
+        const requested = Math.max(1, Math.floor(Number(quantity) || 1));
+        const allowedQuantity = Math.min(requested, Math.max(0, stockQuantity - existingTotal));
+        if (allowedQuantity <= 0) return entries;
+
         if (existing) {
           return entries.map((entry) =>
-            entry.key === key ? { ...entry, quantity: entry.quantity + quantity } : entry,
+            entry.key === key ? { ...entry, quantity: entry.quantity + allowedQuantity } : entry,
           );
         }
-        return [...entries, { id: productId, finish: chosenFinish, quantity, key }];
+        return [...entries, { id: productId, finish: chosenFinish, quantity: allowedQuantity, key }];
       });
     },
     [productById, normalize, setCartEntries],
@@ -56,12 +67,20 @@ export function useCart(products, { initialCart = [], initialWishlist = [] } = {
     (key, quantity) => {
       setCartEntries((prev) => {
         const entries = prev.map(normalize).filter(Boolean);
+        const target = entries.find((entry) => entry.key === key);
+        if (!target) return entries;
+        const product = productById.get(target.id);
+        const stockQuantity = Number.isInteger(product?.stockQuantity) ? product.stockQuantity : (product?.inStock ? 25 : 0);
+        const othersTotal = entries
+          .filter((entry) => entry.id === target.id && entry.key !== key)
+          .reduce((sum, entry) => sum + entry.quantity, 0);
+        const allowed = Math.max(1, Math.min(stockQuantity - othersTotal, quantity));
         return quantity <= 0
           ? entries.filter((entry) => entry.key !== key)
-          : entries.map((entry) => (entry.key === key ? { ...entry, quantity } : entry));
+          : entries.map((entry) => (entry.key === key ? { ...entry, quantity: allowed } : entry));
       });
     },
-    [normalize, setCartEntries],
+    [normalize, productById, setCartEntries],
   );
 
   const removeFromCart = useCallback(
@@ -97,7 +116,7 @@ export function useCart(products, { initialCart = [], initialWishlist = [] } = {
     () => ({
       cartItems,
       cartCount: cartItems.reduce((sum, item) => sum + item.quantity, 0),
-      cartSubtotal: cartItems.reduce((sum, item) => sum + item.quantity * item.product.price, 0),
+      cartSubtotal: cartItems.reduce((sum, item) => sum + item.quantity * getEffectivePrice(item.product), 0),
       addToCart,
       updateQuantity,
       removeFromCart,

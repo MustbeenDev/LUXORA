@@ -69,7 +69,10 @@ export default function PriceRangeSlider({ value, onChange }) {
         aria-live="polite"
       >
         <span>{formatWholePrice(minValue)}</span>
-        <span>{formatWholePrice(maxValue)}</span>
+        <span>
+          {formatWholePrice(maxValue)}
+          {maxValue >= max && '+'}
+        </span>
       </div>
     </div>
   );

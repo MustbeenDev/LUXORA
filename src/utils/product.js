@@ -42,9 +42,23 @@ export const getGalleryImages = (product) => {
   );
 };
 
+/**
+ * Size (cm), weight (kg) and finishes. Values saved on the product itself (admin panel)
+ * win over PRODUCT_SPECS in src/data/productDetails.js.
+ */
+export function getProductSpecs(product) {
+  const specs = PRODUCT_SPECS[product.id] ?? {};
+  const own = (field) => Object.hasOwn(product, field);
+  return {
+    size: own('size') ? product.size : (specs.size ?? null),
+    weight: own('weight') ? product.weight : (specs.weight ?? null),
+    finishes: product.finishes?.length ? product.finishes : (specs.finishes ?? [product.color]),
+  };
+}
+
 /** Finish options for a product as full COLOR_OPTIONS objects (first = default). */
 export const getFinishOptions = (product) => {
-  const values = PRODUCT_SPECS[product.id]?.finishes ?? [product.color];
+  const values = getProductSpecs(product).finishes;
   return values
     .map((value) => COLOR_OPTIONS.find((option) => option.value === value))
     .filter(Boolean);
@@ -68,7 +82,7 @@ export const getDeliveryWindow = (weightKg = 0, from = new Date()) => {
 
 /** Everything the product page needs beyond the basic product record. */
 export function getProductDetails(product) {
-  const specs = PRODUCT_SPECS[product.id] ?? {};
+  const specs = getProductSpecs(product);
   const category = CATEGORY_DETAILS[product.category] ?? {};
   const size = specs.size ?? null;
 
@@ -90,7 +104,7 @@ export function getProductDetails(product) {
     assembly: category.assembly ?? 'Delivered ready to use.',
     warrantyYears: category.warrantyYears ?? 1,
     care,
-    deliveryWindow: getDeliveryWindow(specs.weight),
+    deliveryWindow: getDeliveryWindow(specs.weight ?? 0),
   };
 }
 

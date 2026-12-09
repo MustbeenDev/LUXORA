@@ -2,6 +2,7 @@
  * Checkout settings: countries, provinces, delivery methods, payment methods, card brands.
  * ⚠️ Sample values — adjust to the places you deliver and the payment partners you use.
  */
+import { STORE_SETTINGS } from './storeSettings';
 
 export const COUNTRIES = [
   { value: 'PK', label: 'Pakistan' },
@@ -29,33 +30,34 @@ export const PK_PROVINCES = [
 
 /**
  * Delivery methods. Standard uses the cart rule (free over the threshold, otherwise SHIPPING_RATE).
+ * The Express price comes from Admin → Settings.
  * days: [min, max] business days used for the estimated delivery date.
  */
 export const DELIVERY_METHODS = [
   { id: 'standard', label: 'Standard Delivery', days: [5, 9], price: null },
-  { id: 'express', label: 'Express Delivery', days: [2, 4], price: 35 },
+  { id: 'express', label: 'Express Delivery', days: [2, 4], price: STORE_SETTINGS.delivery.expressRate },
 ];
 
 /**
- * Payment methods.
- * 👉 These are front-end only. Before going live, connect each one to your payment provider
- *    (card gateway, JazzCash / Easypaisa merchant APIs). Card details are never stored by this site.
+ * Payment methods. Card, JazzCash and Easypaisa are paid on the payment page (LUXORA Pay, the store's
+ * test gateway — src/data/testPayments.js); Cash on Delivery is paid at the door.
+ * 👉 Keep in step with PAYMENT_METHODS in server/src/data/storeOptions.js.
  */
 export const PAYMENT_METHODS = [
   {
     id: 'card',
     label: 'Debit / Credit Card',
-    description: 'Visa, Mastercard, American Express, UnionPay, Discover & JCB',
+    description: 'Visa, Mastercard, American Express, UnionPay, Discover & JCB — secure payment page',
   },
   {
     id: 'jazzcash',
     label: 'JazzCash',
-    description: 'Pay from your JazzCash mobile account',
+    description: 'Approve the payment in your JazzCash app',
   },
   {
     id: 'easypaisa',
     label: 'Easypaisa',
-    description: 'Pay from your Easypaisa mobile account',
+    description: 'Approve the payment in your Easypaisa app',
   },
   {
     id: 'cod',
@@ -67,7 +69,7 @@ export const PAYMENT_METHODS = [
 export const DEFAULT_PAYMENT_METHOD = 'card';
 
 /**
- * Card brands detected from the first digits of the number.
+ * Card brands detected from the first digits of the number (used on the payment page).
  * gaps: where spaces go when formatting (Amex is 4-6-5, the others 4-4-4-4…).
  */
 export const CARD_BRANDS = [

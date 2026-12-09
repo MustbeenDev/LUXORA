@@ -1,0 +1,5 @@
+[
+  {"code":"WELCOME15","type":"percent","value":15,"minSubtotal":0,"description":"15% off your first order","active":true,"expiresAt":null,"showInCart":true},
+  {"code":"SAVE50","type":"fixed","value":50,"minSubtotal":500,"description":"$50 off orders over $500","active":true,"expiresAt":null,"showInCart":false},
+  {"code":"FREESHIP","type":"shipping","value":0,"minSubtotal":0,"description":"Free delivery on any order","active":true,"expiresAt":null,"showInCart":false}
+]

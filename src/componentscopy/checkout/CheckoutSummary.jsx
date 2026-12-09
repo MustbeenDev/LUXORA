@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChevronDown, ShoppingBag } from 'lucide-react';
 import { useShop } from '../../hooks/useShop';
 import { formatPrice } from '../../utils/format';
+import { getEffectivePrice } from '../../utils/offers';
 import CouponForm from '../cart/CouponForm';
 import ImageWithFallback from '../common/ImageWithFallback';
 
@@ -68,7 +69,7 @@ export default function CheckoutSummary({ shipping, total }) {
                 <p className="text-[11.5px] text-muted">Finish: {item.finishLabel}</p>
               </div>
               <span className="shrink-0 text-[13px] font-semibold text-ink">
-                {formatPrice(item.product.price * item.quantity)}
+                {formatPrice(getEffectivePrice(item.product) * item.quantity)}
               </span>
             </li>
           ))}

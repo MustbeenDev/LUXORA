@@ -1,4 +1,5 @@
 import { Heart, ShoppingCart, X } from 'lucide-react';
+import { Link } from 'react-router';
 import { useShop } from '../../hooks/useShop';
 import { formatPrice } from '../../utils/format';
 import HeaderPanel from './HeaderPanel';
@@ -8,7 +9,22 @@ export default function WishlistPanel({ onClose }) {
   const { wishlistItems, wishlistCount, toggleWishlist, addToCart } = useShop();
 
   return (
-    <HeaderPanel title="Wishlist" count={wishlistCount} onClose={onClose}>
+    <HeaderPanel
+      title="Wishlist"
+      count={wishlistCount}
+      onClose={onClose}
+      footer={
+        wishlistItems.length ? (
+          <Link
+            to="/wishlist"
+            onClick={onClose}
+            className="flex h-9 items-center justify-center rounded-md border border-ink text-[12px] font-semibold text-ink hover:bg-ink hover:text-white"
+          >
+            View Wishlist
+          </Link>
+        ) : null
+      }
+    >
       {wishlistItems.length === 0 ? (
         <div className="flex flex-col items-center px-6 py-10 text-center">
           <Heart className="mb-3 h-8 w-8 text-line" strokeWidth={1.5} />

@@ -4,8 +4,10 @@ import { useLocation, useNavigate } from 'react-router';
 import { NAV_LINKS } from '../../data/siteConfig';
 import { useClickOutside } from '../../hooks/useClickOutside';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { useAuth } from '../../hooks/useAuth';
 import { useShop } from '../../hooks/useShop';
 import { scrollToSection } from '../../utils/scroll';
+import AccountPanel from './AccountPanel';
 import CartPanel from './CartPanel';
 import Container from './Container';
 import Logo from './Logo';
@@ -15,7 +17,7 @@ import { navLinkClasses } from './navStyles';
 import SearchBar from './SearchBar';
 import WishlistPanel from './WishlistPanel';
 
-function HeaderIconButton({ label, count, onClick, expanded, className = '', children }) {
+function HeaderIconButton({ label, count, onClick, expanded, indicator = false, className = '', children }) {
   return (
     <button
       type="button"
@@ -25,6 +27,9 @@ function HeaderIconButton({ label, count, onClick, expanded, className = '', chi
       className={`relative flex h-9 w-9 items-center justify-center rounded-full text-ink hover:bg-page hover:text-olive ${className}`}
     >
       {children}
+      {indicator && (
+        <span className="absolute bottom-1 right-1 h-2 w-2 rounded-full bg-olive ring-2 ring-card" aria-hidden="true" />
+      )}
       {count > 0 && (
         <span className="absolute right-0 top-0.5 flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-olive px-1 text-[9px] font-semibold leading-none text-white ring-2 ring-card">
           {count > 99 ? '99+' : count}
@@ -39,17 +44,29 @@ export default function Navbar() {
     cartCount,
     wishlistCount,
     applyQuickAction,
-    activePanel: openPanel, // 'cart' | 'wishlist' | null (shared so pages can open the cart)
+    activePanel: openPanel, // 'account' | 'cart' | 'wishlist' | null (shared so pages can open the cart)
     setActivePanel: setOpenPanel,
   } = useShop();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const [activeLink, setActiveLink] = useState('home');
+  const [activeLink, setActiveLink] = useState('shop');
+  const [activeDropdownItem, setActiveDropdownItem] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const panelRef = useRef(null);
 
-  // Product pages belong to "Shop" in the menu.
-  const currentLink = pathname === '/' ? activeLink : pathname.startsWith('/product') ? 'shop' : null;
+  // Which menu item is underlined: Shop/Collections on "/shop", Shop on product pages,
+  // otherwise the link whose `path` matches the page — including pages inside it (/blog/…).
+  const getCurrentLink = () => {
+    if (pathname === '/shop') return activeLink === 'collections' ? 'collections' : 'shop';
+    if (pathname.startsWith('/product')) return 'shop';
+    const match = NAV_LINKS.find(
+      (link) => link.path === pathname || (link.path && link.path !== '/' && pathname.startsWith(`${link.path}/`)),
+    );
+    return match?.id ?? null;
+  };
+  const currentLink = getCurrentLink();
+
   useClickOutside(panelRef, () => setOpenPanel(null), Boolean(openPanel));
   useLockBodyScroll(mobileOpen);
 
@@ -60,11 +77,17 @@ export default function Navbar() {
     if (child?.action) applyQuickAction(child.action);
     setMobileOpen(false);
 
-    // The footer exists on every page; everything else lives on the shop page ("/").
-    if (link.target === 'footer' || pathname === '/') {
-      scrollToSection(link.target);
+    // Links without a page yet scroll to the footer, which is on every page.
+    if (!link.path) {
+      scrollToSection(link.target ?? 'footer');
+      return;
+    }
+
+    // Already on that page → just scroll; otherwise open it (Shop links land on the products).
+    if (pathname === link.path) {
+      scrollToSection(link.target ?? 'top');
     } else {
-      navigate('/', { state: { scrollTo: link.target } });
+      navigate(link.path, link.target ? { state: { scrollTo: link.target } } : undefined);
     }
   };
 
@@ -83,6 +106,8 @@ export default function Navbar() {
                     link={link}
                     active={currentLink === link.id}
                     onSelect={handleNavigate}
+                    activeItem={activeDropdownItem}
+                    onActiveItemChange={setActiveDropdownItem}
                   />
                 ) : (
                   <button
@@ -100,10 +125,16 @@ export default function Navbar() {
         </nav>
 
         <div className="flex items-center gap-3 xl:gap-[18px]">
-          <SearchBar className="hidden w-[180px] lg:block xl:w-[204px]" />
+          <SearchBar className="hidden w-[216px] lg:block xl:w-[245px]" />
 
           <div ref={panelRef} className="relative flex items-center gap-0.5 sm:gap-3">
-            <HeaderIconButton label="Account" className="hidden sm:flex">
+            <HeaderIconButton
+              label={user ? `Account: ${user.firstName}` : 'Account'}
+              expanded={openPanel === 'account'}
+              onClick={() => togglePanel('account')}
+              indicator={Boolean(user)}
+              className="hidden sm:flex"
+            >
               <User className="h-[22px] w-[22px]" strokeWidth={1.6} />
             </HeaderIconButton>
 
@@ -125,6 +156,7 @@ export default function Navbar() {
               <ShoppingCart className="h-[22px] w-[22px]" strokeWidth={1.6} />
             </HeaderIconButton>
 
+            {openPanel === 'account' && <AccountPanel onClose={() => setOpenPanel(null)} />}
             {openPanel === 'wishlist' && <WishlistPanel onClose={() => setOpenPanel(null)} />}
             {openPanel === 'cart' && <CartPanel onClose={() => setOpenPanel(null)} />}
           </div>
@@ -145,8 +177,12 @@ export default function Navbar() {
       <MobileMenu
         open={mobileOpen}
         activeLink={currentLink}
+        activeItem={activeDropdownItem}
+        onActiveItemChange={setActiveDropdownItem}
         onNavigate={handleNavigate}
-        onClose={() => setMobileOpen(false)}
+        onClose={() => {
+          setMobileOpen(false);
+        }}
       />
     </header>
   );

@@ -7,6 +7,8 @@ import FinishSelector from './FinishSelector';
 import QuantitySelector from './QuantitySelector';
 import ShareButtons from './ShareButtons';
 import { StarDisplay } from './StarRating';
+import OfferCountdown from '../common/OfferCountdown';
+import { getEffectivePrice, getOfferDiscountPercent, getOfferStatus, isOfferActive } from '../../utils/offers';
 
 function Perk({ icon: Icon, title, children }) {
   return (
@@ -36,8 +38,15 @@ export default function ProductInfo({
   ctaRef,
 }) {
   const onSale = isOnSale(product);
-  const savingsPercent = onSale ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
+  const activeOffer = isOfferActive(product);
+  const offerStatus = getOfferStatus(product.offer);
+  const savingsPercent = activeOffer ? getOfferDiscountPercent(product) : (onSale ? Math.round((1 - product.price / product.oldPrice) * 100) : 0);
   const materials = getMaterialLabels(product);
+  const effectivePrice = getEffectivePrice(product);
+  const stockQuantity = Number.isInteger(product.stockQuantity)
+    ? product.stockQuantity
+    : (product.inStock ? 25 : 0);
+  const isAvailable = product.inStock !== false && stockQuantity > 0;
 
   return (
     <div className="flex flex-col">
@@ -49,10 +58,12 @@ export default function ProductInfo({
       {/* Rating */}
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
         <StarDisplay value={reviewSummary.average} />
-        <span className="text-muted">
-          {reviewSummary.count
-            ? `${reviewSummary.average.toFixed(1)} · ${reviewSummary.count} review${reviewSummary.count > 1 ? 's' : ''}`
-            : 'No reviews yet'}
+        {/* Empty for a moment while the reviews load from the server. */}
+        <span className="min-w-[90px] text-muted">
+          {!reviewSummary.loading &&
+            (reviewSummary.count
+              ? `${reviewSummary.average.toFixed(1)} · ${reviewSummary.count} review${reviewSummary.count > 1 ? 's' : ''}`
+              : 'No reviews yet')}
         </span>
         <button
           type="button"
@@ -65,17 +76,22 @@ export default function ProductInfo({
 
       {/* Price */}
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <span className="text-[26px] font-bold leading-none text-ink">{formatPrice(product.price)}</span>
-        {onSale && (
+        <span className="text-[26px] font-bold leading-none text-ink">{formatPrice(activeOffer ? getEffectivePrice(product) : product.price)}</span>
+        {(activeOffer || onSale) && (
           <>
             <span className="text-[16px] text-muted line-through">
               <span className="sr-only">Was </span>
-              {formatPrice(product.oldPrice)}
+              {formatPrice(activeOffer ? product.price : product.oldPrice)}
             </span>
             <span className="inline-flex h-6 items-center rounded-full bg-gold px-2.5 text-[11.5px] font-semibold text-white">
               Save {savingsPercent}%
             </span>
           </>
+        )}
+        {activeOffer && (
+          <div className="flex items-center gap-2">
+            <OfferCountdown className="text-olive" offer={product.offer} />
+          </div>
         )}
       </div>
       <p className="mt-2 text-[12px] text-muted">
@@ -95,9 +111,10 @@ export default function ProductInfo({
         <QuantitySelector
           value={quantity}
           onChange={onQuantityChange}
-          disabled={!product.inStock}
+          max={stockQuantity}
+          disabled={!isAvailable}
         />
-        {product.inStock ? (
+        {isAvailable ? (
           <button
             type="button"
             onClick={onAddToCart}
@@ -136,11 +153,11 @@ export default function ProductInfo({
 
       <p className="mt-3 flex items-center gap-2 text-[12.5px]">
         <span
-          className={`h-2 w-2 rounded-full ${product.inStock ? 'bg-olive' : 'bg-muted/50'}`}
+          className={`h-2 w-2 rounded-full ${isAvailable ? 'bg-olive' : 'bg-muted/50'}`}
           aria-hidden="true"
         />
-        <span className={product.inStock ? 'text-olive' : 'text-muted'}>
-          {product.inStock ? 'In stock — ready to ship' : 'Currently out of stock'}
+        <span className={isAvailable ? 'text-olive' : 'text-muted'}>
+          {isAvailable ? `In stock — ${stockQuantity} available` : 'Currently out of stock'}
         </span>
       </p>
 
@@ -173,6 +190,22 @@ export default function ProductInfo({
       <div className="mt-6 border-t border-line pt-5">
         <ShareButtons title={product.name} />
       </div>
+      {activeOffer && (
+        <div className="mt-4 rounded-md border border-line bg-[#F7F4EE] p-4">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#8B2F2F]">
+            {product.offer.title || 'Limited-Time Offer'}
+          </p>
+          {product.offer.description && <p className="mt-1 text-[12.5px] text-muted">{product.offer.description}</p>}
+          <p className="mt-2 text-[12.5px] text-ink">Limited-time offer — shop before it ends.</p>
+          <div className="mt-3"><OfferCountdown offer={product.offer} /></div>
+        </div>
+      )}
+      {offerStatus === 'upcoming' && (
+        <div className="mt-4 rounded-md border border-gold/30 bg-gold/10 p-4">
+          <p className="text-[12.5px] font-medium text-ink">Starts {new Date(product.offer.startAt).toLocaleString()}</p>
+          <OfferCountdown offer={product.offer} />
+        </div>
+      )}
     </div>
   );
 }

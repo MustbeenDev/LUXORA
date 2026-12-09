@@ -1,125 +1,23 @@
-import { Banknote, CreditCard, Lock, Smartphone, Wallet } from 'lucide-react';
+import { Banknote, CreditCard, ShieldCheck, Smartphone, Wallet } from 'lucide-react';
 import { CARD_BRANDS, PAYMENT_METHODS } from '../../data/checkoutOptions';
-import {
-  detectCardBrand,
-  formatCardNumber,
-  formatExpiry,
-  formatWalletNumber,
-} from '../../utils/checkout';
+import { GATEWAY_NAME } from '../../data/testPayments';
 import { formatPrice } from '../../utils/format';
-import { CheckoutSection, TextField } from './FormFields';
+import { CheckoutSection } from './FormFields';
 
 const ICONS = { card: CreditCard, jazzcash: Smartphone, easypaisa: Wallet, cod: Banknote };
 
-/** Small text badges for the accepted card networks; the detected one is highlighted. */
-function CardBrandBadges({ activeId }) {
+/** What happens after "Continue to Payment" — the details are entered on the payment page, not here. */
+function NextStep({ children }) {
   return (
-    <ul className="flex flex-wrap gap-1.5" aria-label="Accepted cards">
-      {CARD_BRANDS.map((brand) => (
-        <li
-          key={brand.id}
-          className={`rounded border px-1.5 py-0.5 text-[10.5px] font-semibold tracking-wide transition-colors ${
-            activeId === brand.id
-              ? 'border-ink bg-ink text-white'
-              : activeId
-                ? 'border-line text-muted/50'
-                : 'border-line text-muted'
-          }`}
-        >
-          {brand.short}
-        </li>
-      ))}
-    </ul>
+    <p className="flex items-start gap-2.5 text-[13px] leading-relaxed text-muted">
+      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-olive" />
+      <span>{children}</span>
+    </p>
   );
 }
 
-function CardForm({ form, errors, onChange }) {
-  const brand = detectCardBrand(form.cardNumber);
-
-  return (
-    <div className="space-y-4">
-      <CardBrandBadges activeId={brand?.id} />
-      <TextField
-        name="cardNumber"
-        label="Card number"
-        value={form.cardNumber}
-        error={errors.cardNumber}
-        onChange={(event) => onChange('cardNumber', formatCardNumber(event.target.value))}
-        inputMode="numeric"
-        autoComplete="cc-number"
-        placeholder="1234 5678 9012 3456"
-        trailing={
-          brand ? (
-            <span className="rounded bg-sand px-2 py-0.5 text-[11px] font-semibold text-ink">{brand.short}</span>
-          ) : (
-            <CreditCard className="h-4 w-4 text-muted" />
-          )
-        }
-      />
-      <TextField
-        name="cardName"
-        label="Name on card"
-        value={form.cardName}
-        error={errors.cardName}
-        onChange={(event) => onChange('cardName', event.target.value)}
-        autoComplete="cc-name"
-        placeholder="As printed on the card"
-      />
-      <div className="grid grid-cols-2 gap-4">
-        <TextField
-          name="cardExpiry"
-          label="Expiry date"
-          value={form.cardExpiry}
-          error={errors.cardExpiry}
-          onChange={(event) => onChange('cardExpiry', formatExpiry(event.target.value))}
-          inputMode="numeric"
-          autoComplete="cc-exp"
-          placeholder="MM/YY"
-        />
-        <TextField
-          name="cardCvc"
-          label="Security code (CVC)"
-          value={form.cardCvc}
-          error={errors.cardCvc}
-          onChange={(event) =>
-            onChange('cardCvc', event.target.value.replace(/\D/g, '').slice(0, brand?.cvc ?? 4))
-          }
-          inputMode="numeric"
-          autoComplete="cc-csc"
-          placeholder={brand?.cvc === 4 ? '4 digits' : '3 digits'}
-        />
-      </div>
-      <p className="flex items-center gap-2 text-[12px] text-muted">
-        <Lock className="h-3.5 w-3.5 text-olive" />
-        Card details are not stored on this site.
-      </p>
-    </div>
-  );
-}
-
-function WalletForm({ method, form, errors, onChange }) {
-  return (
-    <div className="space-y-3">
-      <TextField
-        name="walletNumber"
-        label={`${method.label} mobile number`}
-        value={form.walletNumber}
-        error={errors.walletNumber}
-        onChange={(event) => onChange('walletNumber', formatWalletNumber(event.target.value))}
-        type="tel"
-        inputMode="numeric"
-        autoComplete="tel"
-        placeholder="03XX-XXXXXXX"
-      />
-      <p className="text-[12px] leading-relaxed text-muted">
-        After you place the order, approve the payment request in your {method.label} app to confirm it.
-      </p>
-    </div>
-  );
-}
-
-/** Step 4: payment method + the matching form. */
-export default function PaymentMethods({ form, errors, onChange, total }) {
+/** Step 4: payment method. Card and mobile-account details are entered on the payment page next. */
+export default function PaymentMethods({ form, onChange, total }) {
   return (
     <CheckoutSection step={4} title="Payment">
       <div className="space-y-3" role="radiogroup" aria-label="Payment method">
@@ -152,9 +50,27 @@ export default function PaymentMethods({ form, errors, onChange, total }) {
 
               {selected && (
                 <div className="border-t border-line px-4 py-4 sm:px-5">
-                  {method.id === 'card' && <CardForm form={form} errors={errors} onChange={onChange} />}
+                  {method.id === 'card' && (
+                    <div className="space-y-3">
+                      <ul className="flex flex-wrap gap-1.5" aria-label="Accepted cards">
+                        {CARD_BRANDS.map((brand) => (
+                          <li key={brand.id} className="rounded border border-line px-1.5 py-0.5 text-[10.5px] font-semibold tracking-wide text-muted">
+                            {brand.short}
+                          </li>
+                        ))}
+                      </ul>
+                      <NextStep>
+                        Next, you’ll enter your card on <span className="font-semibold text-ink">{GATEWAY_NAME}</span>, our
+                        secure payment page, and confirm it with the code your bank sends you. Card details are never saved.
+                      </NextStep>
+                    </div>
+                  )}
                   {(method.id === 'jazzcash' || method.id === 'easypaisa') && (
-                    <WalletForm method={method} form={form} errors={errors} onChange={onChange} />
+                    <NextStep>
+                      Next, enter your {method.label} mobile number on <span className="font-semibold text-ink">{GATEWAY_NAME}</span>{' '}
+                      and approve the payment of <span className="font-semibold text-ink">{formatPrice(total)}</span> in your{' '}
+                      {method.label} app.
+                    </NextStep>
                   )}
                   {method.id === 'cod' && (
                     <p className="text-[13px] leading-relaxed text-muted">

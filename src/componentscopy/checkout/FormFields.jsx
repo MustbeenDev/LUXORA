@@ -24,9 +24,21 @@ export function FieldError({ id, message }) {
   );
 }
 
-/** Labelled text input with an error message. `name` is also used for the element id. */
-export function TextField({ name, label, error, optional = false, className = '', trailing, ...inputProps }) {
-  const id = `checkout-${name}`;
+/**
+ * Labelled text input with an error message.
+ * The element id is `${idPrefix}-${name}` (e.g. "checkout-email"), used for labels and error focus.
+ */
+export function TextField({
+  name,
+  label,
+  error,
+  optional = false,
+  className = '',
+  trailing,
+  idPrefix = 'checkout',
+  ...inputProps
+}) {
+  const id = `${idPrefix}-${name}`;
   return (
     <div className={className}>
       <Label htmlFor={id} label={label} optional={optional} />
@@ -49,8 +61,17 @@ export function TextField({ name, label, error, optional = false, className = ''
 }
 
 /** Labelled native select with a custom chevron. */
-export function SelectField({ name, label, error, options, placeholder, className = '', ...selectProps }) {
-  const id = `checkout-${name}`;
+export function SelectField({
+  name,
+  label,
+  error,
+  options,
+  placeholder,
+  className = '',
+  idPrefix = 'checkout',
+  ...selectProps
+}) {
+  const id = `${idPrefix}-${name}`;
   return (
     <div className={className}>
       <Label htmlFor={id} label={label} />

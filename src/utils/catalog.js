@@ -41,7 +41,8 @@ export function filterProducts(products, filters, searchQuery = '') {
         product.materials.some((material) => filters.materials.includes(material))) &&
       (!filters.colors.length || filters.colors.includes(product.color)) &&
       product.price >= minPrice &&
-      product.price <= maxPrice &&
+      // The top of the slider means "and above", so expensive new products are never hidden.
+      (maxPrice >= PRICE_LIMITS.max || product.price <= maxPrice) &&
       matchesAvailability(product, filters.availability),
   );
 }

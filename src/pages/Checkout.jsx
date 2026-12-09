@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { ArrowLeft, CircleAlert, LoaderCircle, Lock, ShoppingBag } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import AddressForm from '../componentscopy/checkout/AddressForm';
@@ -9,12 +9,13 @@ import PaymentMethods from '../componentscopy/checkout/PaymentMethods';
 import Container from '../componentscopy/common/Container';
 import { DEFAULT_COUNTRY, DEFAULT_PAYMENT_METHOD } from '../data/checkoutOptions';
 import { BRAND } from '../data/siteConfig';
+import { ONLINE_METHODS } from '../data/testPayments';
 import { useShop } from '../hooks/useShop';
-import { buildOrder, getDeliveryCost, validateCheckout } from '../utils/checkout';
+import { buildOrderRequest, getDeliveryCost, validateCheckout } from '../utils/checkout';
 import { formatPrice } from '../utils/format';
 
 const SAVED_INFO_KEY = 'luxora:checkout-info';
-// Only contact + address are remembered — never payment details.
+// Only contact + address are remembered (payment details are entered on the payment page, never here).
 const SAVED_FIELDS = ['email', 'phone', 'firstName', 'lastName', 'address', 'apartment', 'city', 'province', 'postalCode', 'country'];
 
 const INITIAL_FORM = {
@@ -32,14 +33,7 @@ const INITIAL_FORM = {
   saveInfo: true,
   delivery: 'standard',
   payment: DEFAULT_PAYMENT_METHOD,
-  cardNumber: '',
-  cardName: '',
-  cardExpiry: '',
-  cardCvc: '',
-  walletNumber: '',
 };
-
-const PROCESSING_DELAY_MS = 1200;
 
 const pick = (source) =>
   Object.fromEntries(SAVED_FIELDS.filter((field) => typeof source?.[field] === 'string').map((field) => [field, source[field]]));
@@ -70,7 +64,7 @@ function EmptyCheckout() {
       <h2 className="mt-5 font-serif text-[28px] text-ink">Your cart is empty</h2>
       <p className="mt-2 max-w-sm text-[14px] text-muted">Add a few pieces to your cart before checking out.</p>
       <Link
-        to="/#products"
+        to="/shop"
         className="mt-7 inline-flex h-11 items-center gap-2 rounded-md bg-ink px-6 text-[13px] font-semibold text-white hover:bg-olive"
       >
         <ArrowLeft className="h-4 w-4" />
@@ -82,14 +76,12 @@ function EmptyCheckout() {
 
 /** Route: /checkout */
 export default function Checkout() {
-  const { cartItems, cartTotals, placeOrder } = useShop();
+  const { cartItems, cartTotals, placeOrder, refreshShopData } = useShop();
   const navigate = useNavigate();
   const [form, setForm] = useState(() => ({ ...INITIAL_FORM, ...loadSavedInfo() }));
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
-  const timerRef = useRef(null);
-
-  useEffect(() => () => clearTimeout(timerRef.current), []);
+  const [serverError, setServerError] = useState('');
 
   const shipping = getDeliveryCost(form.delivery, cartTotals.shipping);
   const total = Math.round((cartTotals.subtotal - cartTotals.discount + shipping) * 100) / 100;
@@ -106,27 +98,38 @@ export default function Checkout() {
     }
   };
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    const nextErrors = validateCheckout(form);
+  const showErrors = (nextErrors) => {
     setErrors(nextErrors);
-
     const firstInvalid = Object.keys(nextErrors)[0];
-    if (firstInvalid) {
-      const field = document.getElementById(`checkout-${firstInvalid}`);
-      field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      field?.focus({ preventScroll: true });
-      return;
-    }
+    if (!firstInvalid) return false;
+    const field = document.getElementById(`checkout-${firstInvalid}`);
+    field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    field?.focus({ preventScroll: true });
+    return true;
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (submitting || showErrors(validateCheckout(form))) return;
 
     setSubmitting(true);
-    // 👉 Simulated processing. Replace with your payment gateway / order API call.
-    timerRef.current = setTimeout(() => {
-      const order = buildOrder({ form, cartItems, cartTotals });
+    setServerError('');
+    try {
+      // The server prices the order again and saves it. Card, JazzCash and Easypaisa orders then go to
+      // the payment page (LUXORA Pay); Cash on Delivery orders go straight to the confirmation.
+      const { order, payment } = await placeOrder(buildOrderRequest({ form, cartItems, cartTotals, total }));
       rememberInfo(form);
-      placeOrder(order);
-      navigate(`/order/${order.id}`, { replace: true });
-    }, PROCESSING_DELAY_MS);
+      if (payment) navigate(`/pay/${payment.id}`, { replace: true });
+      else navigate(`/order/${order.id}`, { replace: true, state: { order } });
+    } catch (error) {
+      setSubmitting(false);
+      // Problems with a form field are shown under that field; anything else above the button.
+      const fieldErrors = Object.entries(error.fields ?? {}).filter(([name]) => document.getElementById(`checkout-${name}`));
+      if (error.status === 400 && fieldErrors.length) showErrors(Object.fromEntries(fieldErrors));
+      else setServerError(error.message);
+      // Something changed since the page opened (price, stock, coupon): load the latest so the totals are right.
+      if (error.status === 409) refreshShopData().catch(() => {});
+    }
   };
 
   return (
@@ -154,7 +157,14 @@ export default function Checkout() {
               onChange={(value) => handleChange('delivery', value)}
               cartShipping={cartTotals.shipping}
             />
-            <PaymentMethods form={form} errors={errors} onChange={handleChange} total={total} />
+            <PaymentMethods form={form} onChange={handleChange} total={total} />
+
+            {serverError && errorCount === 0 && (
+              <p role="alert" className="flex items-start gap-2 rounded-md border border-gold/40 bg-gold/10 px-4 py-3 text-[13px] text-ink">
+                <CircleAlert className="mt-px h-4 w-4 shrink-0 text-gold" />
+                {serverError}
+              </p>
+            )}
 
             {errorCount > 0 && (
               <p
@@ -179,18 +189,18 @@ export default function Checkout() {
               ) : (
                 <>
                   <Lock className="h-4 w-4" />
-                  Place Order · {formatPrice(total)}
+                  {ONLINE_METHODS.includes(form.payment) ? 'Continue to Payment' : 'Place Order'} · {formatPrice(total)}
                 </>
               )}
             </button>
 
             <p className="text-center text-[12px] text-muted">
               By placing your order you agree to our{' '}
-              <a href="#footer" className="text-ink underline underline-offset-2">
+              <a href="/policies/terms" target="_blank" rel="noreferrer" className="text-ink underline underline-offset-2">
                 Terms &amp; Conditions
               </a>{' '}
               and{' '}
-              <a href="#footer" className="text-ink underline underline-offset-2">
+              <a href="/policies/privacy" target="_blank" rel="noreferrer" className="text-ink underline underline-offset-2">
                 Privacy Policy
               </a>
               .

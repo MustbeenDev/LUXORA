@@ -1,67 +1,6 @@
-import { CARD_BRANDS, COUNTRIES, DELIVERY_METHODS, PAYMENT_METHODS } from '../data/checkoutOptions';
+import { DELIVERY_METHODS } from '../data/checkoutOptions';
 
 const digitsOnly = (value = '') => value.replace(/\D/g, '');
-const roundMoney = (value) => Math.round(value * 100) / 100;
-
-/* ---------------------------------- Cards --------------------------------- */
-
-export const detectCardBrand = (number) => {
-  const digits = digitsOnly(number);
-  return digits ? CARD_BRANDS.find((brand) => brand.pattern.test(digits)) ?? null : null;
-};
-
-/** "4242424242424242" → "4242 4242 4242 4242" (Amex: "3782 822463 10005"). */
-export const formatCardNumber = (value) => {
-  const brand = detectCardBrand(value);
-  const maxLength = brand ? Math.max(...brand.lengths) : 19;
-  const digits = digitsOnly(value).slice(0, maxLength);
-  const gaps = brand?.gaps ?? [4, 8, 12, 16];
-  return digits.split('').reduce((out, digit, index) => (gaps.includes(index) ? `${out} ${digit}` : out + digit), '');
-};
-
-/** Standard checksum used by all major card networks. */
-export const passesLuhn = (number) => {
-  const digits = digitsOnly(number);
-  let sum = 0;
-  let double = false;
-  for (let i = digits.length - 1; i >= 0; i -= 1) {
-    let digit = Number(digits[i]);
-    if (double) {
-      digit *= 2;
-      if (digit > 9) digit -= 9;
-    }
-    sum += digit;
-    double = !double;
-  }
-  return digits.length > 0 && sum % 10 === 0;
-};
-
-/** "0428" → "04/28" */
-export const formatExpiry = (value) => {
-  const digits = digitsOnly(value).slice(0, 4);
-  return digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
-};
-
-const expiryError = (value, now = new Date()) => {
-  const match = /^(\d{2})\/(\d{2})$/.exec(value);
-  if (!match) return 'Enter the expiry date as MM/YY.';
-  const month = Number(match[1]);
-  const year = 2000 + Number(match[2]);
-  if (month < 1 || month > 12) return 'Enter a valid month (01–12).';
-  const endOfMonth = new Date(year, month, 0, 23, 59, 59);
-  if (endOfMonth < now) return 'This card has expired.';
-  return null;
-};
-
-/* ------------------------------ Mobile wallets ----------------------------- */
-
-/** "03001234567" → "0300-1234567" */
-export const formatWalletNumber = (value) => {
-  const digits = digitsOnly(value).slice(0, 11);
-  return digits.length > 4 ? `${digits.slice(0, 4)}-${digits.slice(4)}` : digits;
-};
-
-const isPakistaniMobile = (value) => /^03\d{9}$/.test(digitsOnly(value));
 
 /* -------------------------------- Validation ------------------------------- */
 
@@ -92,29 +31,7 @@ export function validateCheckout(form) {
     errors.postalCode = 'Please enter a valid postal code.';
   }
 
-  // Payment
-  if (form.payment === 'card') {
-    const brand = detectCardBrand(form.cardNumber);
-    const length = digitsOnly(form.cardNumber).length;
-    if (!length) errors.cardNumber = 'Please enter your card number.';
-    else if (!brand) errors.cardNumber = 'This card type is not supported.';
-    else if (!brand.lengths.includes(length) || !passesLuhn(form.cardNumber)) {
-      errors.cardNumber = 'Please check your card number.';
-    }
-    required('cardName', 'Please enter the name on the card.');
-    const expiry = expiryError(form.cardExpiry);
-    if (expiry) errors.cardExpiry = expiry;
-    const cvcLength = brand?.cvc ?? 3;
-    if (digitsOnly(form.cardCvc).length !== cvcLength) {
-      errors.cardCvc = `Enter the ${cvcLength}-digit security code.`;
-    }
-  }
-
-  if (form.payment === 'jazzcash' || form.payment === 'easypaisa') {
-    if (!isPakistaniMobile(form.walletNumber)) {
-      errors.walletNumber = 'Enter an 11-digit mobile number, e.g. 0300-1234567.';
-    }
-  }
+  if (!form.payment) errors.payment = 'Please choose a payment method.';
 
   return errors;
 }
@@ -141,22 +58,13 @@ export const getDeliveryCost = (methodId, cartShipping) => {
   return method.price ?? cartShipping;
 };
 
-export const generateOrderId = () =>
-  `LX-${String(Date.now()).slice(-6)}${Math.floor(Math.random() * 10)}`;
-
 /**
- * Builds the order record saved after "Place Order".
- * Card: only the brand and last 4 digits are kept — never the full number, expiry or CVC.
+ * What "Place Order" sends to the server (POST /api/orders). The server looks up the prices itself;
+ * `expectedTotal` is the total the customer saw, so the order is refused if it would cost something else.
+ * Only the payment method is sent: card and mobile-account details are entered on the payment page.
  */
-export function buildOrder({ form, cartItems, cartTotals }) {
-  const delivery = getDeliveryMethod(form.delivery);
-  const shipping = getDeliveryCost(form.delivery, cartTotals.shipping);
-  const payment = PAYMENT_METHODS.find((method) => method.id === form.payment);
-  const brand = form.payment === 'card' ? detectCardBrand(form.cardNumber) : null;
-
+export function buildOrderRequest({ form, cartItems, cartTotals, total }) {
   return {
-    id: generateOrderId(),
-    createdAt: new Date().toISOString(),
     contact: { email: form.email.trim(), phone: form.phone.trim() },
     shippingAddress: {
       firstName: form.firstName.trim(),
@@ -166,31 +74,13 @@ export function buildOrder({ form, cartItems, cartTotals }) {
       city: form.city.trim(),
       province: form.province.trim(),
       postalCode: form.postalCode.trim(),
-      country: COUNTRIES.find((country) => country.value === form.country)?.label ?? form.country,
+      country: form.country,
     },
     notes: form.notes.trim(),
-    delivery: { id: delivery.id, label: delivery.label, eta: getEtaWindow(delivery.days), cost: shipping },
-    payment: {
-      id: payment.id,
-      label: payment.label,
-      cardBrand: brand?.label ?? null,
-      cardLast4: brand ? digitsOnly(form.cardNumber).slice(-4) : null,
-      walletNumber: form.payment === 'jazzcash' || form.payment === 'easypaisa' ? formatWalletNumber(form.walletNumber) : null,
-    },
-    items: cartItems.map((item) => ({
-      id: item.id,
-      name: item.product.name,
-      image: item.product.image,
-      finishLabel: item.finishLabel,
-      quantity: item.quantity,
-      price: item.product.price,
-    })),
-    totals: {
-      subtotal: cartTotals.subtotal,
-      discount: cartTotals.discount,
-      couponCode: cartTotals.couponActive ? cartTotals.coupon.code : null,
-      shipping,
-      total: roundMoney(cartTotals.subtotal - cartTotals.discount + shipping),
-    },
+    delivery: form.delivery,
+    payment: { id: form.payment },
+    items: cartItems.map((item) => ({ id: item.id, finish: item.finish, quantity: item.quantity })),
+    couponCode: cartTotals.couponActive ? cartTotals.coupon.code : null,
+    expectedTotal: total,
   };
 }

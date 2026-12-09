@@ -1,0 +1,246 @@
+/**
+ * Blog articles (/blog and /blog/:slug).
+ * ⚠️ Sample articles — replace them with your own.
+ *
+ * 👉 IMAGES: /public/images/blog/<slug>.jpg  (landscape, ~1600 × 900)
+ *
+ * `products`: product ids shown under "Shop the Look" (see src/data/products.js).
+ * `content` blocks:
+ *   'text'                         → paragraph
+ *   { heading: '...' }             → section heading
+ *   { list: [...] }                → bullet list   (add `ordered: true` for numbers)
+ *   { quote: '...' }               → pull quote
+ *   { tip: '...' }                 → highlighted tip
+ */
+
+export const BLOG_CATEGORIES = [
+  { value: 'buying-guides', label: 'Buying Guides' },
+  { value: 'styling', label: 'Styling Tips' },
+  { value: 'inspiration', label: 'Inspiration' },
+  { value: 'care', label: 'Care Guides' },
+  { value: 'behind-the-scenes', label: 'Behind the Scenes' },
+];
+
+export const BLOG_POSTS = [
+  {
+    slug: 'how-to-choose-the-right-sofa',
+    title: 'How to Choose the Right Sofa for Your Living Room',
+    excerpt: 'Size, shape, comfort and fabric — everything to think about before you buy the piece you’ll use every day.',
+    category: 'buying-guides',
+    author: 'Luxora Design Studio',
+    date: '2026-11-12',
+    featured: true,
+    image: '/images/blog/how-to-choose-the-right-sofa.jpg',
+    products: [2, 19, 9, 3],
+    content: [
+      'A sofa is usually the biggest piece of furniture in a living room, and the one you use most. Getting it right makes the whole room work. Here is how we help customers choose in our showroom.',
+      { heading: 'Start with the room, not the sofa' },
+      'Measure the wall or area where the sofa will go, then plan the space around it. Leave about 45 cm between the sofa and the coffee table, and at least 90 cm for walkways. Don’t forget doorways, stairs and lifts — the sofa has to get in, too.',
+      { tip: 'Mark the sofa’s footprint on the floor with masking tape and live with it for a day or two. You’ll quickly see if it feels too big or too small.' },
+      { heading: 'Pick the right shape' },
+      {
+        list: [
+          'Two- or three-seater — the easiest fit for smaller rooms and apartments.',
+          'Modular — rearrange the pieces as your home or family changes.',
+          'Curved — softens a room and looks beautiful floating in a larger space.',
+          'Corner or L-shaped — the most seating per square metre, ideal for open-plan rooms.',
+        ],
+      },
+      { heading: 'Think about depth and comfort' },
+      'A seat depth of 55–60 cm suits people who like to sit upright; 65 cm or more is better for lounging and curling up. Feather-blend cushions feel soft and relaxed but need plumping, while foam cushions keep a crisp shape. Try to sit the way you would at home — shoes off, legs up.',
+      { heading: 'Choose a fabric for how you live' },
+      'Tightly woven fabrics stand up best to children and pets. Linen gives a relaxed, lived-in look, bouclé adds texture and velvet brings depth of colour. We compare them in detail in our upholstery fabric guide.',
+      { quote: 'Buy the sofa that suits the life you actually live — not the one in the magazine.' },
+    ],
+  },
+  {
+    slug: 'styling-with-natural-materials',
+    title: 'The Calm Home: Styling With Natural Materials',
+    excerpt: 'Wood, stone, linen and rattan bring warmth and quiet to a room. Here’s how to layer them without it feeling busy.',
+    category: 'inspiration',
+    author: 'Luxora Design Studio',
+    date: '2026-10-29',
+    image: '/images/blog/styling-with-natural-materials.jpg',
+    products: [3, 8, 23, 4],
+    content: [
+      'Natural materials have a way of making a home feel settled. They age well, look different in every light and bring a sense of calm that synthetic finishes rarely match.',
+      { heading: 'Layer textures, not colours' },
+      'The secret to a calm room is a narrow colour palette with plenty of texture. Mix materials that feel different under your hand:',
+      {
+        list: [
+          'Wood — oak and walnut add warmth and structure.',
+          'Stone — travertine and marble bring weight and a cool contrast.',
+          'Linen and wool — soften hard surfaces and absorb sound.',
+          'Rattan and cane — add lightness and a relaxed, airy feel.',
+        ],
+      },
+      { heading: 'Keep the palette close to nature' },
+      'Warm whites, sand, stone grey, olive and clay all sit happily together. Use the darkest tone sparingly — on a lamp base, a frame or a single chair — so the room keeps its light, open feel.',
+      { tip: 'Repeat each material at least twice in a room — a travertine table and a stone vase, an oak chair and an oak frame — so it looks intentional rather than accidental.' },
+      { heading: 'Leave room to breathe' },
+      'Calm rooms have space around things. Choose fewer, better pieces, leave some surfaces clear and let the materials speak for themselves.',
+    ],
+  },
+  {
+    slug: 'small-bedroom-ideas',
+    title: 'Five Ways to Make a Small Bedroom Feel Bigger',
+    excerpt: 'Clever choices in furniture, light and colour that make a compact bedroom feel open and restful.',
+    category: 'styling',
+    author: 'Luxora Design Studio',
+    date: '2026-10-14',
+    image: '/images/blog/small-bedroom-ideas.jpg',
+    products: [10, 11, 21, 7],
+    content: [
+      'A small bedroom can still feel like a retreat. The trick is to reduce visual weight, use every centimetre wisely and keep the room calm.',
+      { heading: '1. Choose a bed with a lighter look' },
+      'Beds on raised legs show more floor, which makes a room feel larger. A low, upholstered headboard keeps the wall above it open.',
+      { heading: '2. Go vertical with storage' },
+      'Tall, narrow storage takes up less floor than wide chests of drawers. Use the space above doors and wardrobes for things you rarely need.',
+      { heading: '3. Choose slim bedside tables' },
+      'A compact nightstand with a drawer holds everything you need at night without crowding the bed. Wall-mounted shelves work well in very tight spaces.',
+      { heading: '4. Use light to stretch the space' },
+      'Layer your lighting with a soft table lamp on each side and a ceiling light on a dimmer. A large mirror opposite the window bounces daylight around the room.',
+      { heading: '5. Keep the palette soft and consistent' },
+      'Use similar tones for walls, bedding and curtains so the eye moves smoothly around the room without stopping.',
+      { tip: 'Hang curtains close to the ceiling and let them fall to the floor. It instantly makes the ceiling look higher.' },
+    ],
+  },
+  {
+    slug: 'caring-for-solid-wood-furniture',
+    title: 'Caring for Solid Wood Furniture: A Simple Guide',
+    excerpt: 'A few easy habits keep oak and walnut pieces looking beautiful for decades.',
+    category: 'care',
+    author: 'Luxora Care Team',
+    date: '2026-09-30',
+    image: '/images/blog/caring-for-solid-wood-furniture.jpg',
+    products: [1, 5, 22, 11],
+    content: [
+      'Solid wood is made to last a lifetime, and it gets more beautiful with age. It only needs a little care along the way.',
+      { heading: 'Everyday care' },
+      {
+        list: [
+          'Dust once a week with a soft, dry cloth, following the grain.',
+          'Wipe up spills straight away with a slightly damp cloth, then dry.',
+          'Use coasters, placemats and trivets under drinks, plates and hot dishes.',
+          'Avoid silicone polishes and all-purpose sprays — they can leave a film on the surface.',
+        ],
+      },
+      { heading: 'Keep it away from extremes' },
+      'Strong direct sunlight can fade or darken wood over time, and heaters or radiators can dry it out and cause cracks. Wood is happiest in a room that isn’t too dry or too humid.',
+      { heading: 'Refresh the finish once or twice a year' },
+      'Oiled finishes benefit from a thin coat of furniture oil every six to twelve months, which keeps the wood nourished and helps resist marks. Lacquered finishes only need regular cleaning.',
+      { tip: 'Not sure which finish your piece has? Check the “Care & Assembly” tab on its product page, or ask our team.' },
+      { heading: 'Small marks and scratches' },
+      'Light scratches on oiled wood can often be blended away with fine steel wool and a little oil. For deeper damage, contact us — it’s usually easier to repair than you think.',
+    ],
+  },
+  {
+    slug: 'home-office-setup',
+    title: 'Setting Up a Home Office You’ll Actually Enjoy',
+    excerpt: 'Comfort, light and a few personal touches turn a work corner into a space you want to spend time in.',
+    category: 'styling',
+    author: 'Luxora Design Studio',
+    date: '2026-09-16',
+    image: '/images/blog/home-office-setup.jpg',
+    products: [15, 14, 20, 6],
+    content: [
+      'Whether you work from home every day or just a few hours a week, a well-planned workspace makes a real difference to your comfort and focus.',
+      { heading: 'Start with the chair' },
+      'You’ll spend hours in it, so choose one that adjusts. When seated, your feet should rest flat on the floor, your knees at about a right angle, and your lower back supported.',
+      { heading: 'Get the desk height right' },
+      'Most desks are 72–75 cm high. Place your screen about an arm’s length away, with the top of the screen at or slightly below eye level.',
+      { heading: 'Light it well' },
+      {
+        list: [
+          'Put your desk beside a window rather than facing it, to avoid glare.',
+          'Add a task lamp for focused work and darker afternoons.',
+          'Switch to warm, softer light in the evening to wind down.',
+        ],
+      },
+      { heading: 'Make it a room you want to be in' },
+      'Bring in a bookshelf, a plant and something you love to look at. Keep cables tidy and out of sight so the space feels calm at the end of the day.',
+      { tip: 'If your office is also part of your living room, choose a desk that looks like furniture, not equipment. After work, it should blend back into your home.' },
+    ],
+  },
+  {
+    slug: 'choosing-upholstery-fabric',
+    title: 'Bouclé, Linen or Velvet? Choosing Upholstery Fabric',
+    excerpt: 'How the most popular upholstery fabrics look, feel and wear — and which suits your home.',
+    category: 'buying-guides',
+    author: 'Luxora Design Studio',
+    date: '2026-09-02',
+    image: '/images/blog/choosing-upholstery-fabric.jpg',
+    products: [9, 19, 4, 2],
+    content: [
+      'Fabric changes the whole character of a sofa or chair. The right choice depends on how the piece will be used as much as how it looks.',
+      { heading: 'Bouclé' },
+      'Bouclé is made from looped yarn, giving it a soft, nubby texture that feels cosy and modern. It hides small marks well, but its loops can catch on pet claws.',
+      { heading: 'Linen' },
+      'Linen has a relaxed, natural look and stays cool to the touch, which makes it lovely in warm climates. It creases easily — part of its charm — and is best in calmer households.',
+      { heading: 'Velvet' },
+      'Velvet has a soft pile that catches the light and makes colours look rich and deep. Modern velvets are surprisingly hard-wearing; brushing them occasionally keeps the pile even.',
+      { heading: 'Quick comparison' },
+      {
+        list: [
+          'Most texture — bouclé.',
+          'Most relaxed look — linen.',
+          'Richest colour — velvet.',
+          'Busy homes with children or pets — choose a tightly woven fabric in a mid-tone.',
+        ],
+      },
+      { tip: 'Look at fabric in both daylight and lamplight before you decide. Colours can change a lot between the two.' },
+    ],
+  },
+  {
+    slug: 'outdoor-furniture-care',
+    title: 'Outdoor Furniture: Care for Every Season',
+    excerpt: 'Keep teak, aluminium and rattan looking good through sun, rain and the months in between.',
+    category: 'care',
+    author: 'Luxora Care Team',
+    date: '2026-08-19',
+    image: '/images/blog/outdoor-furniture-care.jpg',
+    products: [16, 17, 18, 24],
+    content: [
+      'Outdoor furniture is built for the weather, but a little care each season keeps it comfortable and good-looking for many years.',
+      { heading: 'Teak' },
+      'Untreated teak slowly turns a soft silver-grey, which many people love. To keep its honey colour, clean it and apply teak oil at the start of each season. Scrub gently with mild soapy water — never use a pressure washer.',
+      { heading: 'Aluminium' },
+      'Rinse with water and a mild soap every few weeks, especially near the sea or in dusty cities. Check the feet now and then so they don’t scratch your patio.',
+      { heading: 'Rattan and synthetic weave' },
+      'Brush away dust and leaves, then wipe with a damp cloth. Keep natural rattan under cover — it isn’t made to sit out in the rain.',
+      { heading: 'Before the rainy season or winter' },
+      {
+        list: [
+          'Clean everything and let it dry completely.',
+          'Store cushions indoors in a dry place.',
+          'Use breathable covers, not plastic sheets that trap moisture.',
+          'Lift furniture off wet ground so the legs don’t sit in water.',
+        ],
+      },
+      { tip: 'Bring cushions in overnight during humid months — it’s the easiest way to prevent mildew.' },
+    ],
+  },
+  {
+    slug: 'inside-the-workshop',
+    title: 'Inside the Workshop: How Our Chairs Are Made',
+    excerpt: 'From the first sketch to the final coat of oil — a look at the craft behind every piece.',
+    category: 'behind-the-scenes',
+    author: 'Luxora Workshop',
+    date: '2026-08-05',
+    image: '/images/blog/inside-the-workshop.jpg',
+    products: [1, 12, 15, 22],
+    content: [
+      'Every chair in our collection passes through many hands before it reaches yours. Here is what happens in our workshop along the way.',
+      { heading: 'It starts with the timber' },
+      'We use kiln-dried hardwood and let it rest in the workshop before cutting, so it settles to the local climate. This step helps prevent warping and movement later.',
+      { heading: 'Shaping by machine and by hand' },
+      'Machines cut the main parts accurately, but the curves of a backrest or the softened edge of an armrest are shaped by hand. Our makers check every piece by eye and by touch.',
+      { heading: 'Joinery that lasts' },
+      'We rely on traditional joints, like the mortise and tenon, glued and pressed together. They are stronger than screws alone and keep a chair solid for years of daily use.',
+      { heading: 'Finishing' },
+      'Each piece is sanded several times, with finer paper at every stage, before a natural oil or lacquer finish is applied by hand.',
+      { quote: 'A good chair should disappear — you only notice it when you realise you’ve been sitting comfortably for hours.' },
+      'Finally, every chair gets a last quality check before it is wrapped and sent out for delivery.',
+    ],
+  },
+];

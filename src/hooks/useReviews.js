@@ -1,27 +1,49 @@
-import { useCallback, useMemo } from 'react';
-import { usePersistentState } from './usePersistentState';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import * as contentService from '../services/contentService';
 
 /**
- * Product reviews, saved in this browser only (localStorage).
- * 👉 When you add a backend, load reviews from your API here and POST new ones in `addReview`.
+ * Reviews of one product, loaded from the server.
+ * Returns { reviews, loading, error, addReview, removeReview, count, average, distribution }.
  */
 export function useReviews(productId) {
-  const [allReviews, setAllReviews] = usePersistentState('luxora:reviews', {});
-  const reviews = useMemo(() => allReviews[productId] ?? [], [allReviews, productId]);
+  // { productId, reviews, error } — kept per product so another product's reviews never show.
+  const [loaded, setLoaded] = useState(null);
 
+  useEffect(() => {
+    let active = true;
+    contentService
+      .fetchReviews(productId)
+      .then((reviews) => active && setLoaded({ productId, reviews, error: '' }))
+      .catch((error) => active && setLoaded({ productId, reviews: [], error: error.message }));
+    return () => {
+      active = false;
+    };
+  }, [productId]);
+
+  const current = loaded?.productId === productId ? loaded : null;
+  const reviews = useMemo(() => current?.reviews ?? [], [current]);
+
+  /** Saves a review on the server (it shows straight away). Throws the server's error. */
   const addReview = useCallback(
-    ({ name, rating, title, comment }) => {
-      const review = {
-        id: `${productId}-${Date.now()}`,
-        name: name.trim(),
-        rating,
-        title: title.trim(),
-        comment: comment.trim(),
-        date: new Date().toISOString(),
-      };
-      setAllReviews((prev) => ({ ...prev, [productId]: [review, ...(prev[productId] ?? [])] }));
+    async (form) => {
+      const review = await contentService.addReview(productId, form);
+      setLoaded((prev) => ({ productId, reviews: [review, ...(prev?.productId === productId ? prev.reviews : [])], error: '' }));
+      return review;
     },
-    [productId, setAllReviews],
+    [productId],
+  );
+
+  /** Admin: removes a review. */
+  const removeReview = useCallback(
+    async (id) => {
+      try {
+        await contentService.deleteReview(id);
+      } catch (error) {
+        if (error.status !== 404) throw error; // 404 = already removed
+      }
+      setLoaded((prev) => (prev ? { ...prev, reviews: prev.reviews.filter((review) => review.id !== id) } : prev));
+    },
+    [],
   );
 
   const summary = useMemo(() => {
@@ -34,5 +56,5 @@ export function useReviews(productId) {
     return { count, average: count ? total / count : 0, distribution };
   }, [reviews]);
 
-  return { reviews, addReview, ...summary };
+  return { reviews, loading: !current, error: current?.error ?? '', addReview, removeReview, ...summary };
 }

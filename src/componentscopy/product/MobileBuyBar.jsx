@@ -29,6 +29,10 @@ export default function MobileBuyBar({ product, ctaRef, onAddToCart, justAdded, 
   }, [ctaRef]);
 
   const visible = ctaPassed && !footerVisible;
+  const stockQuantity = Number.isInteger(product.stockQuantity)
+    ? product.stockQuantity
+    : (product.inStock ? 25 : 0);
+  const isAvailable = product.inStock !== false && stockQuantity > 0;
 
   return (
     <div
@@ -45,7 +49,7 @@ export default function MobileBuyBar({ product, ctaRef, onAddToCart, justAdded, 
             <span className="font-semibold text-ink">{formatPrice(product.price)}</span> · {finishLabel}
           </p>
         </div>
-        {product.inStock ? (
+        {isAvailable ? (
           <button
             type="button"
             onClick={onAddToCart}

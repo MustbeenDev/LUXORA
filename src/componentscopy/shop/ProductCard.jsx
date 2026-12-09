@@ -6,6 +6,8 @@ import { isOnSale } from '../../utils/catalog';
 import { formatPrice } from '../../utils/format';
 import { getProductPath } from '../../utils/product';
 import ImageWithFallback from '../common/ImageWithFallback';
+import OfferCountdown from '../common/OfferCountdown';
+import { getEffectivePrice, getOfferDiscountPercent, isOfferActive } from '../../utils/offers';
 
 const BADGE_STYLES = {
   new: { label: 'New', className: 'bg-olive text-white' },
@@ -46,6 +48,10 @@ function WishlistButton({ active, onClick, productName }) {
 function AddToCartButton({ product, size = 'sm' }) {
   const { addToCart } = useShop();
   const [added, setAdded] = useState(false);
+  const stockQuantity = Number.isInteger(product.stockQuantity)
+    ? product.stockQuantity
+    : (product.inStock ? 25 : 0);
+  const isAvailable = product.inStock !== false && stockQuantity > 0;
 
   useEffect(() => {
     if (!added) return undefined;
@@ -54,6 +60,7 @@ function AddToCartButton({ product, size = 'sm' }) {
   }, [added]);
 
   const handleClick = () => {
+    if (!isAvailable) return;
     addToCart(product.id);
     setAdded(true);
   };
@@ -63,7 +70,7 @@ function AddToCartButton({ product, size = 'sm' }) {
       ? 'h-9 px-4 text-[12.5px] gap-2'
       : 'h-6 min-w-7 px-2 @[15.5rem]:px-2.5 text-[10px] gap-1.5 wide:text-[9.5px]';
 
-  if (!product.inStock) {
+  if (!product.inStock || stockQuantity <= 0) {
     return (
       <button
         type="button"
@@ -98,15 +105,18 @@ function AddToCartButton({ product, size = 'sm' }) {
 }
 
 function Price({ product, large = false }) {
+  const activeOffer = isOfferActive(product);
+  const effective = activeOffer ? getEffectivePrice(product) : product.price;
+  const original = activeOffer ? product.price : (isOnSale(product) ? product.oldPrice : null);
   return (
     <p className="flex flex-wrap items-baseline gap-x-2">
       <span className={`font-bold text-ink ${large ? 'text-[18px]' : 'text-[13.5px] wide:text-[13px]'}`}>
-        {formatPrice(product.price)}
+        {formatPrice(effective)}
       </span>
-      {isOnSale(product) && (
+      {(activeOffer || isOnSale(product)) && (
         <span className={`text-muted line-through ${large ? 'text-[13px]' : 'text-[11px]'}`}>
           <span className="sr-only">Was </span>
-          {formatPrice(product.oldPrice)}
+          {formatPrice(activeOffer ? product.price : original)}
         </span>
       )}
     </p>
@@ -158,11 +168,16 @@ export default function ProductCard({ product, layout = 'grid' }) {
           <p className="mt-2 max-w-[520px] text-[13px] leading-relaxed text-muted">
             {product.description}
           </p>
+          {isOfferActive(product) && (
+            <div className="mt-3 max-w-[220px]"><OfferCountdown offer={product.offer} compact /></div>
+          )}
           <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-4">
             <div>
               <Price product={product} large />
-              <p className={`mt-0.5 text-[11.5px] ${product.inStock ? 'text-olive' : 'text-muted'}`}>
-                {product.inStock ? 'In stock — ready to ship' : 'Currently out of stock'}
+              <p className={`mt-0.5 text-[11.5px] ${product.inStock !== false && (Number.isInteger(product.stockQuantity) ? product.stockQuantity : 25) > 0 ? 'text-olive' : 'text-muted'}`}>
+                {product.inStock !== false && (Number.isInteger(product.stockQuantity) ? product.stockQuantity : 25) > 0
+                  ? `In stock — ${Number.isInteger(product.stockQuantity) ? product.stockQuantity : 25} available`
+                  : 'Currently out of stock'}
               </p>
             </div>
             <AddToCartButton product={product} size="lg" />
@@ -177,6 +192,11 @@ export default function ProductCard({ product, layout = 'grid' }) {
       <div className="relative aspect-[3/2] wide:aspect-[271/130]">
         {image}
         <Badge type={product.badge} />
+        {isOfferActive(product) && (
+          <span className="pointer-events-none absolute left-[11px] top-[11px] z-20 rounded-full bg-[#8B2F2F] px-[9px] py-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-white">
+            Sale · {getOfferDiscountPercent(product)}% OFF
+          </span>
+        )}
         <WishlistButton
           active={wishlisted}
           onClick={() => toggleWishlist(product.id)}
@@ -193,6 +213,11 @@ export default function ProductCard({ product, layout = 'grid' }) {
         <p className="mt-[2px] truncate text-[11.5px] leading-[15px] text-muted wide:text-[11px]">
           {product.subtitle}
         </p>
+        {isOfferActive(product) && (
+          <div className="mt-2">
+            <OfferCountdown offer={product.offer} compact />
+          </div>
+        )}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 pt-[1px]">
           <Price product={product} />
           <AddToCartButton product={product} />

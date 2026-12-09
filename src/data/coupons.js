@@ -1,38 +1,21 @@
 /**
- * Coupon codes and shipping settings used by the cart (and later the checkout).
- * ⚠️ Example offers — replace with your real promotions.
+ * Cart limits and the Standard Delivery charge.
+ *
+ * Coupon codes are stored on the server — manage them in Admin → Coupons.
+ * (The first time the server starts it adds three sample codes: WELCOME15, SAVE50 and FREESHIP.)
  *
  * type: 'percent'  → value = % off the subtotal
  *       'fixed'    → value = amount off the subtotal
  *       'shipping' → free delivery
  * minSubtotal: the cart subtotal needed before the code works
+ * active:      false = switched off (customers can't use it)
+ * expiresAt:   last day the code works, "YYYY-MM-DD" (null = no end date)
+ * showInCart:  suggest this code under the coupon box in the cart
  */
-export const COUPONS = [
-  {
-    code: 'WELCOME15',
-    type: 'percent',
-    value: 15,
-    minSubtotal: 0,
-    description: '15% off your first order',
-  },
-  {
-    code: 'SAVE50',
-    type: 'fixed',
-    value: 50,
-    minSubtotal: 500,
-    description: '$50 off orders over $500',
-  },
-  {
-    code: 'FREESHIP',
-    type: 'shipping',
-    value: 0,
-    minSubtotal: 0,
-    description: 'Free delivery on any order',
-  },
-];
+import { STORE_SETTINGS } from './storeSettings';
 
-/** Flat delivery charge when the order is below the free-shipping threshold. */
-export const SHIPPING_RATE = 15;
+/** Standard Delivery charge when the order is below the free-shipping amount (Admin → Settings). */
+export const SHIPPING_RATE = STORE_SETTINGS.delivery.standardRate;
 
-/** Highest quantity allowed per cart line. */
+/** Highest quantity allowed per cart line (the server uses the same limit). */
 export const MAX_QUANTITY_PER_ITEM = 10;

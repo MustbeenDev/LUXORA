@@ -12,15 +12,15 @@ export default function SearchBar({ className = '', onSubmitted }) {
   // Results live on the shop page, so Enter on any other page goes there.
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (pathname === '/') scrollToSection('products');
-    else navigate('/', { state: { scrollTo: 'products' } });
+    if (pathname === '/shop') scrollToSection('products');
+    else navigate('/shop', { state: { scrollTo: 'products' } });
     onSubmitted?.();
   };
 
   return (
     <form role="search" onSubmit={handleSubmit} className={`relative ${className}`}>
       <Search
-        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink"
+        className="pointer-events-none absolute left-3 top-1/2 h-[19.2px] w-[19.2px] -translate-y-1/2 text-ink"
         strokeWidth={1.8}
         aria-hidden="true"
       />
@@ -30,7 +30,7 @@ export default function SearchBar({ className = '', onSubmitted }) {
         onChange={(event) => setSearchQuery(event.target.value)}
         placeholder="Search products..."
         aria-label="Search products"
-        className="h-8 w-full rounded-full border border-line bg-card pl-[34px] pr-9 text-[12px] lg:text-[11.5px] text-ink placeholder:text-muted focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 [&::-webkit-search-cancel-button]:appearance-none"
+        className="h-8 w-full rounded-full border border-line bg-card pl-[34px] pr-9 text-[15px] lg:text-[14.5px] text-ink placeholder:text-[14.4px] lg:placeholder:text-[13.8px] placeholder:text-muted focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 [&::-webkit-search-cancel-button]:appearance-none"
       />
       {searchQuery && (
         <button

@@ -5,8 +5,9 @@ import { useShop } from '../../hooks/useShop';
 import { formatPrice } from '../../utils/format';
 import { getProductPath } from '../../utils/product';
 import ImageWithFallback from '../common/ImageWithFallback';
+import { getEffectivePrice, isOfferActive } from '../../utils/offers';
 
-function QuantityStepper({ value, onChange, productName }) {
+function QuantityStepper({ value, onChange, productName, max = MAX_QUANTITY_PER_ITEM }) {
   const buttonClasses =
     'flex h-full w-8 items-center justify-center text-ink hover:text-olive disabled:cursor-not-allowed disabled:text-muted/40';
 
@@ -31,7 +32,7 @@ function QuantityStepper({ value, onChange, productName }) {
       <button
         type="button"
         onClick={() => onChange(value + 1)}
-        disabled={value >= MAX_QUANTITY_PER_ITEM}
+        disabled={value >= max}
         aria-label="Increase quantity"
         className={buttonClasses}
       >
@@ -46,7 +47,9 @@ export default function CartItem({ item }) {
   const { updateQuantity, removeFromCart, isWishlisted, toggleWishlist } = useShop();
   const { key, product, quantity, finishLabel } = item;
   const productPath = getProductPath(product);
-  const lineTotal = product.price * quantity;
+  const effectivePrice = getEffectivePrice(product);
+  const activeOffer = isOfferActive(product);
+  const lineTotal = effectivePrice * quantity;
 
   const moveToWishlist = () => {
     if (!isWishlisted(product.id)) toggleWishlist(product.id);
@@ -55,14 +58,19 @@ export default function CartItem({ item }) {
 
   const unitPrice = (
     <>
-      <span className="font-semibold text-ink">{formatPrice(product.price)}</span>
-      {product.oldPrice && (
+      <span className="font-semibold text-ink">{formatPrice(effectivePrice)}</span>
+      {(activeOffer || product.oldPrice) && (
         <span className="ml-2 text-[12px] text-muted line-through md:ml-0 md:block">
-          {formatPrice(product.oldPrice)}
+          {formatPrice(activeOffer ? product.price : product.oldPrice)}
         </span>
       )}
     </>
   );
+
+  const stockQuantity = Number.isInteger(product.stockQuantity)
+    ? product.stockQuantity
+    : (product.inStock ? 25 : 0);
+  const quantityMax = Math.min(MAX_QUANTITY_PER_ITEM, stockQuantity);
 
   return (
     <li className="flex gap-4 border-b border-line py-5 md:grid md:grid-cols-[minmax(0,1fr)_100px_120px_100px_28px] md:items-center md:gap-5">
@@ -93,6 +101,7 @@ export default function CartItem({ item }) {
               value={quantity}
               onChange={(next) => updateQuantity(key, next)}
               productName={product.name}
+              max={quantityMax}
             />
             <span className="text-[14px] font-bold text-ink">{formatPrice(lineTotal)}</span>
           </div>
@@ -125,6 +134,7 @@ export default function CartItem({ item }) {
           value={quantity}
           onChange={(next) => updateQuantity(key, next)}
           productName={product.name}
+          max={quantityMax}
         />
       </div>
       <p className="hidden text-right text-[14px] font-bold text-ink md:block">{formatPrice(lineTotal)}</p>

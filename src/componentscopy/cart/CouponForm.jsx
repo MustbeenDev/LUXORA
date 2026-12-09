@@ -1,16 +1,21 @@
 import { useState } from 'react';
 import { CircleAlert, Tag, X } from 'lucide-react';
 import { useShop } from '../../hooks/useShop';
+import { isCouponLive } from '../../utils/cart';
 
-/** Coupon input. Shows the applied code as a removable chip. */
+/** Coupon input (the server checks the code). Shows the applied code as a removable chip. */
 export default function CouponForm() {
-  const { cartTotals, applyCoupon, removeCoupon } = useShop();
+  const { cartTotals, applyCoupon, removeCoupon, coupons } = useShop();
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
+  const [checking, setChecking] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    const result = applyCoupon(code);
+    if (checking) return;
+    setChecking(true);
+    const result = await applyCoupon(code);
+    setChecking(false);
     if (result.ok) {
       setCode('');
       setError('');
@@ -47,6 +52,9 @@ export default function CouponForm() {
     );
   }
 
+  // Code suggested under the box ("Suggest in the cart" in Admin → Coupons).
+  const suggested = coupons.find((coupon) => coupon.showInCart && isCouponLive(coupon));
+
   return (
     <form onSubmit={handleSubmit} noValidate>
       <label htmlFor="coupon-code" className="text-[13px] font-medium text-ink">
@@ -70,9 +78,10 @@ export default function CouponForm() {
         />
         <button
           type="submit"
-          className="h-10 shrink-0 rounded-md border border-ink px-4 text-[12.5px] font-semibold text-ink hover:bg-ink hover:text-white"
+          disabled={checking}
+          className="h-10 shrink-0 rounded-md border border-ink px-4 text-[12.5px] font-semibold text-ink hover:bg-ink hover:text-white disabled:cursor-wait disabled:opacity-60"
         >
-          Apply
+          {checking ? 'Checking…' : 'Apply'}
         </button>
       </div>
       <p id="coupon-message" role="status" aria-live="polite" className="mt-2 min-h-4 text-[12px]">
@@ -81,10 +90,12 @@ export default function CouponForm() {
             <CircleAlert className="h-3.5 w-3.5 text-gold" />
             {error}
           </span>
-        ) : (
+        ) : suggested ? (
           <span className="text-muted">
-            New here? Use <span className="font-semibold text-ink">WELCOME15</span> for 15% off.
+            Try <span className="font-semibold text-ink">{suggested.code}</span> — {suggested.description}.
           </span>
+        ) : (
+          <span className="text-muted">Have a coupon code? Enter it above.</span>
         )}
       </p>
     </form>

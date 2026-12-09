@@ -5,6 +5,7 @@ import { formatPrice } from '../../utils/format';
 import { getProductPath } from '../../utils/product';
 import HeaderPanel from './HeaderPanel';
 import ImageWithFallback from './ImageWithFallback';
+import { getEffectivePrice } from '../../utils/offers';
 
 export default function CartPanel({ onClose }) {
   const { cartItems, cartCount, cartSubtotal, updateQuantity, removeFromCart } = useShop();
@@ -87,6 +88,7 @@ export default function CartPanel({ onClose }) {
                     <button
                       type="button"
                       onClick={() => updateQuantity(key, quantity + 1)}
+                      disabled={quantity >= (Number.isInteger(product.stockQuantity) ? product.stockQuantity : (product.inStock ? 25 : 0))}
                       aria-label="Increase quantity"
                       className="flex h-6 w-6 items-center justify-center text-muted hover:text-ink"
                     >
@@ -94,7 +96,7 @@ export default function CartPanel({ onClose }) {
                     </button>
                   </div>
                   <span className="text-[13px] font-semibold text-ink">
-                    {formatPrice(product.price * quantity)}
+                    {formatPrice(getEffectivePrice(product) * quantity)}
                   </span>
                 </div>
               </div>

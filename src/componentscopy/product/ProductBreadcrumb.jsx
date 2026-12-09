@@ -11,7 +11,7 @@ export default function ProductBreadcrumb({ product }) {
 
   const openCategory = () => {
     applyQuickAction({ type: 'category', value: product.category });
-    navigate('/', { state: { scrollTo: 'products' } });
+    navigate('/shop', { state: { scrollTo: 'products' } });
   };
 
   return (
@@ -24,7 +24,7 @@ export default function ProductBreadcrumb({ product }) {
         </li>
         <Separator />
         <li>
-          <Link to="/#products" className="hover:text-ink">
+          <Link to="/shop" className="hover:text-ink">
             Shop
           </Link>
         </li>

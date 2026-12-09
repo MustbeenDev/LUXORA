@@ -27,9 +27,9 @@ const SIZES = {
     tagline: 'mt-1 text-[7.5px] sm:text-[8px]',
   },
   sm: {
-    mark: 'h-9 w-9',
-    name: 'text-[22px]',
-    tagline: 'mt-[3px] text-[7px]',
+    mark: 'h-[43.2px] w-[43.2px]',
+    name: 'text-[26.4px]',
+    tagline: 'mt-[3.6px] text-[8.4px]',
   },
 };
 
