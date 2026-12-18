@@ -1,4 +1,3 @@
-/** Shared look for the Supplier Portal pages (same palette as SupplierPortal.jsx). */
 import { AlertCircle, ChevronLeft, ChevronRight, LoaderCircle, RefreshCw } from 'lucide-react';
 
 export const inputClass =

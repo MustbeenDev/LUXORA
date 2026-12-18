@@ -1,7 +1,6 @@
 import { PRICE_LIMITS } from '../../data/filterOptions';
 import { formatWholePrice } from '../../utils/format';
 
-// Two stacked native range inputs; only their thumbs receive pointer events.
 const RANGE_INPUT_CLASSES = [
   'pointer-events-none absolute inset-x-0 top-1/2 h-4 w-full -translate-y-1/2 appearance-none bg-transparent',
   '[&::-webkit-slider-runnable-track]:h-4 [&::-webkit-slider-runnable-track]:bg-transparent',
@@ -27,7 +26,6 @@ export default function PriceRangeSlider({ value, onChange }) {
     onChange([minValue, next]);
   };
 
-  // When both thumbs meet at the right edge, keep the min thumb on top so it can move back.
   const minOnTop = minValue > max - (max - min) * 0.1;
 
   return (

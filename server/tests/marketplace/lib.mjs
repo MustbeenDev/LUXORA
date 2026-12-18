@@ -1,5 +1,3 @@
-// API test client. Point it at a running API with API_BASE (default http://localhost:5055/api).
-// Tiny HTTP client with a cookie jar per session, for API tests.
 export const BASE = process.env.API_BASE || 'http://localhost:5055/api';
 export function session(label = '') {
   let cookie = '';

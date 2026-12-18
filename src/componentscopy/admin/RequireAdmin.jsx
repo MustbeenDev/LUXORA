@@ -2,10 +2,6 @@ import { ShieldAlert } from 'lucide-react';
 import { Link, Navigate, useLocation } from 'react-router';
 import { useAuth } from '../../hooks/useAuth';
 
-/**
- * Lets only admins into /admin. Guests go to the admin login; signed-in customers see a message.
- * ⚠️ This only hides the pages in the browser — your backend must also check the admin role.
- */
 export default function RequireAdmin({ children }) {
   const { user, isAdmin, logout } = useAuth();
   const location = useLocation();

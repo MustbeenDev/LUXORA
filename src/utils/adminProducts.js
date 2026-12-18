@@ -1,4 +1,3 @@
-/** Helpers for the admin product list and product form. */
 import { COLOR_OPTIONS } from '../data/filterOptions';
 import { getDescendantSlugs } from '../data/categoryTree';
 import { isOnSale } from './catalog';
@@ -6,8 +5,6 @@ import { getProductSpecs, slugify } from './product';
 import { localPartsToIso, toLocalDateTimeParts } from './offers';
 
 export const getSku = (product) => `LX-${String(product.id).padStart(4, '0')}`;
-
-/* ---------------------------------- List ---------------------------------- */
 
 export const STOCK_FILTERS = [
   { value: 'all', label: 'All products' },
@@ -50,11 +47,8 @@ export function filterAdminProducts(products, { query = '', category = 'all', st
     .sort(SORTERS[sort] ?? SORTERS.newest);
 }
 
-/* ---------------------------------- Form ---------------------------------- */
-
 const toText = (value) => (value === null || value === undefined ? '' : String(value));
 
-/** Form values for a product (or an empty form for a new one). */
 export function productToForm(product, nextId) {
   if (!product) {
     return {
@@ -64,7 +58,7 @@ export function productToForm(product, nextId) {
       price: '',
       oldPrice: '',
       image: `/images/product-${nextId}.jpg`,
-      category: '', // chosen with the 3-level category picker
+      category: '',
       color: COLOR_OPTIONS[0].value,
       materials: [],
       finishes: [],
@@ -118,7 +112,6 @@ export function productToForm(product, nextId) {
 
 const isPositive = (value) => value !== '' && Number.isFinite(Number(value)) && Number(value) > 0;
 
-/** Returns { field: message } for every problem in the form. */
 export function validateProductForm(form, products, editingId = null) {
   const errors = {};
   const name = form.name.trim();
@@ -168,7 +161,6 @@ export function validateProductForm(form, products, editingId = null) {
   return errors;
 }
 
-/** Turns form values into the product fields that get saved. */
 export function formToProduct(form) {
   const hasSize = form.width !== '' && form.depth !== '' && form.height !== '';
   return {

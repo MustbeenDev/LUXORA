@@ -1,4 +1,3 @@
-// End-to-end API tests for the LUXORA marketplace. Run against a fresh test database (see README.md).
 import { session, check, summary } from './lib.mjs';
 
 const PW = 'Passw0rd!';
@@ -39,7 +38,6 @@ check('A11 seller blocked from supplier API (403)', (await seller1.get('/supplie
 check('A12 customer blocked from seller API (403)', (await customer.get('/seller/orders')).status === 403);
 check('A13 customer login refused for supplier account', (await session().post('/auth/login', { email: 'supplier1@test.dev', password: PW })).status === 403);
 
-// Store profiles
 const sp1 = await seller1.put('/seller/store-profile', { name: 'Mustbeen Interiors', businessEmail: 'sales@mustbeen.dev', businessPhone: '+92 300 1111111', address: '5 Mall Road', city: 'Lahore', country: 'Pakistan' });
 check('A14 seller saves store profile', sp1.status === 200, sp1.data);
 check('A15 duplicate store name rejected', (await seller2.put('/seller/store-profile', { name: 'mustbeen interiors' })).status === 409);
@@ -72,7 +70,6 @@ check('B13 admin rejects with reason', (await admin.patch(`/admin/categories/${d
 const s2cat2 = await supplier2.get('/supplier/categories');
 const rejected = s2cat2.data.categories.find((c) => c.slug === 'decor');
 check('B14 supplier sees rejection reason', rejected?.approvalStatus === 'rejected' && rejected.rejectionReason === 'Too broad', rejected);
-// Catalog product with pending category must fail
 const pendingProduct = await admin.post('/admin/products', { name: 'Pendant Lamp', description: 'A pendant lamp for dining rooms.', price: 199, image: '/images/product-21.jpg', category: 'lighting', color: 'black', materials: ['metal'], finishes: ['black'], stockQuantity: 5 });
 check('B15 catalog product cannot use a pending category', pendingProduct.status === 400, pendingProduct.data);
 const approve = await admin.patch(`/admin/categories/${lightingId}/approval`, { approvalStatus: 'approved' });
@@ -151,8 +148,6 @@ check('D8 seller cannot adjust another seller\'s stock (404)', (await seller1.pa
 const listingSearch = await admin.get('/admin/seller-listings?search=' + encodeURIComponent('(a+)+$'));
 check('D9 regex-like admin search is safe', listingSearch.status === 200, listingSearch.status);
 
-// Category: the Store Owner chooses it (applied on approval); the first store selling a
-// product keeps it; LUXORA admin cannot change it.
 const categoryOf = async (productId) =>
   (await guest.get('/products')).data.products.find((p) => p.id === productId)?.category;
 check('D10 listing without a category keeps the product\'s category as the choice', l1.data.listing.suggestedCategory === 'living-room', l1.data.listing.suggestedCategory);
@@ -171,7 +166,6 @@ check('D15 shop catalog shows the product under the seller\'s category', (await 
 const ownerEdit = await seller2.patch(`/seller/listings/${l3id}`, { category: 'bedroom' });
 check('D16 owner store changes the category of an approved listing → applied at once', ownerEdit.status === 200 && ownerEdit.data.listing.status === 'active' && ownerEdit.data.listing.product.category === 'bedroom' && (await categoryOf(21)) === 'bedroom' && /now shows/.test(ownerEdit.data.message), ownerEdit.data);
 check('D17 unusable category on edit refused (400)', (await seller2.patch(`/seller/listings/${l3id}`, { category: 'kitchen' })).status === 400);
-// Product 19: Mustbeen Interiors (seller1) was approved first, Second Home Co (seller2) second.
 const lock2 = await seller2.get('/seller/catalog/19/category');
 const lock1 = await seller1.get('/seller/catalog/19/category');
 const s2l2 = (await seller2.get('/seller/listings')).data.listings.find((l) => l._id === l2.data.listing._id);
@@ -188,7 +182,6 @@ const adminRows = (await admin.get('/admin/seller-listings?limit=100')).data.lis
 const row2 = adminRows.find((l) => l._id === l2.data.listing._id);
 const row1 = adminRows.find((l) => l._id === l1.data.listing._id);
 check('D22 admin list shows who chose the category (read-only)', row2?.categoryChosenBy === 'Mustbeen Interiors' && row2.categoryLocked === true && row1?.categoryLocked === false, { row1: row1 && [row1.categoryChosenBy, row1.categoryLocked], row2: row2 && [row2.categoryChosenBy, row2.categoryLocked] });
-// When the first store stops selling, the next store selling it decides.
 await seller1.patch(`/seller/listings/${l1.data.listing._id}/status`, { status: 'inactive' });
 const handover = await seller2.patch(`/seller/listings/${l2.data.listing._id}`, { category: 'office' });
 await seller1.patch(`/seller/listings/${l1.data.listing._id}/status`, { status: 'active' });
@@ -214,7 +207,6 @@ const over = await guest.post('/orders', checkout([{ id: 19, listingId: l2.data.
 check('E6 overselling blocked (409)', over.status === 409, over.data);
 const inv2a = await seller2.get('/seller/inventory');
 check('E7 stock unchanged after failed order', inv2a.data.inventory.find((i) => i.listingId === l2.data.listing._id).stockQuantity === 5);
-// Concurrency: 10 simultaneous orders of 1 on seller2 listing with stock 5
 const results = await Promise.all(Array.from({ length: 10 }, () => session().post('/orders', checkout([{ id: 19, listingId: l2.data.listing._id, quantity: 1 }]))));
 const ok = results.filter((r) => r.status === 201).length;
 const inv2 = await seller2.get('/seller/inventory');
@@ -222,7 +214,6 @@ const s2stock = inv2.data.inventory.find((i) => i.listingId === l2.data.listing.
 check('E8 simultaneous orders: exactly 5 of 10 succeed, stock 0, never negative', ok === 5 && s2stock === 0, { ok, s2stock });
 mp = await guest.get('/marketplace/products/19');
 check('E9 sold-out seller disappears from product page', mp.data.product.sellers.length === 1);
-// House product order
 const p3before = (await guest.get('/products')).data.products.find((p) => p.id === 3).stockQuantity;
 const o2 = await guest.post('/orders', checkout([{ id: 3, quantity: 3 }]));
 const p3after = (await guest.get('/products')).data.products.find((p) => p.id === 3).stockQuantity;
@@ -230,7 +221,6 @@ check('E10 platform product stock deducted (FIXED)', o2.status === 201 && p3afte
 const houseMoves = await admin.get('/admin/inventory/movements');
 check('E11 platform sale in stock history', JSON.stringify(houseMoves.data).includes(o2.data.order.id));
 check('E12 mixing platform + seller items rejected', (await guest.post('/orders', checkout([{ id: 3, quantity: 1 }, { id: 19, listingId: listing1Id, quantity: 1 }]))).status === 400);
-// Admin visibility
 const all = await admin.get('/admin/orders');
 check('E13 admin sees ALL orders (FIXED)', all.status === 200 && all.data.orders.length >= 7, all.data.orders?.length);
 const allSuper = await superAdmin.get('/admin/orders');
@@ -241,7 +231,6 @@ const supplier1Id = (await supplier1.get('/supplier/dashboard')).data.supplier.i
 const bySupplier = await admin.get(`/admin/orders?supplier=${supplier1Id}`);
 check('E16 admin filters orders by Supplier (orders with their products)', bySupplier.data.orders.length === 6, bySupplier.data.orders?.length);
 check('E17 admin sees commission on seller orders', near(all.data.orders.find((o) => o.id === order1).sellerOrders[0].commissionAmount, 2300));
-// Seller order isolation + status flow
 const s1orders = await seller1.get('/seller/orders');
 check('E18 seller sees own order with nested sub-order', s1orders.data.orders.length === 1 && s1orders.data.orders[0].sellerOrder.items.length === 1, s1orders.data);
 check('E19 seller order items hide cost price', s1orders.data.orders[0].sellerOrder.items[0].costPrice === undefined);
@@ -258,7 +247,6 @@ let o1admin = (await admin.get('/admin/orders')).data.orders.find((o) => o.id ==
 check('E27 customer order follows to shipped', o1admin.status === 'shipped', o1admin.status);
 const tracked = await guest.post('/orders/track', { orderNumber: order1, contact: 'buyer@test.dev' });
 check('E28 tracking shows seller shipment, no commission', tracked.status === 200 && tracked.data.order.sellerOrders[0].status === 'shipped' && tracked.data.order.sellerOrders[0].sellerEarnings === undefined, tracked.data.order?.sellerOrders);
-// Payment + delivery + accounting
 const pay = await admin.patch(`/admin/orders/${order1}`, { paymentAmount: 10000, paymentMethod: 'cash' });
 check('E29 partial COD payment recorded', pay.status === 200 && pay.data.order.paymentStatus === 'partial', pay.data);
 check('E30 seller sub-order payment synced (partial)', pay.data.order.sellerOrders[0].paymentStatus === 'partial' && pay.data.order.sellerOrders[0].amountPaid > 0, pay.data.order.sellerOrders[0]);
@@ -277,7 +265,6 @@ const cogsEntry = (journal.data.entries || journal.data.journalEntries || []).fi
 check('E36 no platform COGS for seller items', !cogsEntry);
 let earn = await seller1.get('/seller/earnings');
 check('E37 seller earnings cleared = 20,700', near(earn.data.summary.clearedEarnings, 20700) && near(earn.data.summary.balance, 20700), earn.data.summary);
-// Payouts
 const s1id = o1.data.order.sellerOrders[0].sellerId;
 check('E38 payout above balance blocked', (await admin.post(`/admin/store-owners/${s1id}/payouts`, { amount: 30000, method: 'bank' })).status === 400);
 const payout = await admin.post(`/admin/store-owners/${s1id}/payouts`, { amount: 15000, method: 'bank', reference: 'TRX-1' });
@@ -285,7 +272,6 @@ check('E39 payout recorded + booked', payout.status === 201 && payout.data.accou
 earn = await seller1.get('/seller/earnings');
 check('E40 seller sees payout and balance 5,700', near(earn.data.summary.paidOut, 15000) && near(earn.data.summary.balance, 5700) && earn.data.payouts.length === 1, earn.data.summary);
 check('E41 seller cannot see another seller\'s earnings data', (await seller2.get('/seller/earnings')).data.summary.paidOut === 0);
-// Cancellation restores stock exactly once (platform + seller)
 const o3 = await guest.post('/orders', checkout([{ id: 19, listingId: listing1Id, quantity: 3 }]));
 inv1 = await seller1.get('/seller/inventory');
 const beforeCancel = inv1.data.inventory.find((i) => i.listingId === listing1Id).stockQuantity;
@@ -300,7 +286,6 @@ check('E45 stock still correct after retry', inv1.data.inventory.find((i) => i.l
 const cancelHouse = await admin.patch(`/admin/orders/${o2.data.order.id}`, { status: 'cancelled' });
 const p3restored = (await guest.get('/products')).data.products.find((p) => p.id === 3).stockQuantity;
 check('E46 cancel restores platform stock', cancelHouse.status === 200 && p3restored === p3before, { p3before, p3restored });
-// Refund after delivery reverses split
 const refund = await admin.patch(`/admin/orders/${order1}`, { paymentStatus: 'refunded' });
 check('E47 refund of delivered marketplace order', refund.status === 200 && refund.data.order.sellerOrders[0].paymentStatus === 'refunded', refund.data);
 const journal2 = await admin.get('/admin/accounting/journal-entries');
@@ -346,14 +331,12 @@ check('F21 seller records partial payment', pay1.status === 201 && pay1.data.pur
 check('F22 overpayment refused', (await seller1.post(`/seller/purchases/${poId}/payments`, { amount: 99999 })).status === 400);
 const sDetail = await supplier1.get(`/supplier/orders/${poId}`);
 check('F23 supplier sees paid/outstanding + history', near(sDetail.data.order.amountPaid, 3000) && near(sDetail.data.order.balanceDue, 4800) && sDetail.data.order.fulfillmentHistory.length === 4, sDetail.data.order);
-// Purchase that gets cancelled while pending
 const po2 = await seller2.post('/seller/purchases', { items: [{ supplierProductId: spLamp.data.product.id, quantity: 4 }] });
 const lampBefore = (await supplier1.get(`/supplier/products/${spLamp.data.product.id}`)).data.product.availableQuantity;
 const cancelPo = await seller2.patch(`/seller/purchases/${po2.data.purchase.id}/cancel`);
 const lampAfter = (await supplier1.get(`/supplier/products/${spLamp.data.product.id}`)).data.product.availableQuantity;
 check('F24 cancel while pending restores supplier stock once', cancelPo.status === 200 && lampAfter === lampBefore + 4, { lampBefore, lampAfter });
 check('F25 cancel twice refused', (await seller2.patch(`/seller/purchases/${po2.data.purchase.id}/cancel`)).status === 400);
-// Receive creates a new pending listing when the Store Owner has none
 const po3 = await seller2.post('/seller/purchases', { items: [{ supplierProductId: spLamp.data.product.id, quantity: 6 }] });
 await supplier1.patch(`/supplier/orders/${po3.data.purchase.id}/fulfillment`, { status: 'shipped' });
 const recv3 = await seller2.post(`/seller/purchases/${po3.data.purchase.id}/receive`);
@@ -361,7 +344,6 @@ const s2listings = await seller2.get('/seller/listings');
 const newListing = s2listings.data.listings.find((l) => l.product?.name === 'Brass Pendant');
 check('F26 receive creates a pending listing with the received stock', recv3.status === 200 && newListing?.status === 'pending' && newListing.stockQuantity === 6, newListing);
 check('F26b that listing starts with the product\'s category as its choice', newListing?.suggestedCategory === newListing?.product?.category && Boolean(newListing?.suggestedCategory), newListing);
-// Admin platform purchase linked to a supplier product
 const adminPo = await admin.post('/admin/purchases', { supplierId: supplier1Id, items: [{ productId: 19, quantity: 3, unitCost: 750, supplierProductId: spA.data.product.id }] });
 check('F27 admin platform purchase with supplier product link', adminPo.status === 201 && adminPo.data.purchase.buyerType === 'platform', adminPo.data);
 check('F28 admin cannot receive a Store Owner purchase', (await admin.post(`/admin/purchases/${poId}/receive`, { items: [{ productId: 19, quantity: 1 }] })).status === 400);
@@ -379,7 +361,6 @@ const filtered = await supplier1.get(`/supplier/orders?status=delivered&search=V
 check('F34 order filters (status, search, date, pagination)', filtered.status === 200 && filtered.data.orders.length === 1 && filtered.data.pagination.limit === 5, filtered.data);
 const byProduct = await supplier1.get(`/supplier/orders?product=${spLamp.data.product.id}`);
 check('F35 filter orders by product', byProduct.data.orders.length === 2);
-// Who orders from the supplier + which product is most in demand
 const lampRow = analytics.data.products.find((p) => p.sku === 'BP-1');
 check('F35a product shows who ordered it (top buyers by units)', rowA.topBuyers?.[0]?.name === 'Mustbeen Interiors' && rowA.topBuyers[0].quantity === 10 && rowA.topBuyers[1]?.type === 'platform' && rowA.topBuyers[1].quantity === 3, rowA.topBuyers);
 check('F35b demand rank and share (cancelled orders ignored)', rowA.demandRank === 1 && near(rowA.demandShare, 68.4) && lampRow?.demandRank === 2 && lampRow.quantityOrdered === 6 && analytics.data.products.find((p) => p.sku === 'FC-1').demandRank === null, analytics.data.products.map((p) => [p.sku, p.demandRank, p.demandShare]));
@@ -395,7 +376,6 @@ check('F35g invalid buyer filter refused (400)', (await supplier1.get('/supplier
 const s2analytics = await supplier2.get('/supplier/analytics/products');
 check('F35h other supplier sees none of these buyers', s2analytics.status === 200 && !(s2analytics.data.buyers || []).some((b) => b.name === 'Mustbeen Interiors') && (await supplier2.get(`/supplier/orders?buyer=${mustbeen.filter}`)).data.orders.length === 0);
 check('F35i Store Owners cannot open supplier analytics (403)', (await seller1.get('/supplier/analytics/products')).status === 403);
-// Marketplace demand + privacy
 let demand = await supplier1.get('/supplier/marketplace-demand');
 check('F36 marketplace demand counts customer orders of supplied products', demand.data.products.find((p) => p.catalogProductId === 19)?.units === 7 && demand.data.products.find((p) => p.catalogProductId === 19)?.orders === 6, demand.data.products);
 check('F37 default privacy: no customer data', demand.data.visibility === 'none' && demand.data.recent.every((r) => !r.customer));

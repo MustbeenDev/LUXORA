@@ -9,7 +9,6 @@ const TYPES = ['percent', 'fixed', 'shipping'];
 const isBlank = (value) => value === null || value === undefined || value === '';
 const toMoney = (value) => Math.round(Number(value) * 100) / 100;
 
-/** Description used when the admin leaves it empty, e.g. "$50 off orders over $500" (same as the website). */
 function describeCoupon({ type, value, minSubtotal }) {
   const over = minSubtotal > 0 ? `orders over ${formatWholePrice(minSubtotal)}` : '';
   if (type === 'shipping') return over ? `Free delivery on ${over}` : 'Free delivery on any order';
@@ -17,7 +16,6 @@ function describeCoupon({ type, value, minSubtotal }) {
   return `${amount} off ${over || 'your order'}`;
 }
 
-/** Checks a coupon from Admin → Coupons (same rules as that form). Field names match the form. */
 function checkCoupon(raw, { isNew }) {
   const coupon = {
     code: normalizeCode(raw.code),
@@ -51,7 +49,7 @@ function checkCoupon(raw, { isNew }) {
   assertValid(errors);
 
   coupon.description ||= describeCoupon(coupon);
-  if (!isNew) delete coupon.code; // a code never changes once created
+  if (!isNew) delete coupon.code;
   return coupon;
 }
 
@@ -61,19 +59,12 @@ async function findCoupon(code) {
   return coupon;
 }
 
-/* ------------------------------------------------------------------ Shop */
-
-/**
- * GET /api/coupons?code=SAVE50 — the codes suggested in the cart, plus `code` (the one saved in the
- * customer's cart) so the cart can check it is still valid. Other codes are never listed.
- */
 export async function listCartCoupons(req, res) {
   const code = normalizeCode(req.query.code);
   const coupons = await Coupon.find({ $or: [{ showInCart: true, active: true }, ...(code ? [{ code }] : [])] }).sort({ _id: 1 });
   res.json({ coupons: coupons.filter((coupon) => coupon.code === code || !isCouponExpired(coupon)) });
 }
 
-/** GET /api/coupons/:code — one code typed in the cart. 404 when it doesn't exist. */
 export async function getCoupon(req, res) {
   const code = normalizeCode(req.params.code);
   const coupon = await Coupon.findOne({ code });
@@ -81,14 +72,10 @@ export async function getCoupon(req, res) {
   res.json({ coupon });
 }
 
-/* ----------------------------------------------------------------- Admin */
-
-/** GET /api/admin/coupons — every coupon, oldest first. */
 export async function listCoupons(_req, res) {
   res.json({ coupons: await Coupon.find().sort({ _id: 1 }) });
 }
 
-/** POST /api/admin/coupons */
 export async function createCoupon(req, res) {
   const fields = checkCoupon(req.body, { isNew: true });
   if (await Coupon.exists({ code: fields.code })) {
@@ -97,7 +84,6 @@ export async function createCoupon(req, res) {
   res.status(201).json({ coupon: await Coupon.create(fields) });
 }
 
-/** PATCH /api/admin/coupons/:code — send only what changes, e.g. { active: false }. */
 export async function updateCoupon(req, res) {
   const coupon = await findCoupon(req.params.code);
   coupon.set(checkCoupon({ ...coupon.toJSON(), ...req.body }, { isNew: false }));
@@ -105,19 +91,14 @@ export async function updateCoupon(req, res) {
   res.json({ coupon });
 }
 
-/** DELETE /api/admin/coupons/:code — past orders keep the code and discount they used. */
 export async function deleteCoupon(req, res) {
   const coupon = await findCoupon(req.params.code);
   await coupon.deleteOne();
   res.status(204).end();
 }
 
-/**
- * Adds the sample coupons (src/data/sampleCoupons.json) the first time the server starts.
- * It never runs again, even if you later delete them.
- */
 export async function addSampleCouponsOnce() {
-  const MARKER = 'sample-coupons'; // remembered in the counters collection
+  const MARKER = 'sample-coupons';
   if (await Counter.exists({ _id: MARKER })) return;
   if (!(await Coupon.exists({}))) {
     const samples = JSON.parse(await readFile(new URL('../data/sampleCoupons.json', import.meta.url), 'utf8'));

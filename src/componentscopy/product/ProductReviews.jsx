@@ -32,7 +32,6 @@ const inputClasses = (hasError) =>
     hasError ? 'border-gold' : 'border-line focus:border-gold'
   }`;
 
-/** onSubmit saves the review on the server; if it throws, the server's message is shown here. */
 function ReviewForm({ onSubmit, onCancel }) {
   const { user } = useAuth();
   const [form, setForm] = useState(() => emptyForm(user ? `${user.firstName} ${user.lastName}`.trim() : ''));
@@ -55,7 +54,7 @@ function ReviewForm({ onSubmit, onCancel }) {
 
     setSaving(true);
     try {
-      await onSubmit(form); // the form closes when it's saved
+      await onSubmit(form);
     } catch (error) {
       const fieldErrors = Object.fromEntries(Object.entries(error.fields ?? {}).filter(([field]) => FIELD_ORDER.includes(field)));
       if (Object.keys(fieldErrors).length) setErrors(fieldErrors);
@@ -154,16 +153,11 @@ function ReviewForm({ onSubmit, onCancel }) {
   );
 }
 
-/**
- * Review summary, list and form. Reviews are saved on the server and shown to everyone straight away.
- * No sample reviews are shipped — only real reviews submitted by customers are shown.
- * Admins see a "Remove" button on each review.
- */
 export default function ProductReviews({ productName, reviewData, formOpen, onFormOpenChange }) {
   const { reviews, loading, error, addReview, removeReview, count, average, distribution } = reviewData;
   const { isAdmin } = useAuth();
   const [submitted, setSubmitted] = useState(false);
-  const [removing, setRemoving] = useState(null); // review waiting for "Remove?" to be confirmed
+  const [removing, setRemoving] = useState(null);
   const [removeError, setRemoveError] = useState('');
 
   const handleSubmit = async (form) => {
@@ -185,7 +179,6 @@ export default function ProductReviews({ productName, reviewData, formOpen, onFo
 
   return (
     <div className="grid gap-10 lg:grid-cols-[300px_minmax(0,1fr)] xl:gap-16">
-      {/* Summary */}
       <div>
         <div className="flex items-end gap-3">
           <span className="font-serif text-[48px] leading-none text-ink">{count ? average.toFixed(1) : '0.0'}</span>
@@ -225,7 +218,6 @@ export default function ProductReviews({ productName, reviewData, formOpen, onFo
         )}
       </div>
 
-      {/* Form + list */}
       <div>
         {submitted && (
           <p

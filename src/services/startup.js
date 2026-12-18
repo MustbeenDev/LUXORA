@@ -1,12 +1,3 @@
-/**
- * Data the whole website needs before the first page shows: store settings, products, blog articles,
- * the cart's coupons and who is signed in.
- * main.jsx loads it once (all at the same time, while the site's code downloads), then opens the site.
- *
- * The last copy that came from the server is kept in this browser. If the server is slow or down,
- * the site opens with that copy (or with the products in src/data/products.js on a first visit),
- * so visitors never see a blank page.
- */
 import { api } from './api';
 import { fetchSession } from './authService';
 import { fetchPosts } from './contentService';
@@ -15,9 +6,8 @@ import { fetchProducts } from './productService';
 import { applyServerCategories } from '../data/filterOptions';
 
 const CACHE_KEY = 'luxora:startup-cache';
-const WAIT_MS = 5000; // open the site after this long even if the server hasn't answered
+const WAIT_MS = 5000;
 
-// Kept in the browser before the server stored this data — no longer used.
 const OLD_KEYS = [
   'luxora:products',
   'luxora:settings',
@@ -29,20 +19,18 @@ const OLD_KEYS = [
 ];
 
 let startup = {
-  settings: null, // null = use the defaults in src/data/storeSettings.js
-  products: null, // null = use src/data/products.js
+  settings: null,
+  products: null,
   nextProductId: null,
-  coupons: null, // codes suggested in the cart + the code saved in this browser's cart
-  posts: null, // null = use src/data/blogPosts.js
+  coupons: null,
+  posts: null,
   user: null,
-  sessionKnown: false, // false = the server hadn't said who is signed in when the site opened
-  online: false, // true = products and settings came from the server just now
+  sessionKnown: false,
+  online: false,
 };
 
-// Who is signed in. Never fails: no answer means "guest".
 let sessionRequest = Promise.resolve(null);
 
-// Resolves when loadStartupData() has finished (src/data/storeSettings.js waits for it).
 let markLoaded;
 export const startupLoaded = new Promise((resolve) => {
   markLoaded = resolve;
@@ -56,7 +44,6 @@ function readCache() {
   }
 }
 
-/** The coupon code saved in this browser's cart (see ShopProvider), so the server can check it again. */
 function readSavedCoupon() {
   try {
     const code = JSON.parse(window.localStorage.getItem('luxora:coupon'));
@@ -75,7 +62,6 @@ function writeCache(data) {
   }
 }
 
-/** Loads everything at once. Never throws. */
 export async function loadStartupData() {
   const answers = {};
   const keep = (name, promise) =>
@@ -100,7 +86,6 @@ export async function loadStartupData() {
   const online = Boolean(answers.catalog && answers.settings);
   const cached = readCache();
 
-  // Live product categories (Admin → Categories) for the shop filters and forms.
   const categories = answers.categories?.categories ?? cached.categories ?? null;
   applyServerCategories(categories);
   const catalog = answers.catalog ?? cached;
@@ -118,7 +103,6 @@ export async function loadStartupData() {
   };
   if (online) {
     const { products, nextProductId: nextId, settings: savedSettings, coupons, posts } = startup;
-    // Draft articles (admins only) are never kept in the browser copy.
     writeCache({
       products,
       nextId,
@@ -131,10 +115,8 @@ export async function loadStartupData() {
   markLoaded();
 }
 
-/** What loadStartupData() found. */
 export const getStartupData = () => startup;
 
-/** Updates live startup settings after an admin saves the store logo. */
 export function setStartupLogo(logo) {
   startup = { ...startup, settings: { ...(startup.settings ?? {}), logo } };
   try {
@@ -145,5 +127,4 @@ export function setStartupLogo(logo) {
   }
 }
 
-/** Resolves with the signed-in user (or null) once the server answers. */
 export const waitForSession = () => sessionRequest;

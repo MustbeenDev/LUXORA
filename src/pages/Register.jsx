@@ -25,7 +25,6 @@ function validate(form) {
   return errors;
 }
 
-/** Route: /register */
 export default function Register() {
   const { register, isLoggedIn } = useAuth();
   const navigate = useNavigate();

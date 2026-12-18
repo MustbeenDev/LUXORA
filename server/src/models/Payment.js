@@ -1,6 +1,5 @@
 import mongoose from 'mongoose';
 
-/** A payment attempt linked to an order (the old test gateway, and Stripe Checkout sessions). */
 const paymentSchema = new mongoose.Schema(
   {
     id: { type: String, required: true, unique: true },
@@ -19,7 +18,7 @@ const paymentSchema = new mongoose.Schema(
       last4: { type: String, default: null },
     },
     walletNumber: { type: String, default: null },
-    stripeSessionId: { type: String, default: null, index: true }, // Stripe Checkout session (cs_test_…)
+    stripeSessionId: { type: String, default: null, index: true },
     failedAttempts: { type: Number, default: 0, min: 0 },
     otpTries: { type: Number, default: 0, min: 0 },
     lastError: { type: String, default: '' },

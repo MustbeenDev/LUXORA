@@ -2,10 +2,6 @@ import mongoose from 'mongoose';
 
 const { Schema } = mongoose;
 
-/**
- * A settlement paid by the platform to a Store Owner for their marketplace earnings.
- * Recorded by a platform admin; the Store Owner sees it in Earnings & Payouts.
- */
 const sellerPayoutSchema = new Schema(
   {
     payoutNumber: { type: String, required: true, unique: true },

@@ -25,11 +25,6 @@ function validate(form) {
   return errors;
 }
 
-/**
- * Contact form with validation. Pre-fills from the signed-in user and from
- * links like /contact?topic=order&order=LX-1234567. Messages are saved on the server
- * and appear in Admin → Messages.
- */
 export default function ContactForm() {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
@@ -44,7 +39,7 @@ export default function ContactForm() {
     message: '',
   }));
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState('idle'); // 'idle' | 'sending' | 'sent'
+  const [status, setStatus] = useState('idle');
   const [sendError, setSendError] = useState('');
 
   const update = (field, value) => {
@@ -69,7 +64,6 @@ export default function ContactForm() {
       await sendMessage(form);
       setStatus('sent');
     } catch (error) {
-      // The server checks the form again; its messages use the same field names.
       if (!showErrors(error.fields ?? {})) setSendError(error.message);
       setStatus('idle');
     }

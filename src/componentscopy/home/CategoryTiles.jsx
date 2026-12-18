@@ -8,13 +8,8 @@ import ImageWithFallback from '../common/ImageWithFallback';
 
 const MAX_TILES = 16;
 
-/**
- * "Categories" tile grid (Daraz-style) — the main categories and their sub-categories,
- * in the order set in Admin → Categories. Each tile shows a product photo from that
- * category (or its icon when it has no products yet) and opens the category page.
- */
 export default function CategoryTiles() {
-  useCategoryTreeVersion(); // re-render when the categories change
+  useCategoryTreeVersion();
   const { shopProducts: products } = useShop();
 
   const tiles = getCategoryRows()

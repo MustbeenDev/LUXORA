@@ -1,4 +1,3 @@
-/** Eyebrow + serif title (+ optional text and right-side content) used by every home section. */
 export default function SectionHeading({ eyebrow, title, text, aside, align = 'left', id }) {
   const centered = align === 'center';
 

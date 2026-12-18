@@ -41,7 +41,6 @@ const getDateFilter = (query) => {
   return Object.keys(filter).length ? filter : undefined;
 };
 
-// GET /api/admin/accounting/general-ledger
 export const getGeneralLedger = async (req, res) => {
   try {
     const { accountId, currency = 'USD' } = req.query;
@@ -133,7 +132,6 @@ export const getGeneralLedger = async (req, res) => {
   }
 };
 
-// GET /api/admin/accounting/trial-balance
 export const getTrialBalance = async (req, res) => {
   try {
     const currency = String(req.query.currency || 'USD').toUpperCase();

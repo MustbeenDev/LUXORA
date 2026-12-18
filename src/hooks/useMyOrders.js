@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fetchMyOrders } from '../services/orderService';
 
-/**
- * The signed-in customer's orders, loaded from the server: { orders, loading, error }.
- * Only orders placed while signed in to the account are included. Pass `false` to skip (guests).
- */
 export function useMyOrders(enabled = true) {
   const [state, setState] = useState({ orders: [], loading: enabled, error: '' });
 

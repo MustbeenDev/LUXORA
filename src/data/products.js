@@ -1,22 +1,3 @@
-/**
- * Product catalogue.
- *
- * 👉 IMAGES: add your photos to /public/images/ with the file names below
- *    (product-1.jpg … product-24.jpg). Landscape images around 1200 × 800
- *    work best. Any image that is missing shows a neutral placeholder
- *    labelled with the file name it is waiting for.
- *
- * Field guide
- *  - subtitle     line shown under the product name on the card
- *  - category     one of CATEGORY_OPTIONS values (src/data/filterOptions.js)
- *  - materials    MATERIAL_OPTIONS values used by the Material filter
- *  - color        COLOR_OPTIONS value used by the Color filter
- *  - oldPrice     set to show a strikethrough price (product counts as "On Sale")
- *  - badge        'new' | 'sale' | null
- *  - salesRank    1 = best seller (drives the "Best Selling" sort)
- *  - dateAdded    ISO date (drives the "Newest" sort)
- */
-
 const productImage = (number) => `/images/product-${number}.jpg`;
 
 export const PRODUCTS = [
@@ -34,7 +15,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 1,
     dateAdded: '2026-10-28',
-    image: productImage(1), // 👈 /public/images/product-1.jpg
+    image: productImage(1),
   },
   {
     id: 2,
@@ -50,7 +31,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 2,
     dateAdded: '2026-06-14',
-    image: productImage(2), // 👈 /public/images/product-2.jpg
+    image: productImage(2),
   },
   {
     id: 3,
@@ -66,7 +47,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 3,
     dateAdded: '2026-07-02',
-    image: productImage(3), // 👈 /public/images/product-3.jpg
+    image: productImage(3),
   },
   {
     id: 4,
@@ -82,7 +63,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 4,
     dateAdded: '2026-10-30',
-    image: productImage(4), // 👈 /public/images/product-4.jpg
+    image: productImage(4),
   },
   {
     id: 5,
@@ -98,7 +79,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 5,
     dateAdded: '2026-05-20',
-    image: productImage(5), // 👈 /public/images/product-5.jpg
+    image: productImage(5),
   },
   {
     id: 6,
@@ -114,7 +95,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 6,
     dateAdded: '2026-08-11',
-    image: productImage(6), // 👈 /public/images/product-6.jpg
+    image: productImage(6),
   },
   {
     id: 7,
@@ -130,7 +111,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 7,
     dateAdded: '2026-04-18',
-    image: productImage(7), // 👈 /public/images/product-7.jpg
+    image: productImage(7),
   },
   {
     id: 8,
@@ -146,7 +127,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 8,
     dateAdded: '2026-09-05',
-    image: productImage(8), // 👈 /public/images/product-8.jpg
+    image: productImage(8),
   },
   {
     id: 9,
@@ -162,7 +143,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 9,
     dateAdded: '2026-11-02',
-    image: productImage(9), // 👈 /public/images/product-9.jpg
+    image: productImage(9),
   },
   {
     id: 10,
@@ -178,7 +159,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 10,
     dateAdded: '2026-03-09',
-    image: productImage(10), // 👈 /public/images/product-10.jpg
+    image: productImage(10),
   },
   {
     id: 11,
@@ -194,7 +175,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 11,
     dateAdded: '2026-02-21',
-    image: productImage(11), // 👈 /public/images/product-11.jpg
+    image: productImage(11),
   },
   {
     id: 12,
@@ -210,7 +191,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 12,
     dateAdded: '2026-08-27',
-    image: productImage(12), // 👈 /public/images/product-12.jpg
+    image: productImage(12),
   },
   {
     id: 13,
@@ -226,7 +207,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 13,
     dateAdded: '2026-07-19',
-    image: productImage(13), // 👈 /public/images/product-13.jpg
+    image: productImage(13),
   },
   {
     id: 14,
@@ -242,7 +223,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 14,
     dateAdded: '2026-10-12',
-    image: productImage(14), // 👈 /public/images/product-14.jpg
+    image: productImage(14),
   },
   {
     id: 15,
@@ -258,7 +239,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 15,
     dateAdded: '2026-06-30',
-    image: productImage(15), // 👈 /public/images/product-15.jpg
+    image: productImage(15),
   },
   {
     id: 16,
@@ -274,7 +255,7 @@ export const PRODUCTS = [
     inStock: false,
     salesRank: 16,
     dateAdded: '2026-05-03',
-    image: productImage(16), // 👈 /public/images/product-16.jpg
+    image: productImage(16),
   },
   {
     id: 17,
@@ -290,7 +271,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 17,
     dateAdded: '2026-04-07',
-    image: productImage(17), // 👈 /public/images/product-17.jpg
+    image: productImage(17),
   },
   {
     id: 18,
@@ -306,7 +287,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 18,
     dateAdded: '2026-07-25',
-    image: productImage(18), // 👈 /public/images/product-18.jpg
+    image: productImage(18),
   },
   {
     id: 19,
@@ -322,7 +303,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 19,
     dateAdded: '2026-09-18',
-    image: productImage(19), // 👈 /public/images/product-19.jpg
+    image: productImage(19),
   },
   {
     id: 20,
@@ -338,7 +319,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 20,
     dateAdded: '2026-01-15',
-    image: productImage(20), // 👈 /public/images/product-20.jpg
+    image: productImage(20),
   },
   {
     id: 21,
@@ -354,7 +335,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 21,
     dateAdded: '2026-11-08',
-    image: productImage(21), // 👈 /public/images/product-21.jpg
+    image: productImage(21),
   },
   {
     id: 22,
@@ -370,7 +351,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 22,
     dateAdded: '2026-03-28',
-    image: productImage(22), // 👈 /public/images/product-22.jpg
+    image: productImage(22),
   },
   {
     id: 23,
@@ -386,7 +367,7 @@ export const PRODUCTS = [
     inStock: true,
     salesRank: 23,
     dateAdded: '2026-02-02',
-    image: productImage(23), // 👈 /public/images/product-23.jpg
+    image: productImage(23),
   },
   {
     id: 24,
@@ -402,13 +383,9 @@ export const PRODUCTS = [
     inStock: false,
     salesRank: 24,
     dateAdded: '2026-06-06',
-    image: productImage(24), // 👈 /public/images/product-24.jpg
+    image: productImage(24),
   },
 ];
 
-/**
- * Demo state so the header badges match the reference design on first load.
- * Set both to empty ([] and []) for production.
- */
 export const DEMO_WISHLIST = [10, 19];
 export const DEMO_CART = [{ id: 13, quantity: 1 }];

@@ -1,17 +1,3 @@
-/**
- * Policy pages: /policies/privacy, /policies/terms, /policies/shipping, /policies/returns, /policies/cookies
- *
- * ⚠️ Sample text for a template store. Have it checked by a lawyer and change it to match
- *    how your business really works before going live.
- *
- * Prices, delivery times and the return window are read from the shop settings,
- * so they stay in sync with the cart and checkout.
- *
- * Section `blocks`:
- *   'text'                         → paragraph
- *   { list: [...] }                → bullet list
- *   { list: [...], ordered: true } → numbered list
- */
 import { COUNTRIES, DELIVERY_METHODS, PAYMENT_METHODS } from './checkoutOptions';
 import { SHIPPING_RATE } from './coupons';
 import { FREE_SHIPPING_THRESHOLD, RETURN_DAYS } from './productDetails';

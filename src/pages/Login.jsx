@@ -8,7 +8,6 @@ import { BRAND } from '../data/siteConfig';
 import { useAuth } from '../hooks/useAuth';
 import { isValidEmail } from '../utils/validation';
 
-/** Route: /login */
 export default function Login() {
   const { login, isLoggedIn } = useAuth();
   const navigate = useNavigate();

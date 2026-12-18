@@ -2,10 +2,6 @@ import { useEffect, useState } from 'react';
 import { Check, ShoppingCart } from 'lucide-react';
 import { formatPrice } from '../../utils/format';
 
-/**
- * Sticky "Add to Cart" bar for phones/tablets. Appears once the main button has scrolled
- * up out of view and hides again when the footer is reached.
- */
 export default function MobileBuyBar({ product, ctaRef, onAddToCart, justAdded, finishLabel }) {
   const [ctaPassed, setCtaPassed] = useState(false);
   const [footerVisible, setFooterVisible] = useState(false);

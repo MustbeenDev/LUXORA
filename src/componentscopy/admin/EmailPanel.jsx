@@ -10,12 +10,11 @@ const SENT_EMAILS = [
   ['You', 'An alert for every new order and Contact message, sent to NOTIFY_EMAIL.'],
 ];
 
-/** Admin → Settings: whether the store can send emails (set in server/.env), plus a test button. */
 export default function EmailPanel() {
   const { user } = useAuth();
-  const [status, setStatus] = useState(null); // { enabled, from, host, notifyEmail } or { error }
+  const [status, setStatus] = useState(null);
   const [testing, setTesting] = useState(false);
-  const [result, setResult] = useState(null); // { ok, text }
+  const [result, setResult] = useState(null);
 
   useEffect(() => {
     let active = true;

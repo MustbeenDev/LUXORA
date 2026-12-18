@@ -40,7 +40,6 @@ const BADGE = {
 const inputClass =
   'h-10 w-full rounded-md border border-line bg-card px-3 text-[13.5px] text-ink placeholder:text-muted focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20';
 
-/** Keeps the shop filters and product form in step after a change. */
 async function refreshShopCategories() {
   try {
     const { categories } = await fetchPublicCategories();
@@ -50,7 +49,6 @@ async function refreshShopCategories() {
   }
 }
 
-/** Categories in tree order with their depth (0 = top level). Children missing from the list fall back to top level. */
 function treeRows(categories) {
   const ids = new Set(categories.map((category) => category.id));
   const kids = new Map();
@@ -73,7 +71,6 @@ function treeRows(categories) {
   return rows;
 }
 
-/** How many levels a category and everything below it take up (1 = no sub-categories). */
 function heightOf(category, allCategories) {
   const below = new Set(category.subtreeSlugs || [category.slug]);
   let deepest = category.level || 1;
@@ -93,7 +90,6 @@ function CategoryForm({ initial, presetParent = '', allCategories, icons, maxDep
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
 
-  // Where this category may go: approved categories with room below them, never inside itself.
   const ownSubtree = new Set(initial?.subtreeSlugs || []);
   const height = initial ? heightOf(initial, allCategories) : 1;
   const parentOptions = treeRows(allCategories)
@@ -200,10 +196,9 @@ function CategoryForm({ initial, presetParent = '', allCategories, icons, maxDep
   );
 }
 
-/** Route: /admin/categories */
 export default function AdminCategories() {
   const [categories, setCategories] = useState([]);
-  const [allCategories, setAllCategories] = useState([]); // unfiltered, for the "Goes under" choice
+  const [allCategories, setAllCategories] = useState([]);
   const [icons, setIcons] = useState([]);
   const [maxDepth, setMaxDepth] = useState(3);
   const [counts, setCounts] = useState({});
@@ -212,12 +207,12 @@ export default function AdminCategories() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [editing, setEditing] = useState(null); // null | 'new' | { parentId } (new sub-category) | category
+  const [editing, setEditing] = useState(null);
   const [busyId, setBusyId] = useState('');
   const [rejecting, setRejecting] = useState(null);
   const [reason, setReason] = useState('');
   const [deleting, setDeleting] = useState(null);
-  const [opened, setOpened] = useState(null); // category whose products panel is open
+  const [opened, setOpened] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -278,7 +273,6 @@ export default function AdminCategories() {
     });
   };
 
-  // With no filter the list shows as a tree; filtered results show flat with their full path.
   const treeMode = approval === 'all' && !search.trim();
   const rows = treeMode ? treeRows(categories) : categories.map((category) => ({ category, depth: 0 }));
 

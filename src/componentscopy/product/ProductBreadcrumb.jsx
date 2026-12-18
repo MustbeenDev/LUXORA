@@ -6,7 +6,6 @@ import { getCategoryLabel } from '../../utils/product';
 
 const Separator = () => <ChevronRight className="h-3 w-3 shrink-0 text-muted/60" aria-hidden="true" />;
 
-/** Home › Shop › Category › Sub-category › Product — each category opens its own page. */
 export default function ProductBreadcrumb({ product }) {
   const path = getCategoryPath(product.category);
 
@@ -38,7 +37,6 @@ export default function ProductBreadcrumb({ product }) {
           ))
         ) : (
           <>
-            {/* A category that is switched off has no page: show its name only. */}
             <li>{getCategoryLabel(product.category)}</li>
             <Separator />
           </>

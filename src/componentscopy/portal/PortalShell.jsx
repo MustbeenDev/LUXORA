@@ -5,13 +5,6 @@ import { BRAND } from '../../data/siteConfig';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { getStartupData } from '../../services/startup';
 
-/*
- * Frame for the Store Owner (Seller) and Supplier portals.
- * It uses the same markup, colours and sizes as the admin panel
- * (componentscopy/admin/AdminLayout.jsx + AdminSidebar.jsx), so all three
- * workspaces look the same.
- */
-
 const DESKTOP_QUERY = '(min-width: 64rem)';
 
 const subscribe = (callback) => {
@@ -22,16 +15,6 @@ const subscribe = (callback) => {
 
 const getIsDesktop = () => window.matchMedia(DESKTOP_QUERY).matches;
 
-/**
- * @param {object}   props
- * @param {string}   props.id          menu id, e.g. "seller-menu"
- * @param {string}   props.tag         small label next to the brand, e.g. "Seller"
- * @param {string}   props.panelLabel  text in the top bar, e.g. "Store Owner panel"
- * @param {string}   props.homeTo      dashboard link
- * @param {Array}    props.navGroups   [{ label, items: [{ to, label, icon, end, badge }] }]
- * @param {object}   props.user        { name, email, picture }
- * @param {Function} props.onLogout
- */
 export default function PortalShell({ id, tag, panelLabel, homeTo, navGroups, user, onLogout, children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
@@ -40,7 +23,6 @@ export default function PortalShell({ id, tag, panelLabel, homeTo, navGroups, us
 
   useLockBodyScroll(menuOpen);
 
-  // Each page starts at the top.
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname]);

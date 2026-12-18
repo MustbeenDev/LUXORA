@@ -15,9 +15,6 @@ function Row({ label, children }) {
   );
 }
 
-/**
- * Items + totals. Collapsible on phones ("Show order summary"), always open and sticky on desktop.
- */
 export default function CheckoutSummary({ shipping, total }) {
   const { cartItems, cartTotals } = useShop();
   const [open, setOpen] = useState(false);
@@ -28,7 +25,6 @@ export default function CheckoutSummary({ shipping, total }) {
       aria-label="Order summary"
       className="rounded-md border border-line bg-card lg:sticky lg:top-[86px] lg:self-start"
     >
-      {/* Phone toggle */}
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}

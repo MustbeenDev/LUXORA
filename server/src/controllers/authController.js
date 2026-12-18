@@ -31,14 +31,12 @@ const RESET_LINK_EXPIRED =
 const hashToken = (token) =>
   createHash('sha256').update(String(token)).digest('hex');
 
-/** GET /api/auth/session */
 export async function getSession(req, res) {
   res.set('Cache-Control', 'no-store');
   const user = await getSessionUser(req);
   res.json({ user });
 }
 
-/** POST /api/auth/register — public registration always creates customers. */
 export async function register(req, res) {
   const details = checkPersonalDetails(req.body, {
     password: passwordProblem(req.body.password),
@@ -66,7 +64,6 @@ export async function register(req, res) {
   queueEmail(welcomeEmail(user));
 }
 
-/** Public seller registration; sellers receive access only to seller routes. */
 export async function registerSeller(req, res) {
   const details = checkPersonalDetails(req.body, {
     password: passwordProblem(req.body.password),
@@ -89,7 +86,6 @@ export async function registerSeller(req, res) {
   res.status(201).json({ user });
 }
 
-/** Promote an existing customer after verifying the current password. */
 export async function activateSeller(req, res) {
   const user = await verifyCredentials(req.body);
 
@@ -109,7 +105,6 @@ export async function activateSeller(req, res) {
   res.json({ user });
 }
 
-/** Finds the user and checks the password. */
 async function verifyCredentials(body) {
   const email = normalizeEmail(body.email);
   const password =
@@ -137,7 +132,6 @@ async function verifyCredentials(body) {
   return user;
 }
 
-/** Customer login. */
 export async function login(req, res) {
   const user = await verifyCredentials(req.body);
 
@@ -152,7 +146,6 @@ export async function login(req, res) {
   res.json({ user });
 }
 
-/** POST /api/auth/admin-login — platform administrator login (admin or super_admin). */
 export async function adminLogin(req, res) {
   const user = await verifyCredentials(req.body);
 
@@ -167,11 +160,9 @@ export async function adminLogin(req, res) {
   res.json({ user });
 }
 
-/** POST /api/auth/seller-login — Seller Portal login. */
 export async function sellerLogin(req, res) {
   const user = await verifyCredentials(req.body);
 
-  // Keep existing Store Owner accounts working while supporting seller accounts.
   if (!['seller', 'admin'].includes(user.role)) {
     throw new ApiError(
       403,
@@ -190,7 +181,6 @@ export async function sellerLogin(req, res) {
   res.json({ user });
 }
 
-/** POST /api/auth/super-admin-login — Super Admin login. */
 export async function superAdminLogin(req, res) {
   const user = await verifyCredentials(req.body);
 
@@ -205,7 +195,6 @@ export async function superAdminLogin(req, res) {
   res.json({ user });
 }
 
-/** POST /api/auth/supplier-login */
 export async function supplierLogin(req, res) {
   const user = await verifyCredentials(req.body);
 
@@ -233,13 +222,11 @@ export async function supplierLogin(req, res) {
   res.json({ user });
 }
 
-/** POST /api/auth/logout */
 export function logout(_req, res) {
   endSession(res);
   res.status(204).end();
 }
 
-/** POST /api/auth/forgot-password */
 export async function forgotPassword(req, res) {
   const email = normalizeEmail(req.body.email);
 
@@ -284,7 +271,6 @@ async function sendResetLink(email) {
 
   await user.save();
 
-  // super_admin uses the same admin panel (there is no separate super-admin site).
   const resetPath =
     ['super_admin', 'admin'].includes(user.role)
       ? '/admin/reset-password'
@@ -302,7 +288,6 @@ async function sendResetLink(email) {
   );
 }
 
-/** Finds the account associated with a valid reset token. */
 async function findUserByResetToken(token) {
   const user =
     typeof token === 'string' && /^[a-f0-9]{64}$/.test(token)
@@ -321,13 +306,11 @@ async function findUserByResetToken(token) {
   return user;
 }
 
-/** POST /api/auth/reset-password/check */
 export async function checkResetToken(req, res) {
   const user = await findUserByResetToken(req.body.token);
   res.json({ email: user.email });
 }
 
-/** POST /api/auth/reset-password */
 export async function resetPassword(req, res) {
   const user = await findUserByResetToken(req.body.token);
 

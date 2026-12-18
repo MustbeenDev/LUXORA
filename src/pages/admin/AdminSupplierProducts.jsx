@@ -171,7 +171,6 @@ function ReviewPanel({ product, onDone, onCancel }) {
   );
 }
 
-/** Route: /admin/supplier-products */
 export default function AdminSupplierProducts() {
   const [products, setProducts] = useState([]);
   const [counts, setCounts] = useState({});

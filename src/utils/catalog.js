@@ -1,7 +1,6 @@
 import { PRICE_LIMITS } from '../data/filterOptions';
 import { getCategoryPath, getDescendantSlugs } from '../data/categoryTree';
 
-/** True when the product is in `slug` or one of its sub-categories. */
 export const isInCategory = (product, slug) => getDescendantSlugs(slug).has(product.category);
 
 export const getLowestSellerPrice = (product) => {
@@ -54,7 +53,6 @@ export const isOnSale = (product) => {
   return hasOriginalPrice || hasSellerOffer;
 };
 
-/** Adds the value if missing, removes it if present. */
 export const toggleInArray = (array, value) =>
   array.includes(value)
     ? array.filter((item) => item !== value)
@@ -97,12 +95,6 @@ const matchesAvailability = (product, availability) =>
     return true;
   });
 
-/**
- * Applies search and sidebar filters.
- * Values inside a group are OR-ed.
- * Different groups are AND-ed.
- * A category also matches the products of its sub-categories.
- */
 export function filterProducts(products, filters, searchQuery = '') {
   const [minPrice, maxPrice] = filters.price;
   const minRating = Number(filters.rating) || 0;
@@ -157,7 +149,6 @@ export function sortProducts(products, sortBy) {
   return [...products].sort(compare);
 }
 
-/** Product counts per filter value. */
 export function getFacetCounts(products) {
   const counts = {
     categories: {},
@@ -174,7 +165,6 @@ export function getFacetCounts(products) {
   };
 
   products.forEach((product) => {
-    // A product counts for its category and every parent category above it.
     const path = getCategoryPath(product.category);
     if (path.length) path.forEach((category) => bump('categories', category.slug));
     else bump('categories', product.category);
@@ -222,7 +212,6 @@ export function countActiveFilters(filters) {
   );
 }
 
-/** Page list with ellipses. */
 export function getPageNumbers(currentPage, totalPages) {
   if (totalPages <= 5) {
     return Array.from({ length: totalPages }, (_, i) => i + 1);

@@ -1,16 +1,3 @@
-/**
- * Supplier products (a Supplier's supply listings).
- *
- *   Supplier     GET    /api/supplier/products               own products (search, status, pagination)
- *                POST   /api/supplier/products               add (pending review)
- *                GET    /api/supplier/products/:id           own product
- *                PATCH  /api/supplier/products/:id           edit own product
- *                PATCH  /api/supplier/products/:id/stock     set available quantity (safe against races)
- *                PATCH  /api/supplier/products/:id/status    deactivate / reactivate an approved product
- *   Admin        GET    /api/admin/supplier-products         all suppliers' products
- *                PATCH  /api/admin/supplier-products/:id/review   approve (link or create catalog product) / reject
- *   Store Owner  GET    /api/seller/supply-catalog           approved, catalog-linked products in stock
- */
 import mongoose from 'mongoose';
 import Category from '../models/Category.js';
 import Counter from '../models/Counter.js';
@@ -34,7 +21,6 @@ function pageParams(query, defaultLimit = 20) {
   return { page, limit, skip: (page - 1) * limit };
 }
 
-/** Categories a supplier may use: active+approved, or their own active pending ones. */
 async function assertSupplierCategory(slug, supplierId) {
   const value = text(slug);
   if (!value) throw new ApiError(400, 'Please choose a category.', { category: 'Please choose a category.' });
@@ -49,7 +35,6 @@ async function assertSupplierCategory(slug, supplierId) {
     throw new ApiError(400, 'Please choose an available category.', { category: 'Please choose an available category.' });
   }
 
-  // Use the deepest level: a category with sub-categories the supplier can use is refused.
   const usableChild = await Category.exists({
     parent: category._id,
     status: 'active',
@@ -143,9 +128,6 @@ async function saveWithSkuCheck(doc) {
   }
 }
 
-/* -------------------------------- Supplier -------------------------------- */
-
-/** GET /api/supplier/products?search=&status=&category=&page=&limit= */
 export async function supplierListProducts(req, res) {
   const { page, limit, skip } = pageParams(req.query);
   const filter = { supplier: req.supplier._id };
@@ -178,7 +160,6 @@ export async function supplierListProducts(req, res) {
   });
 }
 
-/** GET /api/supplier/products/:id */
 export async function supplierGetProduct(req, res) {
   const product = await ownProduct(req);
   await product.populate('catalogProduct', 'id name slug image');
@@ -186,7 +167,6 @@ export async function supplierGetProduct(req, res) {
   res.json({ product: result });
 }
 
-/** POST /api/supplier/products */
 export async function supplierCreateProduct(req, res) {
   const fields = checkSupplyInput(req.body);
   const category = await assertSupplierCategory(fields.category, req.supplier._id);
@@ -202,7 +182,6 @@ export async function supplierCreateProduct(req, res) {
   res.status(201).json({ product, message: 'Product submitted for LUXORA review.' });
 }
 
-/** PATCH /api/supplier/products/:id — name, category or description changes go back to review. */
 export async function supplierUpdateProduct(req, res) {
   const product = await ownProduct(req);
   const { availableQuantity: _ignored, ...body } = req.body || {};
@@ -241,7 +220,6 @@ export async function supplierUpdateProduct(req, res) {
   });
 }
 
-/** PATCH /api/supplier/products/:id/stock  { availableQuantity, expectedQuantity? } */
 export async function supplierSetStock(req, res) {
   const product = await ownProduct(req);
   const target = Number(req.body.availableQuantity);
@@ -252,7 +230,6 @@ export async function supplierSetStock(req, res) {
 
   const expected = req.body.expectedQuantity !== undefined ? Number(req.body.expectedQuantity) : product.availableQuantity;
 
-  // Only applies if nobody (e.g. a Store Owner purchase) changed the quantity meanwhile.
   const updated = await SupplierProduct.findOneAndUpdate(
     { _id: product._id, supplier: req.supplier._id, availableQuantity: expected },
     { $set: { availableQuantity: target } },
@@ -266,7 +243,6 @@ export async function supplierSetStock(req, res) {
   res.json({ product: updated, message: 'Available quantity updated.' });
 }
 
-/** PATCH /api/supplier/products/:id/status  { status: 'inactive' | 'approved' } */
 export async function supplierSetStatus(req, res) {
   const product = await ownProduct(req);
   const status = req.body.status;
@@ -283,9 +259,6 @@ export async function supplierSetStatus(req, res) {
   res.json({ product, message: product.status === 'inactive' ? 'Product deactivated.' : 'Product reactivated.' });
 }
 
-/* ---------------------------------- Admin --------------------------------- */
-
-/** GET /api/admin/supplier-products?status=&supplier=&search=&page= */
 export async function adminListSupplierProducts(req, res) {
   const { page, limit, skip } = pageParams(req.query, 25);
   const filter = {};
@@ -322,12 +295,6 @@ export async function adminListSupplierProducts(req, res) {
   });
 }
 
-/**
- * PATCH /api/admin/supplier-products/:id/review
- *   { decision: 'approve', catalogProductId?: number }              link to an existing catalog product
- *   { decision: 'approve', createCatalogProduct: { price, color, materials, finishes, image? } }
- *   { decision: 'reject', note }
- */
 export async function adminReviewSupplierProduct(req, res) {
   if (!mongoose.isValidObjectId(req.params.id)) throw new ApiError(404, 'Product not found.');
   const supplyProduct = await SupplierProduct.findById(req.params.id);
@@ -356,7 +323,6 @@ export async function adminReviewSupplierProduct(req, res) {
     if (!catalogProduct) throw new ApiError(404, 'Catalog product not found.', { catalogProductId: 'Catalog product not found.' });
   } else if (req.body.createCatalogProduct) {
     const extra = req.body.createCatalogProduct || {};
-    // The supplier chose this category earlier; sub-categories added since don't block approval.
     await assertUsableCategory(supplyProduct.category, null, { requireLeaf: false });
 
     const fields = checkProduct({
@@ -373,7 +339,7 @@ export async function adminReviewSupplierProduct(req, res) {
       materials: extra.materials,
       finishes: extra.finishes || (extra.color ? [extra.color] : []),
       badge: null,
-      stockQuantity: 0, // the platform holds no stock; Store Owners list it
+      stockQuantity: 0,
       dateAdded: undefined,
     });
 
@@ -406,9 +372,6 @@ export async function adminReviewSupplierProduct(req, res) {
   });
 }
 
-/* ------------------------------- Store Owner ------------------------------- */
-
-/** GET /api/seller/supply-catalog?search=&category=&page= */
 export async function sellerSupplyCatalog(req, res) {
   const { page, limit, skip } = pageParams(req.query, 24);
 

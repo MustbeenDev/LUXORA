@@ -29,10 +29,6 @@ function getStockStatus(quantity, threshold = DEFAULT_LOW_STOCK) {
   return 'in_stock';
 }
 
-/**
- * GET /api/admin/inventory/overview
- * Returns inventory summary and product stock information.
- */
 export async function getInventoryOverview(req, res) {
   const threshold = Math.max(
     0,
@@ -82,10 +78,6 @@ export async function getInventoryOverview(req, res) {
   });
 }
 
-/**
- * GET /api/admin/inventory/movements
- * Returns stock movement history with pagination.
- */
 export async function listInventoryMovements(req, res) {
   const page = Math.max(1, Number(req.query.page) || 1);
   const limit = Math.min(
@@ -142,15 +134,6 @@ export async function listInventoryMovements(req, res) {
   });
 }
 
-/**
- * POST /api/admin/inventory/adjust
- *
- * Manual stock operations:
- * manual_in  -> increase stock
- * manual_out -> decrease stock
- * damaged    -> decrease stock
- * adjustment -> set stock to an exact quantity using newStock
- */
 export async function adjustStock(req, res) {
   const {
     productId,

@@ -4,7 +4,6 @@ import { useGoToShop } from '../../hooks/useGoToShop';
 import Container from '../common/Container';
 import ImageWithFallback from '../common/ImageWithFallback';
 
-/** Two promotional cards side by side. 👉 Images: promo-sale.jpg, promo-new.jpg */
 export default function PromoBanners() {
   const goToShop = useGoToShop();
 

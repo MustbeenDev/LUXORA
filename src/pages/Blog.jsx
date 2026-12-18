@@ -13,7 +13,6 @@ import { getFeaturedPost } from '../utils/blog';
 
 const POSTS_PER_PAGE = 6;
 
-/** Route: /blog  (filters live in the URL: /blog?category=care&page=2) */
 export default function Blog() {
   const { publishedPosts } = useContent();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -39,7 +38,6 @@ export default function Blog() {
   const page = Math.min(Math.max(1, Number(searchParams.get('page')) || 1), totalPages);
   const visiblePosts = posts.slice((page - 1) * POSTS_PER_PAGE, page * POSTS_PER_PAGE);
 
-  // Changing the filter or page updates the URL and scrolls to the article grid.
   const updateParams = ({ nextCategory = category, nextPage = 1 }) => {
     const params = new URLSearchParams();
     if (nextCategory !== 'all') params.set('category', nextCategory);

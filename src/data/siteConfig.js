@@ -1,10 +1,3 @@
-/**
- * Site-wide content: brand, navigation, contact and footer links.
- * Change text here instead of hunting through components.
- *
- * The announcement bar and contact details come from the store settings
- * (Admin → Settings, defaults in src/data/storeSettings.js).
- */
 import { formatWholePrice } from '../utils/format';
 import { STORE_SETTINGS } from './storeSettings';
 
@@ -24,7 +17,6 @@ export const ANNOUNCEMENT = {
 
 const address = contact.address.filter(Boolean);
 
-/** Contact details (used on Contact, About, FAQ, policies and the top bar). */
 export const SUPPORT = {
   phone: contact.phone,
   phoneHref: `tel:${contact.phone.replace(/[^\d+]/g, '')}`,
@@ -37,10 +29,6 @@ export const SUPPORT = {
   mapHref: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address.join(', '))}`,
 };
 
-/**
- * Topics in the Contact form's "What is it about?" dropdown.
- * `needsOrder`: the form also asks for the order number.
- */
 export const CONTACT_TOPICS = [
   { value: 'order', label: 'An existing order', needsOrder: true },
   { value: 'product', label: 'A product question' },
@@ -50,13 +38,6 @@ export const CONTACT_TOPICS = [
   { value: 'other', label: 'Something else' },
 ];
 
-/**
- * Main navigation.
- * `path`    — page to open.
- * `target`  — optional section to scroll to on that page, e.g. 'products'.
- * `action`  — optional catalogue action applied first
- *             (see `applyQuickAction` in src/hooks/useCatalog.js).
- */
 export const NAV_LINKS = [
   { id: 'home', label: 'Home', path: '/' },
   {
@@ -120,7 +101,6 @@ export const LEGAL_LINKS = [
   { label: 'Cookies Settings', href: '/policies/cookies#cookie-preferences' },
 ];
 
-/** `icon` keys map to components in src/componentscopy/common/SocialIcons.jsx */
 export const SOCIAL_LINKS = [
   { label: 'Facebook', icon: 'facebook', href: 'https://facebook.com' },
   { label: 'Instagram', icon: 'instagram', href: 'https://instagram.com' },
@@ -133,6 +113,5 @@ export const FOOTER_PROMO = {
   title: 'Get 15% OFF',
   subtitle: 'Your First Order',
   cta: 'Shop Now',
-  // 👉 Add your promo image at: /public/images/promo.jpg
   image: '/images/promo.jpg',
 };

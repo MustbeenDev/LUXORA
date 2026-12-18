@@ -10,7 +10,6 @@ import { buildCustomers, getInitials } from '../../utils/adminCustomers';
 import { formatPrice } from '../../utils/format';
 import { formatOrderDate, getOrderItemCount } from '../../utils/orders';
 
-/** Route: /admin/customers/:email */
 export default function AdminCustomerDetail() {
   const { email } = useParams();
   const { orders } = useShop();

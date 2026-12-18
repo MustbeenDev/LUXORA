@@ -24,7 +24,6 @@ export const DEFAULT_ACCOUNTS = [
   { code: '6000', name: 'Operating Expenses', type: 'expense', normalBalance: 'debit' },
   { code: '6100', name: 'Shipping Expenses', type: 'expense', normalBalance: 'debit' },
   { code: '6200', name: 'Payment Processing Fees', type: 'expense', normalBalance: 'debit' },
-  // Marketplace
   { code: '2200', name: 'Seller Payables', type: 'liability', normalBalance: 'credit' },
   { code: '4300', name: 'Marketplace Commission Revenue', type: 'revenue', normalBalance: 'credit' },
 ];
@@ -52,8 +51,6 @@ export const initializeChartOfAccounts = async (req, res) => {
       )
     );
 
-    // Only the platform's own purchases belong in the platform's books.
-    // Store Owner purchases are between the Store Owner and the Supplier.
     const purchases = await Purchase.find({ buyerType: { $ne: 'store_owner' } }).lean();
 
     let reconciledPurchases = 0;

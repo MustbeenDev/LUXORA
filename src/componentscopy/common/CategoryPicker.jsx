@@ -1,16 +1,5 @@
 import { useMemo, useState } from 'react';
 
-/**
- * Daraz-style category choice: Category → Sub-category → Sub-sub-category.
- * A new select appears when the chosen category has sub-categories.
- *
- * `categories`: [{ slug, name, parentSlug } or { id, slug, name, parentId }]
- * `value`: the chosen category's slug ('' while a deeper level still has to be chosen).
- * `requireLeaf` (default): only the deepest level counts as a choice.
- *
- * Give the picker a `key` when the form is reset, so it starts empty again.
- */
-
 const LEVEL_LABELS = ['Category', 'Sub-category', 'Sub-sub-category'];
 
 function indexCategories(categories) {
@@ -60,7 +49,6 @@ export default function CategoryPicker({
   const { bySlug, kids, parentOf } = useMemo(() => indexCategories(categories), [categories]);
   const [draft, setDraft] = useState([]);
 
-  // A saved value that is no longer in the list (e.g. an older category) still shows.
   const unknown = value && !bySlug.has(value);
   const path = value ? (unknown ? [value] : pathFor(value, parentOf)) : draft;
 

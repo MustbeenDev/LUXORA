@@ -67,14 +67,12 @@ function RowActions({ post, busy, onFeature, onDelete }) {
   );
 }
 
-/** Route: /admin/blog  (filters in the URL: ?q=sofa&category=care&status=draft&page=2) */
 export default function AdminBlog() {
   const { posts, updatePost, deletePost } = useContent();
   const location = useLocation();
   const { searchParams, updateParams, clearParams } = useUrlFilters(DEFAULTS);
-  const [deleting, setDeleting] = useState(null); // article waiting for "Delete?" to be confirmed
-  const [busySlug, setBusySlug] = useState(null); // article being saved on the server
-  // { type: 'success' | 'error', text }
+  const [deleting, setDeleting] = useState(null);
+  const [busySlug, setBusySlug] = useState(null);
   const [notice, setNotice] = useState(() => (location.state?.flash ? { type: 'success', text: location.state.flash } : null));
 
   const query = searchParams.get('q') ?? '';
@@ -89,7 +87,6 @@ export default function AdminBlog() {
   const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const drafts = posts.filter((post) => post.draft).length;
 
-  /** Runs a server change for one article, then shows what happened (or why it failed). */
   const runForPost = async (post, action, successText, failText) => {
     setBusySlug(post.slug);
     try {
@@ -206,7 +203,6 @@ export default function AdminBlog() {
           )
         ) : (
           <>
-            {/* Table — tablets and up */}
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-[13.5px]">
                 <thead className="bg-page/60 text-[12px] uppercase tracking-[0.06em] text-muted">
@@ -248,7 +244,6 @@ export default function AdminBlog() {
               </table>
             </div>
 
-            {/* Cards — phones */}
             <ul className="divide-y divide-line md:hidden">
               {visible.map((post) => (
                 <li key={post.slug} className="flex gap-3 px-4 py-4">

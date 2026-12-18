@@ -73,7 +73,6 @@ export default function ProductInfo({
   onWriteReview,
   ctaRef,
 
-  // Marketplace seller props
   sellerListings = [],
   selectedListing = null,
   onSelectListing,
@@ -145,7 +144,6 @@ export default function ProductInfo({
         {product.name}
       </h1>
 
-      {/* Rating */}
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
         <StarDisplay value={reviewSummary.average} />
 
@@ -165,7 +163,6 @@ export default function ProductInfo({
         </button>
       </div>
 
-      {/* Marketplace sellers */}
       {marketplaceMode && (
         <section className="mt-6">
           <div className="mb-3 flex items-center justify-between gap-3">
@@ -283,7 +280,6 @@ export default function ProductInfo({
         </section>
       )}
 
-      {/* Selected seller and price */}
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <span className="text-[26px] font-bold leading-none text-ink">
           {formatPrice(
@@ -341,7 +337,6 @@ export default function ProductInfo({
         />
       </div>
 
-      {/* Quantity + Add to cart + Wishlist */}
       <div ref={ctaRef} className="mt-6 flex gap-3">
         <QuantitySelector
           value={quantity}
@@ -412,7 +407,6 @@ export default function ProductInfo({
         </span>
       </p>
 
-      {/* Delivery, assembly, returns, warranty */}
       <ul className="mt-6 divide-y divide-line rounded-md border border-line bg-card">
         <Perk icon={Truck} title="Estimated delivery">
           {details.deliveryWindow} · Free on orders over {formatWholePrice(FREE_SHIPPING_THRESHOLD)}
@@ -431,7 +425,6 @@ export default function ProductInfo({
         </Perk>
       </ul>
 
-      {/* Meta */}
       <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[12.5px]">
         <dt className="text-muted">SKU:</dt>
         <dd className="text-ink">{details.sku}</dd>

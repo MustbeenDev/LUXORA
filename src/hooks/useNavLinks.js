@@ -3,13 +3,8 @@ import { NAV_LINKS } from '../data/siteConfig';
 
 const SHOP_MENU_LIMIT = 8;
 
-/**
- * The header links (src/data/siteConfig.js), with the Shop menu filled from the live
- * categories (Admin → Categories): "All Products" plus the main categories, each
- * opening its category page. Falls back to the fixed list when there are none.
- */
 export function useNavLinks() {
-  useCategoryTreeVersion(); // re-render when the categories change
+  useCategoryTreeVersion();
   const top = getTopCategories();
   if (!top.length) return NAV_LINKS;
 

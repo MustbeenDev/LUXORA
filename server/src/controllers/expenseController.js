@@ -137,7 +137,6 @@ export async function updateExpense(req, res) {
 
   const wasPaid = expense.status === 'paid';
 
-  // Prevent changing financial details after accounting has been posted.
   if (wasPaid) {
     const financialFields = ['amount', 'paymentMethod', 'category'];
 
@@ -172,7 +171,6 @@ export async function updateExpense(req, res) {
 
   await expense.save();
 
-  // Post accounting only when an expense becomes paid.
   if (!wasPaid && expense.status === 'paid') {
     await recordExpenseAccounting(expense);
   }

@@ -8,7 +8,6 @@ import { useShop } from '../../hooks/useShop';
 import { getSku, productToForm } from '../../utils/adminProducts';
 import { getProductPath } from '../../utils/product';
 
-/** Routes: /admin/products/new and /admin/products/:productId/edit */
 export default function AdminProductEditor() {
   const { productId } = useParams();
   const navigate = useNavigate();
@@ -29,8 +28,6 @@ export default function AdminProductEditor() {
     );
   }
 
-  // Saved on the server; if it fails, ProductForm shows the reason and nothing changes.
-  // New products get today's date and go last in "Best selling" (set by the server).
   const handleSubmit = async (details) => {
     if (isNew) {
       const created = await addProduct(details);

@@ -26,7 +26,6 @@ const NUMBER_RULES = {
   returnDays: [1, 365, 'Enter a number of days from 1 to 365.'],
 };
 
-// Order fields appear in, used to focus the first error.
 const FIELD_ORDER = [
   'shippingText',
   'slogan',
@@ -110,7 +109,6 @@ function validate(form) {
   return errors;
 }
 
-/** Route: /admin/settings */
 export default function AdminSettings() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [initial] = useState(() => settingsToForm(STORE_SETTINGS));
@@ -151,12 +149,10 @@ export default function AdminSettings() {
   const [imageSource, setImageSource] = useState('');
   const [aspectRatio, setAspectRatio] = useState('square');
 
-  // The "saved" message is shown once, then removed from the address.
   useEffect(() => {
     if (searchParams.has('saved')) setSearchParams({}, { replace: true });
   }, [searchParams, setSearchParams]);
 
-  // A server error shows at the top of the form — bring it into view (the Save button may be far below).
   useEffect(() => {
     if (saveError) alertRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }, [saveError]);
@@ -277,7 +273,6 @@ export default function AdminSettings() {
     onChange: (event) => update(name, event.target.value),
   });
 
-  // Saves on the server, then reloads: settings are read when the site loads, so every page uses them.
   const runAndReload = async (action, savedKey) => {
     setSaving(true);
     setSaveError('');

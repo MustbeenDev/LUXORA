@@ -14,10 +14,6 @@ const getSupplierName = (supplier) => {
   );
 };
 
-/**
- * GET /api/admin/supplier-payables
- * Returns outstanding supplier balances from existing purchases.
- */
 export async function getSupplierPayables(req, res) {
   const page = Math.max(1, Number(req.query.page) || 1);
   const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 10));

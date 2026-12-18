@@ -1,9 +1,5 @@
 import { useEffect, useRef } from 'react';
 
-/**
- * Calls `onOutside` when the user clicks/taps outside `ref` or presses Escape.
- * Only listens while `active` is true.
- */
 export function useClickOutside(ref, onOutside, active = true) {
   const handlerRef = useRef(onOutside);
 

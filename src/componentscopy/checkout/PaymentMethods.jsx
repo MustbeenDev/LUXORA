@@ -6,7 +6,6 @@ import { CheckoutSection } from './FormFields';
 
 const ICONS = { card: CreditCard, jazzcash: Smartphone, easypaisa: Wallet, cod: Banknote };
 
-/** What happens after "Continue to Payment" — the details are entered on the payment page, not here. */
 function NextStep({ children }) {
   return (
     <p className="flex items-start gap-2.5 text-[13px] leading-relaxed text-muted">
@@ -16,7 +15,6 @@ function NextStep({ children }) {
   );
 }
 
-/** Step 4: payment method. Card and mobile-account details are entered on the payment page next. */
 export default function PaymentMethods({ form, onChange, total }) {
   return (
     <CheckoutSection step={4} title="Payment">

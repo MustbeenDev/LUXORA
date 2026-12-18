@@ -1,8 +1,3 @@
-/**
- * Supplier Portal — marketplace pages: overview, orders (with buyer details), product
- * analytics, supply products, categories and marketplace demand.
- * All data comes from /api/supplier/* and is scoped to the signed-in supplier.
- */
 import { useEffect, useMemo, useState } from 'react';
 import { useApiData } from '../../hooks/useApiData';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
@@ -70,7 +65,6 @@ function BuyerCell({ buyer }) {
   );
 }
 
-/** Link to the orders list filtered to one buyer (LUXORA or one Store Owner). */
 function buyerOrdersLink(buyer) {
   if (!buyer?.filter) return '/supplier/orders';
   const query = new URLSearchParams({ buyer: buyer.filter, buyerName: buyer.name || '' });
@@ -81,7 +75,6 @@ function buyerForCell(buyer) {
   return { ...buyer, label: buyer.type === 'platform' ? 'LUXORA (platform)' : 'Store Owner' };
 }
 
-/** "Mustbeen Interiors · 6, LUXORA · 3" — who bought a product, most units first. */
 function BoughtBy({ row }) {
   if (!row.topBuyers?.length) return <span className="text-muted">—</span>;
   const more = (row.uniqueBuyers || 0) - row.topBuyers.length;
@@ -124,8 +117,6 @@ function RankBadge({ rank }) {
   }
   return <span className="text-xs font-bold text-muted">#{rank}</span>;
 }
-
-/* --------------------------------- Overview -------------------------------- */
 
 export function SupplierOverview() {
   const { data, loading, error, reload } = useApiData(() => supplierOrders.dashboard(), JSON.stringify([]));
@@ -266,8 +257,6 @@ export function SupplierOverview() {
     </>
   );
 }
-
-/* ---------------------------------- Orders --------------------------------- */
 
 export function SupplierOrders() {
   const [params, setParams] = useSearchParams();
@@ -563,8 +552,6 @@ export function SupplierOrderDetail() {
   );
 }
 
-/* --------------------------------- Analytics ------------------------------- */
-
 export function SupplierAnalytics() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -744,8 +731,6 @@ export function SupplierAnalytics() {
   );
 }
 
-/* ------------------------------ Supply products ---------------------------- */
-
 const emptyProduct = { name: '', sku: '', category: '', description: '', images: '', unitPrice: '', availableQuantity: '', minOrderQuantity: '1' };
 
 function ProductForm({ initial, categories, onCancel, onSaved }) {
@@ -754,7 +739,6 @@ function ProductForm({ initial, categories, onCancel, onSaved }) {
       ? { ...initial, images: (initial.images || []).join('\n'), unitPrice: String(initial.unitPrice), availableQuantity: String(initial.availableQuantity), minOrderQuantity: String(initial.minOrderQuantity) }
       : { ...emptyProduct },
   );
-  // Categories this supplier may pick (approved ones plus its own pending ones), for the 3-level picker.
   const pickable = useMemo(
     () =>
       categories
@@ -1010,9 +994,6 @@ export function SupplierCatalog() {
   );
 }
 
-/* --------------------------------- Categories ------------------------------ */
-
-/** Categories in tree order: [{ category, depth }] (parents first, children indented below). */
 function categoryRows(categories) {
   const ids = new Set(categories.map((category) => category.id));
   const kids = new Map();
@@ -1036,7 +1017,7 @@ export function SupplierCategoriesPage() {
   const { data, loading, error, reload } = useApiData(() => supplierCategories.list(), JSON.stringify([]));
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [parent, setParent] = useState(''); // id of the category the new one goes under ('' = top level)
+  const [parent, setParent] = useState('');
   const [editing, setEditing] = useState(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
@@ -1181,8 +1162,6 @@ export function SupplierCategoriesPage() {
     </>
   );
 }
-
-/* ------------------------------ Marketplace demand ------------------------- */
 
 const VISIBILITY_TEXT = {
   none: 'LUXORA does not share customer details with suppliers. You see order counts only.',

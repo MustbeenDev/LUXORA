@@ -1,9 +1,4 @@
 
-/**
- * Order helpers shared by customer pages, tracking pages and admin panel.
- * Supports both legacy orders and marketplace seller suborders.
- */
-
 const dateFormat = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   day: 'numeric',
@@ -27,7 +22,6 @@ export const formatOrderDate = (iso) =>
 export const formatOrderDateTime = (iso) =>
   isValidDate(iso) ? dateTimeFormat.format(new Date(iso)) : 'Date unavailable';
 
-/** Orders placed with this email address (newest first). */
 export const getOrdersForEmail = (orders = [], email = '') =>
   orders.filter(
     (order) =>
@@ -45,9 +39,6 @@ export const getCustomerName = (order) =>
     order?.shippingAddress?.lastName || ''
   }`.trim();
 
-/* --------------------------------- Status --------------------------------- */
-
-/** Every supported order status, in normal progression order. */
 export const ORDER_STATUSES = [
   { id: 'pending_payment', label: 'Awaiting payment', tone: 'gold' },
   { id: 'processing', label: 'Processing', tone: 'olive' },
@@ -67,10 +58,6 @@ export const STATUS_BADGE_CLASSES = {
 const isWallet = (order) =>
   ['jazzcash', 'easypaisa'].includes(order?.payment?.id);
 
-/**
- * Status id of an order or seller suborder.
- * Older records receive a sensible default.
- */
 export function getOrderStatusId(order = {}) {
   if (ORDER_STATUSES.some((status) => status.id === order.status)) {
     return order.status;
@@ -86,7 +73,6 @@ export function getOrderStatusId(order = {}) {
   return 'processing';
 }
 
-/** { id, label, tone } for status badges. */
 export const getOrderStatus = (order) => {
   const id = getOrderStatusId(order);
 
@@ -97,7 +83,6 @@ export const getOrderStatus = (order) => {
   };
 };
 
-/** 'paid' | 'unpaid' | 'refunded' */
 export function getPaymentStatus(order = {}) {
   if (order.paymentStatus) return order.paymentStatus;
 
@@ -119,13 +104,9 @@ export const PAYMENT_STATUS_LABELS = {
   refunded: 'Refunded',
 };
 
-/** Orders that need the shop's attention. */
 export const needsAction = (order) =>
   ['pending_payment', 'processing'].includes(getOrderStatusId(order));
 
-/* ------------------------------ Order tracking ----------------------------- */
-
-/** "#lx 1234567" → "LX-1234567" */
 export const normalizeOrderNumber = (value = '') =>
   String(value)
     .trim()
@@ -134,7 +115,6 @@ export const normalizeOrderNumber = (value = '') =>
     .replace(/\s+/g, '')
     .replace(/^LX-?/, 'LX-');
 
-/** Tracking progression stages. */
 const STAGE = {
   pending_payment: 1,
   processing: 1,
@@ -143,10 +123,6 @@ const STAGE = {
   delivered: 5,
 };
 
-/**
- * Safely finds the latest timestamp for a particular status.
- * Supports both parent orders and seller suborders.
- */
 function getStatusTimestamp(order, status) {
   const history = Array.isArray(order?.history) ? order.history : [];
 
@@ -163,16 +139,6 @@ function getStatusDetail(order, status, fallback) {
   return timestamp ? formatOrderDate(timestamp) : fallback;
 }
 
-/**
- * Steps shown on Track Order, order confirmation and seller shipments.
- *
- * Works with:
- * - Parent marketplace orders
- * - Seller suborders
- * - Legacy orders
- *
- * State: 'done' | 'current' | 'upcoming' | 'cancelled'
- */
 export function getTrackingSteps(order = {}) {
   const statusId = getOrderStatusId(order);
 

@@ -38,18 +38,12 @@ const sellerListingSchema = new Schema(
       min: 0,
     },
 
-    // The category the Store Owner picked for this product (a Category slug).
-    // It is only a suggestion: the catalog product's real category (Product.category)
-    // is set by LUXORA admin when approving the listing, because every seller of the
-    // same product shares one catalog entry.
     suggestedCategory: {
       type: String,
       trim: true,
       default: '',
     },
 
-    // Tracks which orders have already had their stock restored.
-    // Prevents duplicate stock increases if a restoration is retried.
     restoredOrderIds: {
       type: [String],
       default: [],

@@ -21,7 +21,6 @@ function getSellerName(seller) {
   );
 }
 
-// Platform admin: view all seller listings
 export async function getAllSellerListings(req, res) {
   const { status, search } = req.query;
 
@@ -38,7 +37,6 @@ export async function getAllSellerListings(req, res) {
   }
 
   if (search && String(search).trim()) {
-    // Escaped: a search such as "(a+)+" must not be run as a regular expression.
     const term = escapeRegex(String(search).trim().slice(0, 60));
 
     const matchingUsers = await mongoose
@@ -102,7 +100,6 @@ export async function getAllSellerListings(req, res) {
     }
   }
 
-  // Which store decides each product's category (read-only for admin).
   const owners = await categoryOwnersFor(listings.map((listing) => listing.product?._id).filter(Boolean));
   const ownerIds = [...new Set([...owners.values()].filter(Boolean))];
   const ownerUsers = ownerIds.length
@@ -118,8 +115,6 @@ export async function getAllSellerListings(req, res) {
         ...listing,
         sellerName: getSellerName(listing.seller),
         categoryChosenBy: owner ? ownerNames.get(owner) || 'Store Owner' : null,
-        // true: another store already decides this product's category, so this
-        // listing's choice will not be used.
         categoryLocked: Boolean(owner) && owner !== sellerId,
       };
     }),
@@ -146,15 +141,6 @@ async function isUsableCategory(slug) {
   return Boolean(await Category.exists({ slug, status: 'active', approvalStatus: 'approved' }));
 }
 
-/**
- * Platform admin: approve, reject, or deactivate a listing.
- * PATCH /admin/seller-listings/:id/status  { status }
- *
- * Admin does not choose categories. On approval the Store Owner's chosen category is
- * applied to the catalog product — unless another store already selling the product
- * decides its category (the first store keeps it; see categoryOwnershipService).
- * A `category` sent in the body is ignored.
- */
 export async function updateSellerListingStatus(req, res) {
   const { id } = req.params;
   const { status } = req.body;
@@ -183,7 +169,6 @@ export async function updateSellerListingStatus(req, res) {
       throw new ApiError(400, 'This listing’s catalog product no longer exists.');
     }
 
-    // Decided before this listing becomes active, so an existing owner keeps priority.
     const owners = await categoryOwnersFor([product._id]);
     const owner = owners.get(String(product._id));
     const sellerId = String(listing.seller);
@@ -196,7 +181,6 @@ export async function updateSellerListingStatus(req, res) {
       listing.suggestedCategory = shown;
       message = `Seller listing approved. “${product.name}” is shown in “${await categoryName(shown)}”.`;
     } else {
-      // Another store chose this product's category first; it stays.
       listing.suggestedCategory = product.category;
       message = `Seller listing approved. “${product.name}” stays in “${await categoryName(product.category)}”, chosen by the first store selling it.`;
     }

@@ -50,7 +50,6 @@ const stockStatus = {
   },
 };
 
-/** Same stat card as the admin panel. */
 function StatCard({ title, value, icon, description }) {
   return (
     <AdminStatCard

@@ -8,10 +8,6 @@ const PERKS = [
   { icon: Zap, text: 'Check out faster with saved addresses' },
 ];
 
-/**
- * Two-column card for Login / Register / Forgot password.
- * 👉 Side image: /public/images/auth.jpg (portrait, ~900 × 1100).
- */
 export default function AuthLayout({ eyebrow, title, subtitle, children }) {
   return (
     <Container className="py-10 lg:py-16">

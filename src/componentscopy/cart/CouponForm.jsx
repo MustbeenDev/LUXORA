@@ -3,7 +3,6 @@ import { CircleAlert, Tag, X } from 'lucide-react';
 import { useShop } from '../../hooks/useShop';
 import { isCouponLive } from '../../utils/cart';
 
-/** Coupon input (the server checks the code). Shows the applied code as a removable chip. */
 export default function CouponForm() {
   const { cartTotals, applyCoupon, removeCoupon, coupons } = useShop();
   const [code, setCode] = useState('');
@@ -52,7 +51,6 @@ export default function CouponForm() {
     );
   }
 
-  // Code suggested under the box ("Suggest in the cart" in Admin → Coupons).
   const suggested = coupons.find((coupon) => coupon.showInCart && isCouponLive(coupon));
 
   return (

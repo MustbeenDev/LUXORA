@@ -3,7 +3,6 @@ import { Link } from 'react-router';
 import { formatPostDate, getBlogCategoryLabel, getPostPath, getReadTime } from '../../utils/blog';
 import ImageWithFallback from '../common/ImageWithFallback';
 
-/** Large card for the featured article at the top of the blog. */
 export default function FeaturedPost({ post }) {
   return (
     <article className="group relative grid overflow-hidden rounded-lg border border-line bg-card lg:grid-cols-[1.25fr_1fr]">

@@ -1,9 +1,3 @@
-// Deletes ONLY the throwaway test database "luxora_test" that the tests use.
-// It reads MONGODB_URI from server/.env, swaps the database name for luxora_test,
-// and refuses to run on any other database — your real "luxora" is never touched.
-//
-//   cd server
-//   node tests/marketplace/dropTestDb.mjs
 import mongoose from 'mongoose';
 
 const TEST_DB = 'luxora_test';

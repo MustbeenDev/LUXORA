@@ -24,10 +24,6 @@ export function FieldError({ id, message }) {
   );
 }
 
-/**
- * Labelled text input with an error message.
- * The element id is `${idPrefix}-${name}` (e.g. "checkout-email"), used for labels and error focus.
- */
 export function TextField({
   name,
   label,
@@ -60,7 +56,6 @@ export function TextField({
   );
 }
 
-/** Labelled native select with a custom chevron. */
 export function SelectField({
   name,
   label,
@@ -102,7 +97,6 @@ export function SelectField({
   );
 }
 
-/** Numbered section card used for each checkout step. */
 export function CheckoutSection({ step, title, children, aside }) {
   return (
     <section className="rounded-md border border-line bg-card p-5 sm:p-6">

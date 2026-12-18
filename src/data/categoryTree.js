@@ -1,18 +1,8 @@
-/**
- * The shop's category tree (Daraz-style: category → sub-category → sub-sub-category).
- *
- * Filled at start-up from GET /api/categories (see applyServerCategories in
- * filterOptions.js) and again after an admin changes categories. Until the server
- * answers, the default categories in filterOptions.js are used as top-level ones.
- *
- * A product belongs to one category (its deepest level) and also shows on the pages
- * of that category's parents.
- */
 import { useSyncExternalStore } from 'react';
 
-let list = []; // [{ id, slug, name, description, icon, parentSlug, level, sortOrder }]
+let list = [];
 let bySlug = new Map();
-let childrenOf = new Map(); // parent slug ('' = top level) → [category]
+let childrenOf = new Map();
 let version = 0;
 const listeners = new Set();
 
@@ -32,7 +22,6 @@ function rebuild(next) {
   listeners.forEach((listener) => listener());
 }
 
-/** Replaces the tree. Accepts server rows ({ slug, name, parentSlug | parentId, … }). */
 export function setCategoryTree(categories) {
   if (!Array.isArray(categories)) return;
   const byId = new Map(categories.map((category) => [String(category.id), category]));
@@ -54,12 +43,10 @@ export function setCategoryTree(categories) {
 export const getCategories = () => list;
 export const getCategory = (slug) => bySlug.get(slug) || null;
 
-/** Sub-categories of `slug`, or the top-level categories when `slug` is empty. */
 export const getChildren = (slug = '') => childrenOf.get(slug || '') || [];
 export const getTopCategories = () => getChildren('');
 export const hasChildren = (slug) => getChildren(slug).length > 0;
 
-/** [top level, …, the category] */
 export function getCategoryPath(slug) {
   const path = [];
   const seen = new Set();
@@ -74,7 +61,6 @@ export function getCategoryPath(slug) {
 
 export const getCategoryLevel = (slug) => getCategoryPath(slug).length;
 
-/** "Home & Living › Furniture › Sofas" (falls back to a readable slug). */
 export function getCategoryPathLabel(slug, separator = ' › ') {
   const path = getCategoryPath(slug);
   if (path.length) return path.map((category) => category.name).join(separator);
@@ -84,7 +70,6 @@ export function getCategoryPathLabel(slug, separator = ' › ') {
 const descendantCache = new Map();
 let cacheVersion = -1;
 
-/** The category and all categories below it (a Set of slugs). */
 export function getDescendantSlugs(slug) {
   if (cacheVersion !== version) {
     descendantCache.clear();
@@ -106,7 +91,6 @@ export function getDescendantSlugs(slug) {
   return descendantCache.get(slug);
 }
 
-/** The categories in menu order with their depth (0 = top level). */
 export function getCategoryRows() {
   const rows = [];
   const walk = (parent, depth) => {
@@ -124,7 +108,6 @@ const subscribe = (listener) => {
   return () => listeners.delete(listener);
 };
 
-/** Re-renders the component when the category tree changes; returns a version number. */
 export function useCategoryTreeVersion() {
   return useSyncExternalStore(subscribe, () => version);
 }

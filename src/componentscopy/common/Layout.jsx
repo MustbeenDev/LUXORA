@@ -5,7 +5,6 @@ import Footer from './Footer';
 import Navbar from './Navbar';
 import ScrollManager from './ScrollManager';
 
-/** Shared page frame: top bar, sticky navbar, page content, footer. */
 export default function Layout() {
   return (
     <div id="top" className="flex min-h-screen flex-col bg-page font-sans text-ink">

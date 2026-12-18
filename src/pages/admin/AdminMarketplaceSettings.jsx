@@ -22,7 +22,6 @@ const VISIBILITY = [
   },
 ];
 
-/** Route: /admin/marketplace-settings */
 export default function AdminMarketplaceSettings() {
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);

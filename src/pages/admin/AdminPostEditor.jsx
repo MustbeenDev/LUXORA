@@ -10,7 +10,6 @@ import { getPostBySlug, getPostPath } from '../../utils/blog';
 import { postToForm } from '../../utils/blogEditor';
 import { todayKey } from '../../utils/cart';
 
-/** Routes: /admin/blog/new and /admin/blog/:slug/edit */
 export default function AdminPostEditor() {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -32,7 +31,6 @@ export default function AdminPostEditor() {
     );
   }
 
-  // Saved on the server; if it fails, PostForm shows the reason and nothing changes.
   const handleSubmit = async (details) => {
     const state = details.draft ? 'saved as a draft' : 'published';
     if (isNew) {

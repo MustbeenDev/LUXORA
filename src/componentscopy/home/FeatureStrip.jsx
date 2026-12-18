@@ -4,7 +4,6 @@ import Container from '../common/Container';
 
 const ICONS = { truck: Truck, returns: RotateCcw, warranty: ShieldCheck, support: Headset };
 
-/** Row of store promises under the hero. */
 export default function FeatureStrip() {
   return (
     <section aria-label="Why shop with us" className="border-b border-line bg-card">

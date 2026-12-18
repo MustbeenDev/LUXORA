@@ -37,8 +37,6 @@ const updatePaymentStatus = (sale) => {
   }
 };
 
-// CUSTOMER MANAGEMENT
-
 export async function getMyCustomers(req, res) {
   const customers = await SupplierCustomer.find({
     supplier: getSupplierId(req),
@@ -186,8 +184,6 @@ export async function updateMyCustomer(req, res) {
 
   res.json({ customer });
 }
-
-// SALES MANAGEMENT
 
 export async function getMySales(req, res) {
   const page = Math.max(1, Number(req.query.page) || 1);
@@ -377,8 +373,6 @@ export async function getMySaleById(req, res) {
   res.json({ sale });
 }
 
-// CUSTOMER PAYMENTS
-
 export async function addCustomerPayment(req, res) {
   if (!mongoose.isValidObjectId(req.params.id)) {
     return res.status(400).json({
@@ -468,8 +462,6 @@ export async function addCustomerPayment(req, res) {
     sale,
   });
 }
-
-// CUSTOMER STATEMENT
 
 export async function getMyCustomerStatement(req, res) {
   if (!mongoose.isValidObjectId(req.params.customerId)) {

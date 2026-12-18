@@ -10,7 +10,6 @@ import { loadCustomers } from '../../services/authService';
 import { getStartupData } from '../../services/startup';
 import AdminSidebar from './AdminSidebar';
 
-/** Frame for every /admin page: sidebar, top bar and page content (no store header/footer). */
 export default function AdminLayout() {
   const { user } = useAuth();
   const { loadAdminData } = useShop();
@@ -23,8 +22,6 @@ export default function AdminLayout() {
 
   useLockBodyScroll(menuOpen);
 
-  // Customer accounts, orders, coupons, articles and messages come from the server;
-  // load them when the admin panel opens.
   useEffect(() => {
     let active = true;
 
@@ -37,12 +34,10 @@ export default function AdminLayout() {
     };
   }, [loadAdminData, loadAdminContent]);
 
-  // Each admin page starts at the top.
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname]);
 
-  // Keep the store logo updated independently from the admin profile picture.
   useEffect(() => {
     const handleLogoUpdate = (event) => {
       setStoreLogo(event.detail?.logo || '');
@@ -93,7 +88,6 @@ export default function AdminLayout() {
               </span>
             </span>
 
-            {/* Admin profile picture — separate from the store logo */}
             {user?.profilePicture ? (
               <img
                 src={user.profilePicture}

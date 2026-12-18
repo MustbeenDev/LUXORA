@@ -1,14 +1,10 @@
 import mongoose from 'mongoose';
 
-/**
- * A product in the shop. The fields match src/data/products.js on the website.
- * `id` is the shop's own number (1, 2, 3…) used in the cart, wishlist and reviews.
- */
 const productSchema = new mongoose.Schema(
   {
     id: { type: Number, required: true, unique: true },
     name: { type: String, required: true, trim: true },
-    slug: { type: String, required: true, unique: true }, // web address, e.g. "oak-lounge-chair"
+    slug: { type: String, required: true, unique: true },
     subtitle: { type: String, trim: true, default: '' },
     description: { type: String, required: true, trim: true },
     price: { type: Number, required: true, min: 0 },
@@ -22,15 +18,12 @@ costPrice: { type: Number, default: 0, min: 0 },
     badge: { type: String, default: null },
     inStock: { type: Boolean, default: true },
     stockQuantity: { type: Number, default: 25, min: 0 },
-    // Orders whose stock has already been given back (makes cancellations idempotent).
     restoredOrderIds: { type: [String], default: [], select: false },
-    // The Store Owner who chose this product's category (the first store selling it).
-    // Hidden from normal reads; see services/categoryOwnershipService.js.
     categorySetBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, select: false },
-    size: { type: [Number], default: [] }, // [width, depth, height] in cm — empty = not shown
-    weight: { type: Number, default: null }, // kg
-    dateAdded: { type: String, required: true }, // "YYYY-MM-DD"
-    salesRank: { type: Number, default: 999 }, // 1 = best seller
+    size: { type: [Number], default: [] },
+    weight: { type: Number, default: null },
+    dateAdded: { type: String, required: true },
+    salesRank: { type: Number, default: 999 },
     offer: {
       enabled: { type: Boolean, default: false },
       title: { type: String, trim: true, default: '' },

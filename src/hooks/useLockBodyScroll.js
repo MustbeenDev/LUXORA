@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 
-/** Prevents the page behind a drawer / mobile menu from scrolling. */
 export function useLockBodyScroll(locked) {
   useEffect(() => {
     if (!locked) return undefined;

@@ -4,7 +4,6 @@ import { useLocation } from 'react-router';
 
 export default function BackToTop() {
   const [visible, setVisible] = useState(false);
-  // On product pages the mobile "Add to Cart" bar sits at the bottom, so lift the button.
   const onProductPage = useLocation().pathname.startsWith('/product');
 
   useEffect(() => {

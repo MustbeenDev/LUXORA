@@ -11,7 +11,6 @@ const purchaseItemSchema = new mongoose.Schema(
     productId: { type: Number, required: true },
     productName: { type: String, required: true, trim: true },
     productImage: { type: String, default: '' },
-    // Supplier's own supply listing (set for Store Owner purchases and when known).
     supplierProduct: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'SupplierProduct',
@@ -94,9 +93,6 @@ const purchaseSchema = new mongoose.Schema(
       trim: true,
     },
 
-    // Who is buying from the supplier:
-    //   platform    → LUXORA admin purchase for the platform's own stock (existing flow)
-    //   store_owner → an independent Store Owner restocking their marketplace listings
     buyerType: {
       type: String,
       enum: ['platform', 'store_owner'],
@@ -110,8 +106,6 @@ const purchaseSchema = new mongoose.Schema(
       index: true,
     },
     buyerName: { type: String, trim: true, default: '' },
-    // Store Owner business details shared with the Supplier for this purchase
-    // (a snapshot, so later profile changes don't rewrite past orders).
     buyerContact: {
       storeName: { type: String, trim: true, default: '' },
       contactName: { type: String, trim: true, default: '' },
@@ -122,8 +116,6 @@ const purchaseSchema = new mongoose.Schema(
       country: { type: String, trim: true, default: '' },
     },
 
-    // Supplier-side fulfilment, updated by the Supplier (processing / shipped) and
-    // completed when the buyer receives the goods (delivered).
     fulfillmentStatus: {
       type: String,
       enum: ['pending', 'processing', 'shipped', 'delivered', 'cancelled'],
@@ -143,8 +135,6 @@ const purchaseSchema = new mongoose.Schema(
       default: [],
     },
 
-    // Supplier stock reserved for this purchase (Store Owner purchases).
-    // Used to restore stock exactly once on cancellation.
     supplierStock: {
       status: {
         type: String,

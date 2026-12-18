@@ -14,7 +14,6 @@ function Row({ label, children, className = '' }) {
   );
 }
 
-/** Totals, coupon and checkout button (sticky on desktop). */
 export default function OrderSummary() {
   const { cartTotals } = useShop();
   const { subtotal, itemCount, discount, couponActive, coupon, shipping, total, savings } = cartTotals;
@@ -58,7 +57,6 @@ export default function OrderSummary() {
         <CouponForm />
       </div>
 
-      {/* 👉 /checkout is the next page to build */}
       <Link
         to="/checkout"
         className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-md bg-ink text-[14px] font-semibold text-white hover:bg-olive"

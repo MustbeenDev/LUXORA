@@ -1,18 +1,3 @@
-/**
- * Blog articles (/blog and /blog/:slug).
- * ⚠️ Sample articles — replace them with your own.
- *
- * 👉 IMAGES: /public/images/blog/<slug>.jpg  (landscape, ~1600 × 900)
- *
- * `products`: product ids shown under "Shop the Look" (see src/data/products.js).
- * `content` blocks:
- *   'text'                         → paragraph
- *   { heading: '...' }             → section heading
- *   { list: [...] }                → bullet list   (add `ordered: true` for numbers)
- *   { quote: '...' }               → pull quote
- *   { tip: '...' }                 → highlighted tip
- */
-
 export const BLOG_CATEGORIES = [
   { value: 'buying-guides', label: 'Buying Guides' },
   { value: 'styling', label: 'Styling Tips' },

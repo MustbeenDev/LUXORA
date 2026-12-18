@@ -1,7 +1,3 @@
-/**
- * Settings from server/.env (copy .env.example to .env and fill it in).
- * On a hosting service, set the same names as environment variables instead.
- */
 try {
   process.loadEnvFile();
 } catch {
@@ -28,13 +24,11 @@ if (jwtSecret === PLACEHOLDER_SECRET || jwtSecret.length < 32) {
 
 const optional = (name) => process.env[name]?.trim() ?? '';
 
-// Sites allowed to call this API with cookies. The first one is used for links in emails.
 const clientUrls = (process.env.CLIENT_URL || 'http://localhost:5173')
   .split(',')
   .map((url) => url.trim().replace(/\/$/, ''))
   .filter(Boolean);
 
-// Emails: when SMTP_HOST is empty they aren't sent — the server window shows them instead.
 const smtpHost = optional('SMTP_HOST');
 const smtpPort = Number(process.env.SMTP_PORT) || 587;
 const smtpUser = optional('SMTP_USER');
@@ -54,8 +48,6 @@ export const env = {
   authRateLimit: Number(process.env.AUTH_RATE_LIMIT) || 20,
   orderRateLimit: Number(process.env.ORDER_RATE_LIMIT) || 30,
   formRateLimit: Number(process.env.FORM_RATE_LIMIT) || 10,
-  // Stripe (test mode): the secret key comes from server/.env. The webhook secret (whsec_…) is printed
-  // by `stripe listen`; it can stay empty until you start testing payments.
   stripe: {
     secretKey: required('STRIPE_SECRET_KEY'),
     webhookSecret: optional('STRIPE_WEBHOOK_SECRET'),
@@ -63,10 +55,10 @@ export const env = {
   email: {
     host: smtpHost,
     port: smtpPort,
-    secure: smtpPort === 465, // port 465 uses TLS from the start; other ports switch to TLS when the server offers it
+    secure: smtpPort === 465,
     user: smtpUser,
     pass: smtpPass,
     from: emailFrom,
-    notify: notifyEmail, // your own inbox for new orders and Contact messages ('' = don't send them)
+    notify: notifyEmail,
   },
 };

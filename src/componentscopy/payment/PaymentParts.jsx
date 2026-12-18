@@ -4,7 +4,6 @@ import { BRAND } from '../../data/siteConfig';
 import { formatPrice } from '../../utils/format';
 import { formatCountdown } from '../../utils/payment';
 
-/** Top bar of the payment page. */
 export function PaymentHeader() {
   return (
     <header className="border-b border-line bg-card">
@@ -27,7 +26,6 @@ export function PaymentHeader() {
   );
 }
 
-/** What is being paid: merchant, amount, order number, items and the time left. */
 export function OrderSummary({ data, secondsLeft }) {
   const { payment, order } = data;
   const stillOpen = ['open', 'authenticating', 'waiting'].includes(payment.status);
@@ -89,7 +87,6 @@ export function OrderSummary({ data, secondsLeft }) {
   );
 }
 
-/** Explains test mode and lists the test details (a click fills in a test card). */
 export function TestModePanel({ onUseCard }) {
   return (
     <section aria-labelledby="test-mode-title" className="rounded-lg border border-dashed border-gold bg-gold/10 p-5 sm:p-6">
@@ -145,7 +142,6 @@ const METHOD_TABS = [
   { id: 'easypaisa', label: 'Easypaisa', icon: Wallet },
 ];
 
-/** Card / JazzCash / Easypaisa switch at the top of the payment form. */
 export function MethodTabs({ value, onChange, disabled }) {
   return (
     <div role="tablist" aria-label="Payment method" className="grid grid-cols-3 gap-1 rounded-md border border-line bg-page p-1">
@@ -169,7 +165,6 @@ export function MethodTabs({ value, onChange, disabled }) {
   );
 }
 
-/** A failed payment or a problem talking to the gateway. */
 export function PaymentError({ message }) {
   if (!message) return null;
   return (
@@ -180,7 +175,6 @@ export function PaymentError({ message }) {
   );
 }
 
-/** Big icon + title + text, for success and closed pages. */
 export function ResultScreen({ icon: Icon, tone = 'olive', title, children }) {
   const tones = { olive: 'bg-olive text-white', gold: 'bg-gold text-white', muted: 'bg-sand text-ink' };
   return (

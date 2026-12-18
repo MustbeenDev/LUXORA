@@ -1,4 +1,3 @@
-/** Starts the API: connects to MongoDB, then listens on PORT (5000 by default). */
 import mongoose from 'mongoose';
 import { createApp } from './app.js';
 import { connectDB } from './config/db.js';
@@ -18,16 +17,13 @@ try {
   process.exit(1);
 }
 
-// First start only: put the sample products, coupons and blog articles in the database so the shop isn't empty.
 await addSampleProductsOnce().catch((error) => console.error(`⚠️  Could not add the sample products: ${error.message}`));
 await addSampleCouponsOnce().catch((error) => console.error(`⚠️  Could not add the sample coupons: ${error.message}`));
 await addSamplePostsOnce().catch((error) => console.error(`⚠️  Could not add the sample blog articles: ${error.message}`));
 
-// Marketplace set-up (safe to run on every start: only adds what's missing).
 await ensureDefaultCategories().catch((error) => console.error(`⚠️  Could not set up product categories: ${error.message}`));
 await ensureMarketplaceAccounts().catch((error) => console.error(`⚠️  Could not add the marketplace accounts: ${error.message}`));
 
-// Express 5 calls this when the server is listening, or with an error if it couldn't start.
 const server = createApp().listen(env.port, '0.0.0.0', (error) => {
   if (error) {
     if (error.code === 'EADDRINUSE') {

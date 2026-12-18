@@ -56,14 +56,12 @@ function RowActions({ product, onDelete }) {
   );
 }
 
-/** Route: /admin/products  (filters in the URL: ?q=oak&category=bedroom&stock=out-of-stock&sort=price-low&page=2) */
 export default function AdminProducts() {
   const { products, updateProduct, deleteProduct } = useShop();
   const location = useLocation();
   const { searchParams, updateParams, clearParams } = useUrlFilters(DEFAULTS);
-  const [deleting, setDeleting] = useState(null); // product waiting for "Delete product?" to be confirmed
-  const [busyIds, setBusyIds] = useState(() => new Set()); // products being saved on the server
-  // { type: 'success' | 'error', text }
+  const [deleting, setDeleting] = useState(null);
+  const [busyIds, setBusyIds] = useState(() => new Set());
   const [notice, setNotice] = useState(() => (location.state?.flash ? { type: 'success', text: location.state.flash } : null));
 
   const read = (key, options) => {
@@ -71,7 +69,7 @@ export default function AdminProducts() {
     return options.some((option) => option.value === value) ? value : DEFAULTS[key];
   };
   const query = searchParams.get('q') ?? '';
-  const treeVersion = useCategoryTreeVersion(); // re-render when categories load or change
+  const treeVersion = useCategoryTreeVersion();
   const category = read('category', CATEGORY_OPTIONS);
   const stock = read('stock', STOCK_FILTERS);
   const sort = read('sort', PRODUCT_SORTS);
@@ -85,7 +83,6 @@ export default function AdminProducts() {
   const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const outOfStock = products.filter((product) => !product.inStock).length;
 
-  /** Runs a server change for one product, showing a message when it's done or why it failed. */
   const runForProduct = async (product, action, successText, failText) => {
     setBusyIds((prev) => new Set(prev).add(product.id));
     try {
@@ -210,7 +207,6 @@ export default function AdminProducts() {
           )
         ) : (
           <>
-            {/* Table — tablets and up */}
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-[13.5px]">
                 <thead className="bg-page/60 text-[12px] uppercase tracking-[0.06em] text-muted">
@@ -279,7 +275,6 @@ export default function AdminProducts() {
               </table>
             </div>
 
-            {/* Cards — phones */}
             <ul className="divide-y divide-line md:hidden">
               {visible.map((product) => (
                 <li key={product.id} className="flex gap-3 px-4 py-4">

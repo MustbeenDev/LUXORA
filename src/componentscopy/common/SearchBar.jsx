@@ -3,13 +3,11 @@ import { useLocation, useNavigate } from 'react-router';
 import { useShop } from '../../hooks/useShop';
 import { scrollToSection } from '../../utils/scroll';
 
-/** Live product search — filters the grid as you type, Enter jumps to the results. */
 export default function SearchBar({ className = '', onSubmitted }) {
   const { searchQuery, setSearchQuery } = useShop();
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  // Results live on the shop page, so Enter on any other page goes there.
   const handleSubmit = (event) => {
     event.preventDefault();
     if (pathname === '/shop') scrollToSection('products');

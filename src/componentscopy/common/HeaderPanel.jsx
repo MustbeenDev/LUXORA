@@ -1,6 +1,5 @@
 import { X } from 'lucide-react';
 
-/** Shared dropdown shell for the cart and wishlist panels in the navbar. */
 export default function HeaderPanel({ title, count, onClose, footer, children, label }) {
   return (
     <div

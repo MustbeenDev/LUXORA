@@ -1,7 +1,6 @@
 import { Link } from 'react-router';
 import { BRAND } from '../../data/siteConfig';
 
-/** House mark: roof + walls in the current text colour, arched door in gold. */
 function HouseMark({ className = '' }) {
   return (
     <svg
@@ -33,10 +32,6 @@ const SIZES = {
   },
 };
 
-/**
- * @param {'light' | 'dark'} variant — 'dark' is used on the charcoal footer.
- * @param {'md' | 'sm'} size        — 'sm' is the compact footer logo.
- */
 export default function Logo({ variant = 'light', size = 'md', className = '' }) {
   const isDark = variant === 'dark';
   const sizes = SIZES[size] ?? SIZES.md;

@@ -1,10 +1,3 @@
-/**
- * FAQ page (/faq).
- * ⚠️ Sample answers — update them to match how your store works.
- *
- * `id` of each group is also its link, e.g. /faq#shipping
- * `icon` keys map to Lucide icons in src/pages/Faq.jsx
- */
 import { COUNTRIES, DELIVERY_METHODS, PAYMENT_METHODS } from './checkoutOptions';
 import { SHIPPING_RATE } from './coupons';
 import { FREE_SHIPPING_THRESHOLD, RETURN_DAYS } from './productDetails';

@@ -64,9 +64,6 @@ function WishlistContent({ headingLevel: Heading }) {
   );
 }
 
-/**
- * Route: /wishlist (full page) and /account/wishlist (inside My Account, `embedded`).
- */
 export default function Wishlist({ embedded = false }) {
   if (embedded) {
     return (

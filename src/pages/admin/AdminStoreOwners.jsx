@@ -252,7 +252,6 @@ function OwnerDetail({ ownerId, onClose, onChanged }) {
   );
 }
 
-/** Route: /admin/store-owners */
 export default function AdminStoreOwners() {
   const [owners, setOwners] = useState([]);
   const [status, setStatus] = useState('all');

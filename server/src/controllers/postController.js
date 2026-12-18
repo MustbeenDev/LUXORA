@@ -9,12 +9,8 @@ import { assertValid, text } from '../utils/validate.js';
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const IMAGE_PATH = /^(\/|https?:\/\/)\S+\.(jpe?g|png|webp|avif)$/i;
-const MAX_ARTICLE_LENGTH = 50000; // characters
+const MAX_ARTICLE_LENGTH = 50000;
 
-/**
- * Article blocks, cleaned: 'paragraph' · { heading } · { list, ordered } · { quote } · { tip }.
- * Returns null when something isn't a block.
- */
 function cleanBlocks(content) {
   if (!Array.isArray(content) || content.length > 500) return null;
   const blocks = [];
@@ -36,7 +32,6 @@ function cleanBlocks(content) {
 
 const blockText = (block) => (typeof block === 'string' ? block : (block.heading ?? block.quote ?? block.tip ?? block.list.join(' ')));
 
-/** Checks an article from Admin → Blog (same rules as that form). Field names match the form. */
 function checkPost(raw) {
   const content = cleanBlocks(raw.content);
   const post = {
@@ -69,7 +64,6 @@ function checkPost(raw) {
   if (!post.products.every((id) => Number.isInteger(id) && id > 0) || post.products.length > MAX_LOOK_PRODUCTS) {
     errors.products = `Choose up to ${MAX_LOOK_PRODUCTS} products.`;
   }
-  // The form counts 50 characters including marks like "## " and "- ", so the text itself may be a little shorter.
   if (!content || !content.length || length < 30) errors.body = 'Write the article (at least 50 characters).';
   else if (length > MAX_ARTICLE_LENGTH) errors.body = 'This article is too long. Please split it into two.';
 
@@ -84,7 +78,6 @@ async function assertSlugFree(slug, exceptId = null) {
   }
 }
 
-/** Only one article can be featured at the top of the Blog page. */
 const unfeatureOthers = (post) => (post.featured ? Post.updateMany({ _id: { $ne: post._id }, featured: true }, { featured: false }) : null);
 
 async function findPost(slug) {
@@ -93,18 +86,12 @@ async function findPost(slug) {
   return post;
 }
 
-/* ------------------------------------------------------------------ Shop */
-
-/** GET /api/posts — published articles, newest first. Admins also get drafts (for "Preview draft"). */
 export async function listPosts(req, res) {
   const user = await getSessionUser(req);
   const filter = user?.role === 'admin' ? {} : { draft: false };
   res.json({ posts: await Post.find(filter).sort({ date: -1, _id: -1 }) });
 }
 
-/* ----------------------------------------------------------------- Admin */
-
-/** POST /api/admin/posts */
 export async function createPost(req, res) {
   const fields = checkPost(req.body);
   await assertSlugFree(fields.slug);
@@ -113,7 +100,6 @@ export async function createPost(req, res) {
   res.status(201).json({ post });
 }
 
-/** PATCH /api/admin/posts/:slug — send only what changes (the changes may include a new `slug`). */
 export async function updatePost(req, res) {
   const post = await findPost(req.params.slug);
   const fields = checkPost({ ...post.toJSON(), ...req.body });
@@ -124,19 +110,14 @@ export async function updatePost(req, res) {
   res.json({ post });
 }
 
-/** DELETE /api/admin/posts/:slug */
 export async function deletePost(req, res) {
   const post = await findPost(req.params.slug);
   await post.deleteOne();
   res.status(204).end();
 }
 
-/**
- * Adds the sample articles (src/data/samplePosts.json) the first time the server starts.
- * It never runs again, even if you later delete them.
- */
 export async function addSamplePostsOnce() {
-  const MARKER = 'sample-posts'; // remembered in the counters collection
+  const MARKER = 'sample-posts';
   if (await Counter.exists({ _id: MARKER })) return;
   if (!(await Post.exists({}))) {
     const samples = JSON.parse(await readFile(new URL('../data/samplePosts.json', import.meta.url), 'utf8'));

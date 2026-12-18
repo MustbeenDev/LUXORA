@@ -28,7 +28,6 @@ function ContactCard({ icon: Icon, title, children }) {
 
 const linkClasses = 'font-semibold text-ink underline-offset-2 hover:text-olive hover:underline';
 
-/** Route: /contact (also accepts ?topic=order&order=LX-1234567) */
 export default function Contact() {
   return (
     <>

@@ -9,8 +9,6 @@ export async function listTransactions(req, res) {
   const statusFilter = String(req.query.status || '').trim().toLowerCase();
   const methodFilter = String(req.query.method || '').trim().toLowerCase();
 
-  // One transaction summary per order. Stripe verification and payment
-  // status continue to be controlled by the existing webhook/order flow.
   const orders = await Order.find()
     .select(
       'id contact shippingAddress payment totals paymentStatus paidAt status createdAt updatedAt',

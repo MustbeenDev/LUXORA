@@ -11,7 +11,6 @@ import SearchBar from './SearchBar';
 const toggleClass = 'flex h-10 w-10 shrink-0 items-center justify-center text-ink';
 const chevron = (isOpen) => `h-4 w-4 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`;
 
-/** Folding rows: open one row and its content slides down. */
 function Fold({ open, children }) {
   return (
     <div inert={!open} className={`grid transition-all duration-300 ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
@@ -20,7 +19,6 @@ function Fold({ open, children }) {
   );
 }
 
-/** "Categories" for phones and tablets: main categories → sub-categories → the level below. */
 function MobileCategories({ onClose }) {
   const [openTop, setOpenTop] = useState('');
   const [openSub, setOpenSub] = useState('');
@@ -106,7 +104,6 @@ function MobileCategories({ onClose }) {
   );
 }
 
-/** Slide-down navigation for screens below 1024px. */
 export default function MobileMenu({ open, activeLink, activeItem, onActiveItemChange, onNavigate, onClose }) {
   const [expanded, setExpanded] = useState(null);
   const { user } = useAuth();

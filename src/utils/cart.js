@@ -73,10 +73,6 @@ export function validateCoupon(code, subtotal, coupons) {
     : { ok: true, coupon };
 }
 
-/**
- * Gets the effective unit price for a cart line.
- * Marketplace lines use their selected seller listing price and offer.
- */
 function getCartItemPrice(item) {
   const savedUnitPrice = toValidPrice(item.unitPrice);
 
@@ -106,9 +102,6 @@ function getCartItemPrice(item) {
   });
 }
 
-/**
- * Gets the original price before seller/product offer discounts.
- */
 function getCartItemOriginalPrice(item) {
   if (item.listingId) {
     const listingPrice = toValidPrice(item.listingPrice);
@@ -125,10 +118,6 @@ function getCartItemOriginalPrice(item) {
   return toValidPrice(item.product?.price) ?? 0;
 }
 
-/**
- * Calculates marketplace and legacy cart totals.
- * Shipping threshold is based on subtotal before coupon discounts.
- */
 export function calculateTotals(
   cartItems = [],
   couponCode,

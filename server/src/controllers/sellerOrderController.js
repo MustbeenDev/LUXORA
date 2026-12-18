@@ -1,8 +1,3 @@
-/**
- * Store Owner (Seller Portal) — dashboard, own orders, order status, earnings and
- * store profile. Every query is scoped to the signed-in Store Owner (req.user._id),
- * so one Store Owner can never read or change another Store Owner's data.
- */
 import mongoose from 'mongoose';
 import { queueEmail } from '../emails/mailer.js';
 import { orderUpdateEmail } from '../emails/templates.js';
@@ -22,7 +17,6 @@ import { getSellerEarnings } from '../services/sellerEarningsService.js';
 
 const LOW_STOCK = 5;
 
-/** What a Store Owner may move their own sub-order to, from each status. */
 const SELLER_STATUS_FLOW = {
   pending: ['processing', 'shipped'],
   unpaid: ['processing', 'shipped'],
@@ -60,7 +54,6 @@ function toSellerRow(order, sellerId) {
     updatedAt: order.updatedAt,
     orderStatus: order.status,
     orderPaymentStatus: order.paymentStatus,
-    // Needed to fulfil the order (Store Owners ship their own items).
     contact: order.contact,
     shippingAddress: order.shippingAddress,
     delivery: order.delivery,
@@ -70,7 +63,6 @@ function toSellerRow(order, sellerId) {
   };
 }
 
-/** GET /api/seller/dashboard */
 export async function getMySellerDashboard(req, res) {
   const sellerId = sellerObjectId(req);
 
@@ -138,7 +130,6 @@ export async function getMySellerDashboard(req, res) {
   });
 }
 
-/** GET /api/seller/orders?status=&search=&from=&to=&page=&limit= */
 export async function getMySellerOrders(req, res) {
   const sellerId = sellerObjectId(req);
   const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
@@ -205,7 +196,6 @@ export async function getMySellerOrders(req, res) {
   });
 }
 
-/** GET /api/seller/orders/:orderNumber */
 export async function getMySellerOrder(req, res) {
   const sellerId = sellerObjectId(req);
   const order = await Order.findOne({
@@ -214,17 +204,11 @@ export async function getMySellerOrder(req, res) {
     demo: { $ne: true },
   }).lean();
 
-  // Same answer for "doesn't exist" and "belongs to another store".
   if (!order) throw new ApiError(404, 'Order not found.');
 
   res.json({ order: toSellerRow(order, sellerId) });
 }
 
-/**
- * PATCH /api/seller/orders/:orderNumber/status  { status, note?, sellerOrderNumber? }
- * A Store Owner moves only their own sub-order forward. Cancellation, refunds and the
- * final customer delivery/payment are handled by the platform admin.
- */
 export async function updateMySellerOrderStatus(req, res) {
   const sellerId = sellerObjectId(req);
   const status = text(req.body.status);
@@ -278,7 +262,6 @@ export async function updateMySellerOrderStatus(req, res) {
   sellerOrder.status = status;
   sellerOrder.history.push({ status, at: now, note });
 
-  // When every Store Owner has shipped, the customer order follows.
   const parentStatus = deriveParentStatusFromSellers(order);
   if (parentStatus) {
     order.status = parentStatus;
@@ -298,7 +281,6 @@ export async function updateMySellerOrderStatus(req, res) {
   });
 }
 
-/** GET /api/seller/earnings — earnings summary, payouts and per-order settlement lines. */
 export async function getMyEarnings(req, res) {
   const sellerId = sellerObjectId(req);
 
@@ -351,7 +333,6 @@ const STORE_LIMITS = {
   taxId: 80,
 };
 
-/** GET /api/seller/store-profile */
 export async function getMyStoreProfile(req, res) {
   const user = await User.findById(req.user._id).select('firstName lastName email phone store accountStatus').lean();
   res.json({
@@ -361,7 +342,6 @@ export async function getMyStoreProfile(req, res) {
   });
 }
 
-/** PUT /api/seller/store-profile */
 export async function updateMyStoreProfile(req, res) {
   const store = Object.fromEntries(Object.keys(STORE_LIMITS).map((key) => [key, text(req.body?.[key])]));
   store.businessEmail = store.businessEmail.toLowerCase();
@@ -378,7 +358,6 @@ export async function updateMyStoreProfile(req, res) {
     throw new ApiError(400, Object.values(errors)[0], errors);
   }
 
-  // Store names must be unique so customers can tell stores apart.
   const taken = await User.exists({
     _id: { $ne: req.user._id },
     role: { $in: ['seller', 'admin'] },

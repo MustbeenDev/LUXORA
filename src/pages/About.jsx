@@ -16,7 +16,6 @@ import { BRAND, SUPPORT } from '../data/siteConfig';
 
 const VALUE_ICONS = { materials: Leaf, craft: Hammer, design: PenTool, people: Handshake };
 
-/** Route: /about */
 export default function About() {
   return (
     <>
@@ -25,7 +24,6 @@ export default function About() {
 
       <PageHero eyebrow={ABOUT_HERO.eyebrow} label="About Us" title={ABOUT_HERO.title} text={ABOUT_HERO.text} />
 
-      {/* Wide photo + numbers */}
       <Container className="pt-10 lg:pt-14">
         <ImageWithFallback
           src={ABOUT_HERO.image}
@@ -43,7 +41,6 @@ export default function About() {
         </dl>
       </Container>
 
-      {/* Story */}
       <section aria-labelledby="story-title" className="py-16 lg:py-24">
         <Container className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="lg:pl-8">
@@ -72,7 +69,6 @@ export default function About() {
         </Container>
       </section>
 
-      {/* Values */}
       <section aria-labelledby="values-title" className="bg-card py-16 lg:py-24">
         <Container>
           <SectionHeading
@@ -98,7 +94,6 @@ export default function About() {
         </Container>
       </section>
 
-      {/* Process */}
       <section aria-labelledby="process-title" className="py-16 lg:py-24">
         <Container>
           <SectionHeading id="process-title" eyebrow="How We Work" title="From sketch to your living room" />
@@ -116,7 +111,6 @@ export default function About() {
         </Container>
       </section>
 
-      {/* Showroom */}
       <section aria-labelledby="showroom-title" className="pb-16 lg:pb-24">
         <Container>
           <div className="grid overflow-hidden rounded-lg bg-ink text-white lg:grid-cols-2">

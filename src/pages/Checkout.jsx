@@ -15,7 +15,6 @@ import { buildOrderRequest, getDeliveryCost, validateCheckout } from '../utils/c
 import { formatPrice } from '../utils/format';
 
 const SAVED_INFO_KEY = 'luxora:checkout-info';
-// Only contact + address are remembered (payment details are entered on the payment page, never here).
 const SAVED_FIELDS = ['email', 'phone', 'firstName', 'lastName', 'address', 'apartment', 'city', 'province', 'postalCode', 'country'];
 
 const INITIAL_FORM = {
@@ -74,7 +73,6 @@ function EmptyCheckout() {
   );
 }
 
-/** Route: /checkout */
 export default function Checkout() {
   const { cartItems, cartTotals, placeOrder, refreshShopData } = useShop();
   const navigate = useNavigate();
@@ -115,19 +113,15 @@ export default function Checkout() {
     setSubmitting(true);
     setServerError('');
     try {
-      // The server prices the order again and saves it. Card, JazzCash and Easypaisa orders then go to
-      // the payment page (LUXORA Pay); Cash on Delivery orders go straight to the confirmation.
       const { order, payment } = await placeOrder(buildOrderRequest({ form, cartItems, cartTotals, total }));
       rememberInfo(form);
       if (payment) navigate(`/pay/${payment.id}`, { replace: true });
       else navigate(`/order/${order.id}`, { replace: true, state: { order } });
     } catch (error) {
       setSubmitting(false);
-      // Problems with a form field are shown under that field; anything else above the button.
       const fieldErrors = Object.entries(error.fields ?? {}).filter(([name]) => document.getElementById(`checkout-${name}`));
       if (error.status === 400 && fieldErrors.length) showErrors(Object.fromEntries(fieldErrors));
       else setServerError(error.message);
-      // Something changed since the page opened (price, stock, coupon): load the latest so the totals are right.
       if (error.status === 409) refreshShopData().catch(() => {});
     }
   };
@@ -145,7 +139,6 @@ export default function Checkout() {
         </div>
       ) : (
         <div className="mt-6 grid gap-6 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10 xl:gap-14">
-          {/* Summary first on phones (collapsible), right column on desktop */}
           <div className="lg:order-2">
             <CheckoutSummary shipping={shipping} total={total} />
           </div>

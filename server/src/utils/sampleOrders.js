@@ -1,7 +1,3 @@
-/**
- * ⚠️ SAMPLE ORDERS for previewing the admin dashboard before real orders exist.
- *    Added with "Load sample orders" on the dashboard, marked `demo: true`, and removed with one click.
- */
 import { DELIVERY_METHODS, PAYMENT_METHODS } from '../data/storeOptions.js';
 import { finishLabel, getEtaWindow, productFinishes, roundMoney } from './pricing.js';
 
@@ -22,7 +18,6 @@ const CUSTOMERS = [
 
 const STREETS = ['12 Canal View', '45-C Gulberg III', '7 Clifton Block 5', 'House 21, F-7/2', '88 Model Town', '3 DHA Phase 6'];
 
-// Small seeded random generator, so the sample data is the same every time.
 function createRandom(seed) {
   let value = seed;
   return () => {
@@ -38,7 +33,6 @@ function statusFor(daysAgo, random) {
   return 'processing';
 }
 
-// Hours after the order was placed that each step usually happens.
 const FLOW = [
   ['processing', 2],
   ['shipped', 48],
@@ -54,7 +48,6 @@ function historyFor(status, createdAt, now) {
   return FLOW.slice(0, lastStep + 1).map(([step, hours]) => ({ status: step, at: at(hours), note: '' }));
 }
 
-/** Builds `count` realistic orders spread over the last 45 days (so the dashboard can compare periods). */
 export function createSampleOrders(products, rates, count = 32) {
   const random = createRandom(42);
   const pick = (list) => list[Math.floor(random() * list.length)];
@@ -64,7 +57,6 @@ export function createSampleOrders(products, rates, count = 32) {
 
   return Array.from({ length: count }, (_, index) => {
     const [firstName, lastName, city, province] = CUSTOMERS[index % CUSTOMERS.length];
-    // More orders in recent days than older ones.
     const daysAgo = Math.floor(random() ** 1.4 * 45);
     const createdAt = new Date(now - daysAgo * 24 * 3600000 - Math.floor(random() * 10) * 3600000);
 

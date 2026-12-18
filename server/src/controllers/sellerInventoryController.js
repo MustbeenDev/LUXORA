@@ -28,11 +28,6 @@ function validateObjectId(value, message = 'Invalid listing ID.') {
   }
 }
 
-/**
- * GET /api/seller/inventory
- *
- * Returns only the authenticated seller's inventory.
- */
 export async function getMyInventory(req, res) {
   const sellerId = getSellerId(req);
 
@@ -106,11 +101,6 @@ export async function getMyInventory(req, res) {
   });
 }
 
-/**
- * GET /api/seller/inventory/movements
- *
- * Returns only the authenticated seller's inventory movements.
- */
 export async function getMyInventoryMovements(req, res) {
   const sellerId = getSellerId(req);
 
@@ -171,18 +161,6 @@ export async function getMyInventoryMovements(req, res) {
   });
 }
 
-/**
- * PATCH /api/seller/inventory/:listingId/adjust
- *
- * Sets the stock quantity of the authenticated seller's own listing.
- * Does not modify the global Product inventory.
- *
- * Request body:
- * {
- *   "newStock": 25,
- *   "note": "Stock count correction"
- * }
- */
 export async function adjustMyInventory(req, res) {
   const sellerId = getSellerId(req);
   const { listingId } = req.params;
@@ -236,7 +214,6 @@ export async function adjustMyInventory(req, res) {
     );
   }
 
-  // Conditional update protects against overwriting a concurrent change.
   const updateResult = await SellerListing.updateOne(
     {
       _id: listing._id,

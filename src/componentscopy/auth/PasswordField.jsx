@@ -3,7 +3,6 @@ import { Eye, EyeOff } from 'lucide-react';
 import { getPasswordStrength } from '../../utils/validation';
 import { FieldError } from '../checkout/FormFields';
 
-/** Password input with show/hide toggle and an optional strength meter. */
 export default function PasswordField({
   id,
   label,

@@ -1,23 +1,9 @@
-/**
- * Helpers for Admin → Blog: the article form and the simple text format used to write articles.
- *
- * Writing format (one block per paragraph, blank line between blocks):
- *   ## Heading
- *   - bullet item          (one per line)
- *   1. numbered item       (one per line)
- *   > Pull quote
- *   Tip: highlighted tip
- *   Anything else is a normal paragraph.
- */
 import { BLOG_CATEGORIES } from '../data/blogPosts';
 import { BRAND } from '../data/siteConfig';
 
 export const DEFAULT_AUTHOR = `${BRAND.copyrightName} Design Studio`;
 export const MAX_LOOK_PRODUCTS = 8;
 
-/* ------------------------------ Text ↔ blocks ------------------------------ */
-
-/** Article blocks → text for the editor. */
 export const blocksToText = (blocks) =>
   blocks
     .map((block) => {
@@ -37,10 +23,9 @@ const NUMBERED = /^\d+[.)]\s+(.*)$/;
 const QUOTE = /^>\s?(.*)$/;
 const TIP = /^tip:\s*(.*)$/i;
 
-/** Editor text → article blocks (the format src/data/blogPosts.js uses). */
 export function textToBlocks(text = '') {
   const blocks = [];
-  let current = null; // { kind: 'text' | 'quote' | 'tip', lines } or { kind: 'list' | 'ordered', items }
+  let current = null;
 
   const joinLines = (lines) => lines.join(' ').replace(/\s+/g, ' ').trim();
   const flush = () => {
@@ -81,7 +66,7 @@ export function textToBlocks(text = '') {
         start('tip');
         current.lines.push(match[1]);
       } else if (current?.kind === 'list' || current?.kind === 'ordered') {
-        current.items[current.items.length - 1] += ` ${line}`; // wrapped list item
+        current.items[current.items.length - 1] += ` ${line}`;
       } else {
         if (!current) start('text');
         current.lines.push(line);
@@ -90,8 +75,6 @@ export function textToBlocks(text = '') {
   flush();
   return blocks;
 }
-
-/* ---------------------------------- List ---------------------------------- */
 
 export const POST_STATUS_FILTERS = [
   { value: 'all', label: 'All articles' },
@@ -113,8 +96,6 @@ export function filterAdminPosts(posts, { query = '', category = 'all', status =
   );
 }
 
-/* ---------------------------------- Form ---------------------------------- */
-
 export const imageForSlug = (slug) => `/images/blog/${slug || 'new-article'}.jpg`;
 
 export function postToForm(post, today) {
@@ -131,7 +112,7 @@ export function postToForm(post, today) {
       featured: false,
       products: [],
       body: '',
-      autoSlug: true, // slug and image follow the title until edited by hand
+      autoSlug: true,
     };
   }
   return {
@@ -150,7 +131,6 @@ export function postToForm(post, today) {
   };
 }
 
-/** Returns { field: message } for every problem in the form. */
 export function validatePostForm(form, posts, editingSlug = null) {
   const errors = {};
   const excerpt = form.excerpt.trim();
@@ -174,7 +154,6 @@ export function validatePostForm(form, posts, editingSlug = null) {
   return errors;
 }
 
-/** Turns form values into the saved article. */
 export const formToPost = (form) => ({
   slug: form.slug,
   title: form.title.trim(),

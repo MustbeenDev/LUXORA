@@ -2,7 +2,6 @@ import { Link } from 'react-router';
 import { formatPostDate, getBlogCategoryLabel, getPostPath, getReadTime } from '../../utils/blog';
 import ImageWithFallback from '../common/ImageWithFallback';
 
-/** Article card for grids. The whole card is clickable through the title link. */
 export default function PostCard({ post, headingLevel = 'h3' }) {
   const Heading = headingLevel;
 

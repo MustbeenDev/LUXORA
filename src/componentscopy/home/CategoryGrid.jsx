@@ -7,16 +7,12 @@ import Container from '../common/Container';
 import ImageWithFallback from '../common/ImageWithFallback';
 import SectionHeading from './SectionHeading';
 
-/**
- * "Shop by Room" — large first tile + four smaller tiles. 👉 Images in src/data/homeContent.js
- * Only categories that are live in Admin → Categories are shown; each opens its category page.
- */
 export default function CategoryGrid() {
   useCategoryTreeVersion();
   const { shopProducts: products } = useShop();
   const tiles = HOME_CATEGORIES.filter((tile) => getCategory(tile.value));
   if (!tiles.length) return null;
-  const featureFirst = tiles.length === 5; // big first tile only when the 2×2 layout fills up
+  const featureFirst = tiles.length === 5;
 
   return (
     <section id="categories" aria-labelledby="categories-title" className="scroll-mt-20 py-16 lg:py-24">

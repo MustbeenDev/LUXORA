@@ -35,14 +35,12 @@ import {
 const PAYMENT_ICONS = { card: CreditCard, jazzcash: Smartphone, easypaisa: Smartphone, cod: Banknote };
 const statusLabel = (id) => ORDER_STATUSES.find((status) => status.id === id)?.label ?? id;
 
-// The customer can be emailed when the order moves to one of these (the server sends the email).
 const EMAILED_STATUSES = ['shipped', 'out_for_delivery', 'delivered', 'cancelled'];
 const EMAIL_NOTES = {
   sent: 'The customer has been emailed.',
   'not-set-up': 'No email was sent — emails aren’t set up yet (see Admin → Settings).',
 };
 
-/** Change status + optional note. The server saves a history entry the customer's tracking page uses. */
 function StatusForm({ order, onSave, message, saving }) {
   const current = getOrderStatusId(order);
   const [status, setStatus] = useState(current);
@@ -128,16 +126,13 @@ function StatusForm({ order, onSave, message, saving }) {
   );
 }
 
-/** Route: /admin/orders/:orderId */
 export default function AdminOrderDetail() {
   const { orderId } = useParams();
   const { orders, getOrder, updateOrder } = useShop();
-  // { orderId, text, error } so the message never shows on a different order.
   const [statusMessage, setStatusMessage] = useState(null);
   const [saving, setSaving] = useState(false);
   const order = getOrder(orderId);
 
-  /** Saves a change on the server, then shows `successText` and whether the customer was emailed (or why it failed). */
   const save = async (changes, successText = '') => {
     setSaving(true);
     try {
@@ -269,7 +264,6 @@ export default function AdminOrderDetail() {
 
         <div className="space-y-6">
           <Panel title="Update status" className="print:hidden">
-            {/* `key` resets the form whenever the status changes (here or via "Mark as paid"). */}
             <StatusForm
               key={statusId}
               order={order}

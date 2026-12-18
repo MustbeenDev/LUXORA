@@ -113,10 +113,6 @@ function CarePanel({ details }) {
   );
 }
 
-/**
- * Description / Specifications / Care & Assembly / Reviews.
- * `activeTab` is controlled by the page so "Write a review" can open the Reviews tab.
- */
 export default function ProductTabs({
   product,
   details,

@@ -1,10 +1,6 @@
 import { useId, useState } from 'react';
 import { ChevronUp, Minus, Plus } from 'lucide-react';
 
-/**
- * Collapsible filter group.
- * @param {'minus' | 'chevron'} toggleIcon — the reference uses both styles.
- */
 export default function FilterSection({
   title,
   toggleIcon = 'minus',

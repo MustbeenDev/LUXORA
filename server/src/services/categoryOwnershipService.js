@@ -1,19 +1,3 @@
-/**
- * Who decides a catalog product's category.
- *
- * Store Owners choose the category of the products they sell; LUXORA admin does not
- * change it. Several stores can sell the same catalog product, but a product has one
- * category in the shop, so the FIRST store selling it decides:
- *
- *   - The owner is the store recorded in Product.categorySetBy, as long as that store
- *     still sells the product (its listing is active, or waiting for re-approval after
- *     a price change).
- *   - Otherwise it is the store with the oldest active listing for the product.
- *   - With no active listing, nobody owns it yet: the next listing to be approved
- *     brings its store's category and that store becomes the owner.
- *
- * Other stores selling the product see the owner's category and cannot change it.
- */
 import mongoose from 'mongoose';
 import Product from '../models/Product.js';
 import SellerListing from '../models/SellerListing.js';
@@ -24,9 +8,6 @@ function toObjectIds(ids) {
     .map((id) => new mongoose.Types.ObjectId(id));
 }
 
-/**
- * Returns Map(productObjectId string → owner user id string | null) for many products.
- */
 export async function categoryOwnersFor(productIds) {
   const ids = toObjectIds(productIds);
   const owners = new Map(ids.map((id) => [String(id), null]));
@@ -40,8 +21,8 @@ export async function categoryOwnersFor(productIds) {
       .lean(),
   ]);
 
-  const active = new Map();   // product → sellers with an active listing (oldest first)
-  const selling = new Map();  // product → sellers with an active or pending listing
+  const active = new Map();
+  const selling = new Map();
   for (const listing of activeListings) {
     const key = String(listing.product);
     const seller = String(listing.seller);
@@ -64,16 +45,11 @@ export async function categoryOwnersFor(productIds) {
   return owners;
 }
 
-/** Owner user id (string) of one product's category, or null. */
 export async function categoryOwnerOf(productId) {
   const owners = await categoryOwnersFor([productId]);
   return owners.get(String(productId)) || null;
 }
 
-/**
- * Puts the product in `category` and records `sellerId` as the store that decides it.
- * Returns true when the shop category actually changed.
- */
 export async function setCategoryBySeller(productId, category, sellerId) {
   const product = await Product.findById(productId).select('category').lean();
   if (!product) return false;

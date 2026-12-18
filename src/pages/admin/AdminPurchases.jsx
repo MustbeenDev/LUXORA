@@ -778,7 +778,6 @@ export default function AdminPurchases() {
   const [showCreate, setShowCreate] = useState(false);
   const [receiving, setReceiving] = useState(null);
   const [paying, setPaying] = useState(null);
-  // platform = LUXORA's own purchases (payables); store_owner = Store Owners buying from suppliers.
   const [scope, setScope] = useState('platform');
 
   const loadData = useCallback(async () => {

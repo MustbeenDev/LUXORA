@@ -78,13 +78,11 @@ const supplierCustomerSchema = new mongoose.Schema(
   },
 );
 
-// Supplier-wise customer lookup
 supplierCustomerSchema.index({
   supplier: 1,
   name: 1,
 });
 
-// Supplier-wise active/inactive customer lookup
 supplierCustomerSchema.index({
   supplier: 1,
   status: 1,

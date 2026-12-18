@@ -9,7 +9,6 @@ const read = (key, fallback) => {
   }
 };
 
-/** useState that survives page reloads (cart, wishlist). Fails silently if storage is blocked. */
 export function usePersistentState(key, initialValue) {
   const [value, setValue] = useState(() => read(key, initialValue));
 

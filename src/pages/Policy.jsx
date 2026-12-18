@@ -7,10 +7,8 @@ import { POLICIES, getPolicy } from '../data/policies';
 import { BRAND } from '../data/siteConfig';
 import NotFound from './NotFound';
 
-// Dates are read at local noon so time zones never shift them to the previous day.
 const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
-/** Renders one block from src/data/policies.js: a paragraph or a (numbered) list. */
 function Block({ block }) {
   if (typeof block === 'string') {
     return <p className="text-[15px] leading-[1.75] text-muted">{block}</p>;
@@ -35,7 +33,6 @@ function Block({ block }) {
   );
 }
 
-/** Route: /policies/:slug — privacy, terms, shipping, returns, cookies */
 export default function Policy() {
   const { slug } = useParams();
   const policy = getPolicy(slug);

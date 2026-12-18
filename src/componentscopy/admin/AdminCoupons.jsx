@@ -40,12 +40,11 @@ function RowActions({ coupon, onDelete }) {
   );
 }
 
-/** Route: /admin/coupons */
 export default function AdminCoupons() {
   const { coupons, orders, updateCoupon, deleteCoupon } = useShop();
   const location = useLocation();
   const [message, setMessage] = useState(location.state?.flash ?? '');
-  const [pending, setPending] = useState(null); // coupon waiting for "Delete?" confirmation
+  const [pending, setPending] = useState(null);
 
   const usage = useMemo(() => getCouponUsage(orders), [orders]);
   const totals = Object.values(usage).reduce(
@@ -114,7 +113,6 @@ export default function AdminCoupons() {
           </EmptyState>
         ) : (
           <>
-            {/* Table — tablets and up */}
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-[13.5px]">
                 <thead className="bg-page/60 text-[12px] uppercase tracking-[0.06em] text-muted">
@@ -170,7 +168,6 @@ export default function AdminCoupons() {
               </table>
             </div>
 
-            {/* Cards — phones */}
             <ul className="divide-y divide-line md:hidden">
               {coupons.map((coupon) => (
                 <li key={coupon.code} className="px-4 py-4">

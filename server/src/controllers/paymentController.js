@@ -1,12 +1,3 @@
-/**
- * LUXORA Pay — the payment page's API (a TEST gateway: see data/testPayments.js).
- *
- *   Card:            enter card → 3-D Secure code → paid
- *   JazzCash/Easypaisa: enter mobile number → request sent → approved in the app → paid
- *
- * When a payment succeeds the order is marked as paid and moves to Processing, and the
- * confirmation emails are sent — exactly what a real gateway's "payment succeeded" message would do.
- */
 import { randomBytes, randomInt } from 'node:crypto';
 import { env } from '../config/env.js';
 import { PAYMENT_METHODS } from '../data/storeOptions.js';
@@ -41,12 +32,8 @@ const ENDED = {
 
 const addEvent = (payment, text) => payment.events.push({ at: new Date(), text });
 
-/** A transaction reference like a gateway gives, e.g. "TXN482193705512". */
 const newTransactionId = () => `TXN${Date.now().toString().slice(-7)}${randomInt(10000, 100000)}`;
 
-/* ----------------------------------------------------------- Used by orders */
-
-/** Closes payment pages still open for an order (it was paid another way, cancelled, or a new page was opened). */
 export async function closeOpenSessions(orderId, reason) {
   await Payment.updateMany(
     { orderId, status: { $in: OPEN_STATES } },
@@ -54,7 +41,6 @@ export async function closeOpenSessions(orderId, reason) {
   );
 }
 
-/** Opens a payment page for an order that's waiting for payment. */
 export async function createPaymentSession(order) {
   await closeOpenSessions(order.id, 'Closed: a new payment page was opened');
   return Payment.create({
@@ -67,9 +53,6 @@ export async function createPaymentSession(order) {
   });
 }
 
-/* ------------------------------------------------------------------ Helpers */
-
-/** 03001234567 from "+92 300 1234567" or "0300-1234567"; '' when it isn't a Pakistani mobile number. */
 function pakistaniMobile(phone) {
   const digits = digitsOnly(phone);
   if (/^03\d{9}$/.test(digits)) return digits;
@@ -79,7 +62,6 @@ function pakistaniMobile(phone) {
 
 const formatMobile = (digits) => `${digits.slice(0, 4)}-${digits.slice(4)}`;
 
-/** What the payment page gets. */
 function pageData(payment, order) {
   const mobile = order ? pakistaniMobile(order.contact.phone) : '';
   return {
@@ -106,16 +88,14 @@ function pageData(payment, order) {
       totals: order.totals,
       email: order.contact.email,
       customerName: `${order.shippingAddress.firstName} ${order.shippingAddress.lastName}`.trim(),
-      phoneEnding: digitsOnly(order.contact.phone).slice(-4), // "the code was sent to •••• 4567"
+      phoneEnding: digitsOnly(order.contact.phone).slice(-4),
       walletSuggestion: mobile ? formatMobile(mobile) : '',
     },
-    // Back to the store: the order page (the key lets it open in any browser).
     returnUrl: order ? `/order/${order.id}?key=${order.accessKey}` : '/',
-    serverTime: new Date(), // so the page's countdown uses the server's clock
+    serverTime: new Date(),
   };
 }
 
-/** Finds the payment page; moves it on if it ran out of time. */
 async function loadPayment(id) {
   const payment = typeof id === 'string' && /^pay_[a-f0-9]{24}$/.test(id) ? await Payment.findOne({ id }) : null;
   if (!payment) throw new ApiError(404, 'This payment page doesn’t exist. Please use the link from your order page.');
@@ -135,13 +115,11 @@ async function loadPayment(id) {
 
 const findOrder = (payment) => Order.findOne({ id: payment.orderId }).select('+accessKey');
 
-/** Throws unless the payment is in one of `states`. */
 function assertState(payment, states) {
   if (states.includes(payment.status)) return;
   throw new ApiError(409, ENDED[payment.status] ?? 'Please finish the current step first.');
 }
 
-/** The order — as long as it's still waiting for this payment. */
 async function loadPayableOrder(payment) {
   const order = await findOrder(payment);
   if (!order || order.status !== 'pending_payment' || order.paymentStatus !== 'unpaid') {
@@ -163,14 +141,12 @@ function noteFailure(payment, message) {
   }
 }
 
-/** Saves a failed try and answers with the reason (402 Payment Required). */
 async function fail(payment, message) {
   noteFailure(payment, message);
   await payment.save();
   throw new ApiError(402, payment.status === 'failed' ? ENDED.failed : message);
 }
 
-/** The payment went through: the order is paid and moves to Processing; the emails go out. */
 async function completePayment(payment, order) {
   const now = new Date();
   const transactionId = newTransactionId();
@@ -185,7 +161,6 @@ async function completePayment(payment, order) {
     paidAt: now,
   };
 
-  // Only one payment can win, even if two arrive at the same moment.
   const paidOrder = await Order.findOneAndUpdate(
     { id: order.id, status: 'pending_payment', paymentStatus: 'unpaid' },
     {
@@ -213,15 +188,11 @@ async function completePayment(payment, order) {
   return paidOrder;
 }
 
-/* --------------------------------------------------------------- Payment page */
-
-/** GET /api/payments/:id */
 export async function getPayment(req, res) {
   const payment = await loadPayment(req.params.id);
   res.json(pageData(payment, await findOrder(payment)));
 }
 
-/** POST /api/payments/:id/card — { number, name, expiry, cvc }. A test card that works → the 3-D Secure step. */
 export async function payWithCard(req, res) {
   const payment = await loadPayment(req.params.id);
   assertState(payment, ['open']);
@@ -245,7 +216,6 @@ export async function payWithCard(req, res) {
   return res.json(pageData(payment, order));
 }
 
-/** POST /api/payments/:id/verify — { code }: the 3-D Secure code. */
 export async function verifyCardCode(req, res) {
   const payment = await loadPayment(req.params.id);
   assertState(payment, ['authenticating']);
@@ -273,7 +243,6 @@ export async function verifyCardCode(req, res) {
   return res.json(pageData(payment, paidOrder));
 }
 
-/** POST /api/payments/:id/wallet — { method: 'jazzcash' | 'easypaisa', number, cnic } → request sent to the app. */
 export async function requestWalletPayment(req, res) {
   const payment = await loadPayment(req.params.id);
   assertState(payment, ['open']);
@@ -298,7 +267,6 @@ export async function requestWalletPayment(req, res) {
   res.json(pageData(payment, order));
 }
 
-/** POST /api/payments/:id/wallet/approve — test mode: what the customer's app would send after they approve. */
 export async function approveWalletPayment(req, res) {
   const payment = await loadPayment(req.params.id);
   assertState(payment, ['waiting']);
@@ -308,7 +276,6 @@ export async function approveWalletPayment(req, res) {
   res.json(pageData(payment, paidOrder));
 }
 
-/** POST /api/payments/:id/wallet/decline — test mode: the customer declined in the app. */
 export async function declineWalletPayment(req) {
   const payment = await loadPayment(req.params.id);
   assertState(payment, ['waiting']);
@@ -316,7 +283,6 @@ export async function declineWalletPayment(req) {
   return fail(payment, `The payment request was declined in the ${METHOD_LABELS[payment.method]} app.`);
 }
 
-/** POST /api/payments/:id/restart — leave the code / request step to try again or use another method. */
 export async function restartPayment(req, res) {
   const payment = await loadPayment(req.params.id);
   assertState(payment, OPEN_STATES);
@@ -328,7 +294,6 @@ export async function restartPayment(req, res) {
   res.json(pageData(payment, await findOrder(payment)));
 }
 
-/** POST /api/payments/:id/cancel — "Cancel and return to the store". */
 export async function cancelPayment(req, res) {
   const payment = await loadPayment(req.params.id);
   if (OPEN_STATES.includes(payment.status)) {
@@ -339,9 +304,6 @@ export async function cancelPayment(req, res) {
   res.json(pageData(payment, await findOrder(payment)));
 }
 
-/* ------------------------------------------------------------- Order page */
-
-/** POST /api/orders/:id/pay — { key }: "Complete payment" on the order page opens a new payment page. */
 export async function startPayment(req, res) {
   const order = await Order.findOne({ id: normalizeOrderNumber(req.params.id) }).select('+accessKey');
   if (!(await canOpenOrder(req, order, req.body.key))) throw new ApiError(404, 'Order not found.');
@@ -352,9 +314,6 @@ export async function startPayment(req, res) {
   res.status(201).json({ payment: { id: payment.id } });
 }
 
-/* ----------------------------------------------------------------- Admin */
-
-/** GET /api/admin/orders/:id/payments — every payment page opened for the order, newest first. */
 export async function listOrderPayments(req, res) {
   const payments = await Payment.find({ orderId: normalizeOrderNumber(req.params.id) }).sort({ createdAt: -1, _id: -1 });
   res.json({ payments });

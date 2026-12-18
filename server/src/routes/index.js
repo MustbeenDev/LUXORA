@@ -1,8 +1,3 @@
-/**
- * Every API address, all under /api.
- * Add new routes here as the backend grows.
- */
-
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { env } from '../config/env.js';
@@ -109,20 +104,12 @@ const resetLimiter = limiter(
   false,
 );
 
-// ------------------------------------------------------
-// Health
-// ------------------------------------------------------
-
 router.get('/health', (_req, res) =>
   res.json({
     ok: true,
     time: new Date().toISOString(),
   }),
 );
-
-// ------------------------------------------------------
-// Public Shop
-// ------------------------------------------------------
 
 router.get('/products', products.listProducts);
 router.get('/settings', settings.getSettings);
@@ -131,10 +118,6 @@ router.get('/coupons/:code', couponLimiter, coupons.getCoupon);
 router.get('/posts', posts.listPosts);
 router.get('/products/:id/reviews', reviews.listReviews);
 router.get('/categories', categories.listPublicCategories);
-
-// ------------------------------------------------------
-// Public Marketplace
-// ------------------------------------------------------
 
 router.get(
   '/marketplace/products',
@@ -146,10 +129,6 @@ router.get(
   marketplace.getMarketplaceProductById,
 );
 
-// ------------------------------------------------------
-// Public Forms
-// ------------------------------------------------------
-
 router.post('/messages', messageLimiter, messages.sendMessage);
 router.post('/products/:id/reviews', reviewLimiter, reviews.addReview);
 router.post('/newsletter', newsletterLimiter, newsletter.subscribe);
@@ -159,10 +138,6 @@ router.post(
   unsubscribeLimiter,
   newsletter.unsubscribe,
 );
-
-// ------------------------------------------------------
-// Customer Orders
-// ------------------------------------------------------
 
 router.post('/orders', orderLimiter, orders.createOrder);
 router.post('/orders/track', trackLimiter, orders.trackOrder);
@@ -185,10 +160,6 @@ router.post(
   orderLimiter,
   returns.createReturnRequest,
 );
-
-// ------------------------------------------------------
-// Authentication
-// ------------------------------------------------------
 
 router.get('/auth/session', auth.getSession);
 router.post('/auth/register', authLimiter, auth.register);
@@ -221,10 +192,6 @@ router.post(
 router.post('/auth/reset-password', authLimiter, auth.resetPassword);
 router.post('/auth/logout', auth.logout);
 
-// ------------------------------------------------------
-// Customer Account
-// ------------------------------------------------------
-
 router.patch('/account/profile', requireAuth, account.updateProfile);
 
 router.patch(
@@ -236,10 +203,6 @@ router.patch(
 
 router.put('/account/addresses', requireAuth, account.saveAddresses);
 router.get('/account/orders', requireAuth, orders.listMyOrders);
-
-// ------------------------------------------------------
-// Admin Panel (platform administrators: admin and super_admin)
-// ------------------------------------------------------
 
 const adminRoutes = Router();
 
@@ -289,7 +252,6 @@ adminRoutes.delete('/subscribers/:id', newsletter.deleteSubscriber);
 adminRoutes.get('/email', admin.getEmailStatus);
 adminRoutes.post('/email/test', admin.sendTestEmail);
 
-// Purchases
 adminRoutes.get('/purchases', purchases.listPurchases);
 adminRoutes.get('/purchases/:id', purchases.getPurchase);
 adminRoutes.post('/purchases', purchases.createPurchase);
@@ -309,33 +271,27 @@ adminRoutes.patch(
   purchases.cancelPurchase,
 );
 
-// Admin Inventory
 adminRoutes.get('/inventory/overview', inventory.getInventoryOverview);
 adminRoutes.get('/inventory/movements', inventory.listInventoryMovements);
 adminRoutes.post('/inventory/adjust', inventory.adjustStock);
 
-// Supplier Payables
 adminRoutes.get(
   '/supplier-payables',
   supplierPayables.getSupplierPayables,
 );
 
-// Customer Receivables
 adminRoutes.get(
   '/customer-receivables',
   customerReceivables.getCustomerReceivables,
 );
 
-// Expenses
 adminRoutes.get('/expenses', expenses.listExpenses);
 adminRoutes.post('/expenses', expenses.createExpense);
 adminRoutes.patch('/expenses/:id', expenses.updateExpense);
 adminRoutes.delete('/expenses/:id', expenses.deleteExpense);
 
-// Transactions
 adminRoutes.get('/transactions', transactions.listTransactions);
 
-// Financial Accounts
 adminRoutes.get(
   '/financial-accounts',
   financialAccounts.listFinancialAccounts,
@@ -356,7 +312,6 @@ adminRoutes.delete(
   financialAccounts.deleteFinancialAccount,
 );
 
-// Bank & Gateway Accounts
 adminRoutes.get(
   '/bank-gateway-accounts',
   bankGatewayAccounts.getAccounts,
@@ -377,7 +332,6 @@ adminRoutes.patch(
   bankGatewayAccounts.updateAccountStatus,
 );
 
-// Returns
 adminRoutes.get('/returns', returns.listReturnRequests);
 adminRoutes.patch('/returns/:id', returns.updateReturnRequest);
 
@@ -391,7 +345,6 @@ adminRoutes.patch(
   returns.markRefundRecorded,
 );
 
-// Accounting - Chart of Accounts
 adminRoutes.get(
   '/accounting/accounts',
   accounting.getChartOfAccounts,
@@ -407,7 +360,6 @@ adminRoutes.patch(
   accounting.updateChartAccountStatus,
 );
 
-// Accounting - Journal Entries
 adminRoutes.get(
   '/accounting/journal-entries',
   accounting.getJournalEntries,
@@ -423,7 +375,6 @@ adminRoutes.patch(
   accounting.postJournalEntry,
 );
 
-// Accounting Setup
 adminRoutes.post(
   '/accounting/setup',
   accountingSetup.initializeChartOfAccounts,
@@ -434,7 +385,6 @@ adminRoutes.post(
   accountingSetup.recordOpeningInventory,
 );
 
-// Accounting Reports
 adminRoutes.get(
   '/accounting/general-ledger',
   accountingReports.getGeneralLedger,
@@ -445,7 +395,6 @@ adminRoutes.get(
   accountingReports.getTrialBalance,
 );
 
-// Financial Statements
 adminRoutes.get(
   '/accounting/profit-loss',
   accountingStatements.getProfitAndLoss,
@@ -456,34 +405,25 @@ adminRoutes.get(
   accountingStatements.getBalanceSheet,
 );
 
-// Marketplace - Categories
 adminRoutes.get('/categories', categories.adminListCategories);
 adminRoutes.post('/categories', categories.adminCreateCategory);
 adminRoutes.patch('/categories/:id', categories.adminUpdateCategory);
 adminRoutes.patch('/categories/:id/approval', categories.adminReviewCategory);
-// Read-only: which products are in a category is chosen by the Store Owners selling them.
 adminRoutes.get('/categories/:id/products', categories.adminCategoryProducts);
 adminRoutes.delete('/categories/:id', categories.adminDeleteCategory);
 
-// Marketplace - Supplier products
 adminRoutes.get('/supplier-products', supplierProducts.adminListSupplierProducts);
 adminRoutes.patch('/supplier-products/:id/review', supplierProducts.adminReviewSupplierProduct);
 
-// Marketplace - Store Owners and payouts
 adminRoutes.get('/store-owners', marketplaceManagement.listStoreOwners);
 adminRoutes.get('/store-owners/:id', marketplaceManagement.getStoreOwner);
 adminRoutes.patch('/store-owners/:id/status', marketplaceManagement.updateStoreOwnerStatus);
 adminRoutes.post('/store-owners/:id/payouts', marketplaceManagement.createStoreOwnerPayout);
 
-// Marketplace - Settings
 adminRoutes.get('/marketplace-settings', marketplaceManagement.getMarketplaceSettingsAdmin);
 adminRoutes.put('/marketplace-settings', marketplaceManagement.saveMarketplaceSettings);
 
 router.use('/admin', adminRoutes);
-
-// ------------------------------------------------------
-// Admin - Seller Listings Management
-// ------------------------------------------------------
 
 const sellerListingAdminRoutes = Router();
 
@@ -504,10 +444,6 @@ sellerListingAdminRoutes.patch(
 
 router.use('/admin', sellerListingAdminRoutes);
 
-// ------------------------------------------------------
-// Super Admin - Marketplace Management
-// ------------------------------------------------------
-
 const superAdminRoutes = Router();
 
 superAdminRoutes.use(requireAuth, requireSuperAdmin);
@@ -524,21 +460,15 @@ superAdminRoutes.patch(
 
 router.use('/super-admin', superAdminRoutes);
 
-// ------------------------------------------------------
-// Store Owner - Seller Portal
-// ------------------------------------------------------
-
 const sellerRoutes = Router();
 
 sellerRoutes.use(requireAuth, requireStoreOwner);
 
-// Dashboard
 sellerRoutes.get(
   '/dashboard',
   sellerOrders.getMySellerDashboard,
 );
 
-// Seller's own customer orders
 sellerRoutes.get(
   '/orders',
   sellerOrders.getMySellerOrders,
@@ -554,12 +484,10 @@ sellerRoutes.patch(
   sellerOrders.updateMySellerOrderStatus,
 );
 
-// Earnings, payouts and store profile
 sellerRoutes.get('/earnings', sellerOrders.getMyEarnings);
 sellerRoutes.get('/store-profile', sellerOrders.getMyStoreProfile);
 sellerRoutes.put('/store-profile', sellerOrders.updateMyStoreProfile);
 
-// Buying stock from suppliers
 sellerRoutes.get('/supply-catalog', supplierProducts.sellerSupplyCatalog);
 sellerRoutes.get('/purchases', sellerPurchases.getMyPurchases);
 sellerRoutes.post('/purchases', sellerPurchases.createMyPurchase);
@@ -568,13 +496,11 @@ sellerRoutes.post('/purchases/:id/receive', sellerPurchases.receiveMyPurchase);
 sellerRoutes.patch('/purchases/:id/cancel', sellerPurchases.cancelMyPurchase);
 sellerRoutes.post('/purchases/:id/payments', sellerPurchases.addMyPurchasePayment);
 
-// Seller Listings
 sellerRoutes.get(
   '/listings',
   sellerListings.getMyListings,
 );
 
-// Can this Store Owner choose the category of a catalog product? (create-listing form)
 sellerRoutes.get(
   '/catalog/:productId/category',
   sellerListings.getCatalogProductCategory,
@@ -600,7 +526,6 @@ sellerRoutes.patch(
   sellerListings.updateMyListingStatus,
 );
 
-// Seller Inventory
 sellerRoutes.get(
   '/inventory',
   sellerInventory.getMyInventory,
@@ -618,15 +543,10 @@ sellerRoutes.patch(
 
 router.use('/seller', sellerRoutes);
 
-// ------------------------------------------------------
-// Supplier Portal
-// ------------------------------------------------------
-
 const supplierRoutes = Router();
 
 supplierRoutes.use(requireAuth, requireSupplier);
 
-// Supplier Dashboard and Purchases
 supplierRoutes.get(
   '/dashboard',
   supplierPortal.getMyDashboard,
@@ -642,7 +562,6 @@ supplierRoutes.get(
   supplierPortal.getMyPurchaseById,
 );
 
-// Supplier's Own Customers
 supplierRoutes.get(
   '/customers',
   supplierSales.getMyCustomers,
@@ -658,7 +577,6 @@ supplierRoutes.patch(
   supplierSales.updateMyCustomer,
 );
 
-// Supplier's Own Sales
 supplierRoutes.get(
   '/sales',
   supplierSales.getMySales,
@@ -674,24 +592,20 @@ supplierRoutes.get(
   supplierSales.getMySaleById,
 );
 
-// Customer Payments
 supplierRoutes.post(
   '/sales/:id/payments',
   supplierSales.addCustomerPayment,
 );
 
-// Customer Statement
 supplierRoutes.get(
   '/customers/:customerId/statement',
   supplierSales.getMyCustomerStatement,
 );
 
-// Categories
 supplierRoutes.get('/categories', categories.supplierListCategories);
 supplierRoutes.post('/categories', categories.supplierCreateCategory);
 supplierRoutes.patch('/categories/:id', categories.supplierUpdateCategory);
 
-// Supply products
 supplierRoutes.get('/products', supplierProducts.supplierListProducts);
 supplierRoutes.post('/products', supplierProducts.supplierCreateProduct);
 supplierRoutes.get('/products/:id', supplierProducts.supplierGetProduct);
@@ -699,7 +613,6 @@ supplierRoutes.patch('/products/:id', supplierProducts.supplierUpdateProduct);
 supplierRoutes.patch('/products/:id/stock', supplierProducts.supplierSetStock);
 supplierRoutes.patch('/products/:id/status', supplierProducts.supplierSetStatus);
 
-// Orders containing the supplier's products + analytics
 supplierRoutes.get('/orders', supplierOrders.getMySupplierOrders);
 supplierRoutes.get('/orders/:id', supplierOrders.getMySupplierOrder);
 supplierRoutes.patch('/orders/:id/fulfillment', supplierOrders.updateMySupplierOrderFulfillment);

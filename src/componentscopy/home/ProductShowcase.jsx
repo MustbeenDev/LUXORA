@@ -18,7 +18,6 @@ const pickProducts = (products, tabId) => {
   return products.filter((product) => product.inStock).sort((a, b) => a.salesRank - b.salesRank);
 };
 
-/** Best Sellers / New Arrivals / On Sale tabs with a row of product cards. */
 export default function ProductShowcase() {
   const { products } = useShop();
   const goToShop = useGoToShop();

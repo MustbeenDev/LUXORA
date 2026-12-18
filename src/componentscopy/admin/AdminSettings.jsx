@@ -22,7 +22,6 @@ const NUMBER_RULES = {
   returnDays: [1, 365, 'Enter a number of days from 1 to 365.'],
 };
 
-// Order fields appear in, used to focus the first error.
 const FIELD_ORDER = [
   'shippingText',
   'slogan',
@@ -106,7 +105,6 @@ function validate(form) {
   return errors;
 }
 
-/** Route: /admin/settings */
 export default function AdminSettings() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [initial] = useState(() => settingsToForm(STORE_SETTINGS));
@@ -117,7 +115,6 @@ export default function AdminSettings() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [canReset] = useState(hasSavedSettings);
 
-  // The "saved" message is shown once, then removed from the address.
   useEffect(() => {
     if (searchParams.has('saved')) setSearchParams({}, { replace: true });
   }, [searchParams, setSearchParams]);
@@ -152,7 +149,6 @@ export default function AdminSettings() {
       setSaveError('Your browser blocked saving. Check that cookies and site data are allowed, then try again.');
       return;
     }
-    // Settings are read when the site loads, so reload to use them everywhere.
     window.location.replace('/admin/settings?saved=saved');
   };
 

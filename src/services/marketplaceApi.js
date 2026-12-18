@@ -1,7 +1,3 @@
-/**
- * Marketplace API calls used by the Admin panel, the Seller (Store Owner) Portal and the
- * Supplier Portal. Every route is protected on the server; these helpers only build the URLs.
- */
 import { api } from './api';
 
 export const toQuery = (params = {}) => {
@@ -15,7 +11,6 @@ export const toQuery = (params = {}) => {
 
 const id = (value) => encodeURIComponent(value);
 
-/* ------------------------------- Categories ------------------------------- */
 export const fetchPublicCategories = () => api.get('/categories');
 
 export const adminCategories = {
@@ -34,7 +29,6 @@ export const supplierCategories = {
   update: (categoryId, data) => api.patch(`/supplier/categories/${id(categoryId)}`, data),
 };
 
-/* ---------------------------- Supplier products --------------------------- */
 export const supplierProducts = {
   list: (params) => api.get(`/supplier/products${toQuery(params)}`),
   get: (productId) => api.get(`/supplier/products/${id(productId)}`),
@@ -50,7 +44,6 @@ export const adminSupplierProducts = {
   review: (productId, data) => api.patch(`/admin/supplier-products/${id(productId)}/review`, data),
 };
 
-/* ----------------------- Supplier orders & analytics ---------------------- */
 export const supplierOrders = {
   list: (params) => api.get(`/supplier/orders${toQuery(params)}`),
   get: (orderId) => api.get(`/supplier/orders/${id(orderId)}`),
@@ -62,7 +55,6 @@ export const supplierOrders = {
   dashboard: () => api.get('/supplier/dashboard'),
 };
 
-/* ------------------------------ Store Owner ------------------------------- */
 export const sellerApi = {
   dashboard: () => api.get('/seller/dashboard'),
   orders: (params) => api.get(`/seller/orders${toQuery(params)}`),
@@ -80,7 +72,6 @@ export const sellerApi = {
   payPurchase: (purchaseId, data) => api.post(`/seller/purchases/${id(purchaseId)}/payments`, data),
 };
 
-/* ------------------------- Admin: marketplace management ------------------ */
 export const adminStoreOwners = {
   list: (params) => api.get(`/admin/store-owners${toQuery(params)}`),
   get: (sellerId) => api.get(`/admin/store-owners/${id(sellerId)}`),
@@ -93,7 +84,6 @@ export const adminMarketplaceSettings = {
   save: (data) => api.put('/admin/marketplace-settings', data),
 };
 
-/* --------------------------------- Shared --------------------------------- */
 export const formatMoney = (value) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(value) || 0);
 

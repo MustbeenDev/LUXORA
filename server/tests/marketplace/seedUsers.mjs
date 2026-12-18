@@ -1,6 +1,3 @@
-// Creates the test accounts used by e2e.mjs (roles can't be self-assigned through the API).
-// Only run against a THROWAWAY test database: it sets these accounts' passwords.
-//   MONGODB_URI=mongodb://127.0.0.1:27017/luxora_test node tests/marketplace/seedUsers.mjs
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 

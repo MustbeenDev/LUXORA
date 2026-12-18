@@ -18,7 +18,6 @@ import { trackOrder } from '../services/orderService';
 import { scrollToSection } from '../utils/scroll';
 import { isValidEmail, isValidPhone } from '../utils/validation';
 
-/** 10–15 digits, written with only numbers, spaces, +, - or brackets. */
 const isPhoneNumber = (value) =>
   /^[+\d\s()-]+$/.test(value) &&
   /\d{10}/.test(value.replace(/\D/g, '')) &&
@@ -48,11 +47,6 @@ function validate({ orderNumber, contact }) {
   return errors;
 }
 
-/**
- * Route: /track-order
- * Opens pre-filled from links like /track-order?order=LX-1234567
- * (+ the email in router state).
- */
 export default function TrackOrder() {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();

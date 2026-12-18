@@ -6,7 +6,6 @@ import ImageWithFallback from '../common/ImageWithFallback';
 
 const ICONS = { materials: Leaf, design: PenTool, care: PackageCheck };
 
-/** Image + philosophy text. 👉 Image: /public/images/story.jpg */
 export default function BrandStory() {
   return (
     <section aria-labelledby="story-title" className="bg-sand/60 py-16 lg:py-24">

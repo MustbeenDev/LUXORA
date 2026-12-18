@@ -1,26 +1,3 @@
-/**
- * Supplier order tracking and analytics. Every query is scoped to the signed-in
- * supplier (req.supplier._id), so a supplier never sees another supplier's orders.
- *
- * Two kinds of information, kept clearly apart:
- *
- * 1. Orders placed WITH the supplier (Purchase records) — the supplier's own sales.
- *    The direct buyer is either LUXORA (platform purchase) or a Store Owner. For Store
- *    Owner purchases the supplier sees that store's business contact details, because
- *    the supplier has to deliver to them.
- *
- * 2. Marketplace demand — how often customers buy the catalog products this supplier
- *    supplies. A marketplace sale is NOT treated as a sale by the supplier (the Store
- *    Owner may have bought the stock elsewhere). Final-customer details are hidden
- *    unless a platform admin allows a limited level in Marketplace Settings.
- *
- *   GET   /api/supplier/orders
- *   GET   /api/supplier/orders/:id
- *   PATCH /api/supplier/orders/:id/fulfillment
- *   GET   /api/supplier/analytics/products   (product-wise + buyer-wise)
- *   GET   /api/supplier/analytics/monthly
- *   GET   /api/supplier/marketplace-demand
- */
 import mongoose from 'mongoose';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
@@ -32,7 +9,6 @@ import { escapeRegex, getMarketplaceSettings, roundMoney } from '../services/mar
 
 const FULFILLMENT_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
 
-/** Supplier may move an order: pending → processing → shipped (delivered is confirmed by the buyer). */
 const SUPPLIER_FLOW = {
   pending: ['processing', 'shipped'],
   processing: ['shipped'],
@@ -55,7 +31,6 @@ function dateRange(query) {
   return range;
 }
 
-/** Fulfilment status for older purchases created before fulfilment tracking existed. */
 function effectiveFulfillment(purchase) {
   if (purchase.status === 'cancelled') return 'cancelled';
   if (purchase.status === 'received') return 'delivered';
@@ -80,11 +55,6 @@ function buyerInfo(purchase) {
   return { type: 'platform', label: 'LUXORA (platform)', name: 'LUXORA Marketplace' };
 }
 
-/**
- * Who a purchase came from, as a stable key:
- *   'platform'         LUXORA's own purchases
- *   '<user id>'        one Store Owner (the same key works as ?buyer= on the orders list)
- */
 function buyerKeyOf(purchase) {
   if (purchase.buyerType === 'store_owner') {
     return purchase.buyer ? String(purchase.buyer) : `name:${purchase.buyerContact?.storeName || purchase.buyerName || 'store'}`;
@@ -98,11 +68,6 @@ function buyerLabelOf(purchase) {
     : 'LUXORA Marketplace';
 }
 
-/**
- * Buyer-wise summary of a supplier's (non-cancelled) purchases: who orders, how often,
- * how many units, for how much and which products. Only the direct buyer is shown —
- * LUXORA or the Store Owner's business details — never a marketplace customer.
- */
 export function summarizeBuyers(purchases) {
   const buyers = new Map();
 
@@ -215,7 +180,6 @@ function fulfillmentFilter(status) {
   return { fulfillmentStatus: status, status: { $nin: ['cancelled', 'received'] } };
 }
 
-/** GET /api/supplier/orders?status=&buyerType=&buyer=&product=&search=&from=&to=&page=&limit= */
 export async function getMySupplierOrders(req, res) {
   const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
   const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
@@ -227,7 +191,6 @@ export async function getMySupplierOrders(req, res) {
       ? { $or: [{ buyerType: 'platform' }, { buyerType: { $exists: false } }, { buyerType: null }] }
       : { buyerType: 'store_owner' });
   }
-  // One buyer: 'platform' (LUXORA) or a Store Owner's id (from the analytics buyer list).
   if (req.query.buyer) {
     if (req.query.buyer === 'platform') {
       and.push({ $or: [{ buyerType: 'platform' }, { buyerType: { $exists: false } }, { buyerType: null }] });
@@ -274,13 +237,11 @@ async function findOwnOrder(req) {
   return purchase;
 }
 
-/** GET /api/supplier/orders/:id */
 export async function getMySupplierOrder(req, res) {
   const purchase = await findOwnOrder(req);
   res.json({ order: toSupplierOrder(purchase, { detail: true }) });
 }
 
-/** PATCH /api/supplier/orders/:id/fulfillment  { status: 'processing' | 'shipped', note? } */
 export async function updateMySupplierOrderFulfillment(req, res) {
   const purchase = await findOwnOrder(req);
   const status = text(req.body.status);
@@ -297,7 +258,6 @@ export async function updateMySupplierOrderFulfillment(req, res) {
     );
   }
 
-  // Conditional update so a simultaneous cancel by the buyer wins cleanly.
   const updated = await Purchase.findOneAndUpdate(
     {
       _id: purchase._id,
@@ -317,7 +277,6 @@ export async function updateMySupplierOrderFulfillment(req, res) {
   res.json({ order: toSupplierOrder(updated, { detail: true }), message: `Order marked as ${status}.` });
 }
 
-/** GET /api/supplier/analytics/products?from=&to= — product-wise order analytics. */
 export async function getMyProductAnalytics(req, res) {
   const supplierId = req.supplier._id;
   const range = dateRange(req.query);
@@ -355,7 +314,6 @@ export async function getMyProductAnalytics(req, res) {
     for (const item of purchase.items || []) {
       const key = keyFor(item);
       if (!stats.has(key)) {
-        // Older platform purchases recorded against a catalog product only.
         stats.set(key, {
           key,
           supplierProductId: null,
@@ -401,15 +359,12 @@ export async function getMyProductAnalytics(req, res) {
       ...row,
       orderValue: roundMoney(row.orderValue),
       uniqueBuyers: buyers.size,
-      // Who ordered this product most (by units).
       topBuyers: [...buyers.values()].sort((a, b) => b.quantity - a.quantity || a.name.localeCompare(b.name)).slice(0, 3),
-      // This product's share of all units ordered from the supplier (0–100).
       demandShare: totalUnits ? Math.round((row.quantityOrdered / totalUnits) * 1000) / 10 : 0,
       recentOrders: recentOrders.sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate)).slice(0, 5),
     }))
     .sort((a, b) => b.quantityOrdered - a.quantityOrdered || b.timesOrdered - a.timesOrdered || a.name.localeCompare(b.name));
 
-  // Rank 1 = most units ordered. Products without orders get no rank.
   let rank = 0;
   for (const row of rows) row.demandRank = row.timesOrdered > 0 ? (rank += 1) : null;
 
@@ -430,7 +385,6 @@ export async function getMyProductAnalytics(req, res) {
   });
 }
 
-/** GET /api/supplier/analytics/monthly?months=12 */
 export async function getMyMonthlyStats(req, res) {
   const months = Math.min(24, Math.max(1, Number.parseInt(req.query.months, 10) || 12));
   const start = new Date();
@@ -467,10 +421,6 @@ export async function getMyMonthlyStats(req, res) {
   res.json({ months: [...buckets.values()] });
 }
 
-/**
- * GET /api/supplier/marketplace-demand?from=&to=
- * Customer demand in the LUXORA shop for catalog products this supplier supplies.
- */
 export async function getMyMarketplaceDemand(req, res) {
   const supplierId = req.supplier._id;
   const settings = await getMarketplaceSettings();
@@ -535,7 +485,6 @@ export async function getMyMarketplaceDemand(req, res) {
           quantity: item.quantity,
           soldBy: item.sellerName || (item.sellerId ? 'Marketplace Seller' : 'LUXORA'),
         };
-        // Final-customer data only as far as the platform allows (never email/phone/payment).
         if (visibility === 'city' || visibility === 'shipping') {
           entry.customer = { city: order.shippingAddress?.city || '', country: order.shippingAddress?.country || '' };
         }

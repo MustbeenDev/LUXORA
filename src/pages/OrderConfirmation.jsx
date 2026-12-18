@@ -61,10 +61,6 @@ const Transaction = ({ id }) =>
     </>
   ) : null;
 
-/**
- * Groups order items by seller.
- * Legacy orders without seller information remain in one LUXORA group.
- */
 function groupItemsBySeller(items = []) {
   const groups = new Map();
 
@@ -104,10 +100,6 @@ function groupItemsBySeller(items = []) {
   return Array.from(groups.values());
 }
 
-/**
- * Prefer server-generated sellerOrders because they contain
- * individual seller shipment status and order information.
- */
 function getSellerGroups(order) {
   const sellerOrders = Array.isArray(order.sellerOrders)
     ? order.sellerOrders
@@ -255,7 +247,6 @@ const STEP_CIRCLE = {
   upcoming: 'border border-line bg-card text-muted',
 };
 
-/** Order progress — follows the status set in the admin panel. */
 function StatusTimeline({ order }) {
   const steps = getTrackingSteps(order);
 
@@ -319,7 +310,6 @@ function StatusTimeline({ order }) {
   );
 }
 
-/** Opens Stripe's hosted Checkout page for this order. */
 function CompletePayment({ order, linkKey, onStale }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -393,7 +383,6 @@ function InfoCard({ icon: Icon, title, children }) {
   );
 }
 
-/** One seller's section inside a combined marketplace order. */
 function SellerOrderSection({ seller, index }) {
   return (
     <section
@@ -488,11 +477,6 @@ function SellerOrderSection({ seller, index }) {
   );
 }
 
-/**
- * Route: /order/:orderId
- * Opens for the browser that placed the order, the account it was placed with,
- * admins, and anyone with the link from the order emails.
- */
 export default function OrderConfirmation() {
   const { orderId } = useParams();
   const location = useLocation();
@@ -621,7 +605,6 @@ export default function OrderConfirmation() {
       <CheckoutSteps current="confirmation" />
 
       <div className="mx-auto max-w-5xl">
-        {/* Heading */}
         {awaitingPayment ? (
           <header className="flex flex-col items-center pt-2 text-center">
             <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gold/15">
@@ -687,7 +670,6 @@ export default function OrderConfirmation() {
           </header>
         )}
 
-        {/* Overall order progress */}
         <div className="mt-10 rounded-md border border-line bg-card px-4 py-6 sm:px-8">
           <p className="mb-5 text-center text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
             Overall order progress
@@ -704,7 +686,6 @@ export default function OrderConfirmation() {
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="space-y-6">
-            {/* Seller-wise order details */}
             <section
               className="space-y-4"
               aria-label="Seller-wise order details"
@@ -729,7 +710,6 @@ export default function OrderConfirmation() {
               ))}
             </section>
 
-            {/* Customer information */}
             <div className="grid gap-4 sm:grid-cols-2">
               <InfoCard icon={MapPin} title="Shipping address">
                 <p className="font-semibold">
@@ -783,7 +763,6 @@ export default function OrderConfirmation() {
             </div>
           </div>
 
-          {/* Totals + actions */}
           <aside className="h-fit rounded-md border border-line bg-card p-5 sm:p-6 lg:sticky lg:top-[86px]">
             <h2 className="font-serif text-[22px] text-ink">
               Payment summary

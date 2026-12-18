@@ -166,7 +166,6 @@ function ChangePasswordForm() {
   );
 }
 
-/** Route: /account/profile */
 export default function AccountProfile() {
   return (
     <section className="space-y-6">

@@ -6,10 +6,6 @@ import { subscribe } from '../../services/emailService';
 import { isValidEmail } from '../../utils/validation';
 import Container from '../common/Container';
 
-/**
- * Large newsletter sign-up (Home and Blog pages) that reveals the welcome coupon code.
- * The email is saved on the server (Admin → Subscribers), which also sends a welcome email with the code.
- */
 export default function NewsletterBand() {
   const { pathname } = useLocation();
   const [email, setEmail] = useState('');

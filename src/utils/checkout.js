@@ -2,25 +2,20 @@ import { DELIVERY_METHODS } from '../data/checkoutOptions';
 
 const digitsOnly = (value = '') => value.replace(/\D/g, '');
 
-/* -------------------------------- Validation ------------------------------- */
-
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/** Returns { fieldName: message } for every invalid field (empty object = valid). */
 export function validateCheckout(form) {
   const errors = {};
   const required = (field, message) => {
     if (!String(form[field] ?? '').trim()) errors[field] = message;
   };
 
-  // Contact
   if (!form.email.trim()) errors.email = 'Please enter your email address.';
   else if (!EMAIL_PATTERN.test(form.email.trim())) errors.email = 'Please enter a valid email address.';
   const phoneDigits = digitsOnly(form.phone);
   if (!phoneDigits) errors.phone = 'Please enter your phone number.';
   else if (phoneDigits.length < 10 || phoneDigits.length > 15) errors.phone = 'Please enter a valid phone number.';
 
-  // Address
   required('firstName', 'Please enter your first name.');
   required('lastName', 'Please enter your last name.');
   required('address', 'Please enter your street address.');
@@ -36,11 +31,8 @@ export function validateCheckout(form) {
   return errors;
 }
 
-/* ---------------------------------- Orders --------------------------------- */
-
 const dateFormat = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 
-/** e.g. "Tue, Nov 24 – Mon, Nov 30" */
 export const getEtaWindow = ([minDays, maxDays], from = new Date()) => {
   const add = (days) => {
     const date = new Date(from);
@@ -52,17 +44,10 @@ export const getEtaWindow = ([minDays, maxDays], from = new Date()) => {
 
 export const getDeliveryMethod = (id) => DELIVERY_METHODS.find((method) => method.id === id) ?? DELIVERY_METHODS[0];
 
-/** Delivery price: Standard follows the cart rule, others have a fixed price. */
 export const getDeliveryCost = (methodId, cartShipping) => {
   const method = getDeliveryMethod(methodId);
   return method.price ?? cartShipping;
 };
-
-/**
- * What "Place Order" sends to the server (POST /api/orders). The server looks up the prices itself;
- * `expectedTotal` is the total the customer saw, so the order is refused if it would cost something else.
- * Only the payment method is sent: card and mobile-account details are entered on the payment page.
- */
 
 export function buildOrderRequest({ form, cartItems, cartTotals, total }) {
   return {

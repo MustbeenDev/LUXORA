@@ -69,7 +69,6 @@ const formatDate = (value) =>
       })
     : '—';
 
-// Same status colours as the admin panel's pills.
 const statusStyle = (status = '') => {
   const value = status.toLowerCase();
 
@@ -84,7 +83,6 @@ const statusStyle = (status = '') => {
   return 'bg-stone-100 text-stone-600';
 };
 
-// Admin panel styles (componentscopy/admin/adminStyles.js and AdminUI.jsx).
 const inputClass =
   'w-full rounded-md border border-line bg-card px-3 py-2.5 text-[13.5px] text-ink placeholder:text-muted focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20';
 
@@ -273,12 +271,10 @@ function SupplierLayout() {
 
 
 
-/** Same page heading as the admin panel. */
 function PageHeading({ title, description, children }) {
   return <AdminPageHeader title={title} description={description} actions={children} />;
 }
 
-/** Same stat card as the admin panel. */
 function SummaryCard({ title, value, note, icon }) {
   return <StatCard label={title} value={value} hint={note} icon={icon} />;
 }

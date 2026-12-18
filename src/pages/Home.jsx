@@ -16,7 +16,6 @@ import { Link } from 'react-router';
 import ProductCard from '../componentscopy/shop/ProductCard';
 import { isOfferActive } from '../utils/offers';
 
-/** Route: / */
 export default function Home() {
   const { products } = useShop();
   const recentlyViewed = useRecentlyViewed(null, products);

@@ -59,7 +59,6 @@ function ProductView({ product }) {
 
   const ctaRef = useRef(null);
 
-  // Load marketplace seller offers.
   useEffect(() => {
     let active = true;
 
@@ -70,7 +69,6 @@ function ProductView({ product }) {
       try {
         const response = await fetchMarketplaceProduct(product.id);
 
-        // API service may return the response body directly or through Axios.
         const responseData =
           response?.data?.product
             ? response.data
@@ -78,8 +76,6 @@ function ProductView({ product }) {
               ? response
               : response?.data ?? response;
 
-        // Backend marketplaceController returns:
-        // { product: { ...product, sellers: [...] } }
         const marketplaceProduct =
           responseData?.product ?? responseData;
 
@@ -132,12 +128,10 @@ function ProductView({ product }) {
     };
   }, [product.id]);
 
-  // Reset quantity when seller changes.
   useEffect(() => {
     setQuantity(1);
   }, [selectedListing]);
 
-  // Added to cart feedback.
   useEffect(() => {
     if (!justAdded) return undefined;
 
@@ -155,7 +149,6 @@ function ProductView({ product }) {
     setJustAdded(false);
   };
 
-  // Pass the complete selected seller listing to the cart.
   const handleAddToCart = () => {
     if (listingsLoading || listingsError || !selectedListing) {
       return;
@@ -332,7 +325,6 @@ function ProductView({ product }) {
   );
 }
 
-/** Route: /product/:slug */
 export default function ProductDetail() {
   const { slug } = useParams();
   const { products } = useShop();

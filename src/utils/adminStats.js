@@ -1,4 +1,3 @@
-/** Numbers for the admin dashboard and order list. */
 import { ORDER_STATUSES, getCustomerName, getOrderStatusId } from './orders';
 
 const DAY = 24 * 3600000;
@@ -9,19 +8,13 @@ const startOfDay = (value) => {
   return date;
 };
 
-/** Cancelled orders don't count towards sales. */
 export const countsTowardsSales = (order) => getOrderStatusId(order) !== 'cancelled';
 
 const sumRevenue = (orders) =>
   orders.filter(countsTowardsSales).reduce((sum, order) => sum + order.totals.total, 0);
 
-/** % change, or null when there is nothing to compare with. */
 const percentChange = (current, previous) => (previous ? ((current - previous) / previous) * 100 : null);
 
-/**
- * Revenue, orders, average order value and customers for the last `days` days,
- * each compared with the `days` before that.
- */
 export function getKpis(orders, registeredCustomers = [], days = 30, now = Date.now()) {
   const age = (order) => now - new Date(order.createdAt).getTime();
   const current = orders.filter((order) => age(order) < days * DAY);
@@ -34,7 +27,6 @@ export function getKpis(orders, registeredCustomers = [], days = 30, now = Date.
   const average = orderCount ? revenue / orderCount : 0;
   const previousAverage = previousCount ? previousRevenue / previousCount : 0;
 
-  // A customer = anyone who ordered or registered. "New" = first seen in this period.
   const firstSeen = new Map();
   const see = (email, date) => {
     const key = email.toLowerCase();
@@ -53,7 +45,6 @@ export function getKpis(orders, registeredCustomers = [], days = 30, now = Date.
   };
 }
 
-/** Sales per day for the last `days` days, oldest first. */
 export function getDailySales(orders, days = 14, now = new Date()) {
   const today = startOfDay(now);
   const series = Array.from({ length: days }, (_, index) => {
@@ -72,14 +63,12 @@ export function getDailySales(orders, days = 14, now = new Date()) {
   return series;
 }
 
-/** [{ id, label, tone, count }] for every status. */
 export const getStatusCounts = (orders) =>
   ORDER_STATUSES.map((status) => ({
     ...status,
     count: orders.filter((order) => getOrderStatusId(order) === status.id).length,
   }));
 
-/** Best-selling products by units sold. */
 export function getTopProducts(orders, limit = 5) {
   const totals = new Map();
   orders.filter(countsTowardsSales).forEach((order) => {
@@ -93,7 +82,6 @@ export function getTopProducts(orders, limit = 5) {
   return [...totals.values()].sort((a, b) => b.units - a.units || b.revenue - a.revenue).slice(0, limit);
 }
 
-/** Search by order number, customer name, email or phone. */
 export function matchesOrderSearch(order, query) {
   const text = query.trim().toLowerCase();
   if (!text) return true;
@@ -121,7 +109,6 @@ export function sortOrders(orders, sort) {
   return list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-/** CSV text for a list of orders (opens in Excel / Google Sheets). */
 export function ordersToCsv(orders) {
   const header = ['Order', 'Date', 'Customer', 'Email', 'Phone', 'City', 'Items', 'Payment', 'Total', 'Status'];
   const escape = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;

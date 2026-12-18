@@ -6,7 +6,6 @@ import { CheckoutSection } from './FormFields';
 
 const ICONS = { standard: Truck, express: Zap };
 
-/** Step 3: delivery method. */
 export default function DeliveryOptions({ value, onChange, cartShipping }) {
   return (
     <CheckoutSection step={3} title="Delivery Method">

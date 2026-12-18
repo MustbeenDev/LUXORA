@@ -22,10 +22,8 @@ import {
 import { normalizeCode } from '../../utils/cart';
 import { formatPrice, formatWholePrice } from '../../utils/format';
 
-// Where to move focus for the first error, in the order fields appear.
 const FOCUS_TARGETS = ['code', 'value', 'minSubtotal', 'expiresAt', 'description'];
 
-/** "On a $200 order this saves $30." — helps check the numbers before saving. */
 function exampleText(form) {
   const value = Number(form.value);
   const min = Number(form.minSubtotal) || 0;
@@ -38,7 +36,6 @@ function exampleText(form) {
   return `On a ${formatWholePrice(subtotal)} order this saves ${formatPrice(saving)}.`;
 }
 
-/** Routes: /admin/coupons/new and /admin/coupons/:code/edit */
 export default function AdminCouponEditor() {
   const { code: codeParam } = useParams();
   const navigate = useNavigate();
@@ -88,7 +85,6 @@ export default function AdminCouponEditor() {
   };
 
   const code = normalizeCode(form.code);
-  // Until a value is typed, the preview uses the example from the placeholder.
   const preview = formToCoupon({ ...form, value: form.value || (form.type === 'percent' ? '15' : '50') });
   const usage = coupon ? getCouponUsage(orders)[coupon.code] : null;
   const hasErrors = Object.values(errors).some(Boolean);

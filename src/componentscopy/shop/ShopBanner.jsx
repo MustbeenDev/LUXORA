@@ -8,7 +8,6 @@ import ImageWithFallback from '../common/ImageWithFallback';
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Full-width hero carousel with autoplay, arrows and dot navigation. */
 export default function ShopBanner() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -41,7 +40,6 @@ export default function ShopBanner() {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      {/* Background images (cross-fade). 👉 Image paths live in src/data/heroSlides.js */}
       {HERO_SLIDES.map((slide, index) => (
         <ImageWithFallback
           key={slide.id}
@@ -57,7 +55,6 @@ export default function ShopBanner() {
         />
       ))}
 
-      {/* Dark fade on the left keeps the copy readable over any photo */}
       <div
         className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-r from-ink from-0% via-ink/80 via-35% to-ink/0 to-65%"
         aria-hidden="true"
@@ -65,7 +62,6 @@ export default function ShopBanner() {
 
       <Container>
         <div className="relative flex min-h-[340px] flex-col justify-center pb-16 pt-8 sm:min-h-[300px] lg:min-h-[245px] lg:pb-[12px] lg:pl-8 lg:pt-[22px]">
-          {/* All slides share one grid cell so the height never jumps */}
           <div className="grid">
             {HERO_SLIDES.map((slide, index) => {
               const isActive = index === activeIndex;
@@ -104,7 +100,6 @@ export default function ShopBanner() {
             })}
           </div>
 
-          {/* Dots */}
           <div className="mt-[15px] flex items-center gap-2 pl-0.5" role="tablist" aria-label="Choose slide">
             {HERO_SLIDES.map((slide, index) => (
               <button
@@ -123,7 +118,6 @@ export default function ShopBanner() {
         </div>
       </Container>
 
-      {/* Arrows — bottom-left on wide screens (as in the reference), bottom-right otherwise */}
       <div className="absolute bottom-4 right-4 flex gap-1.5 sm:right-6 lg:bottom-[21px] lg:right-8 3xl:left-[27px] 3xl:right-auto">
         <button
           type="button"

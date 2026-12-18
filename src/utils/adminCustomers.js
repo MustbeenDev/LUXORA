@@ -1,11 +1,6 @@
-/** Customers for the admin panel: registered accounts + guests who ordered without an account. */
 import { countsTowardsSales } from './adminStats';
 import { getCustomerName } from './orders';
 
-/**
- * One entry per email address.
- * 👉 Backend: your API can return this list directly.
- */
 export function buildCustomers(orders, registered = []) {
   const byEmail = new Map();
   const entryFor = (email) => {
@@ -25,7 +20,6 @@ export function buildCustomers(orders, registered = []) {
     customer.addresses = user.addresses ?? [];
   });
 
-  // Orders are newest first, so the first order seen gives the latest name / phone.
   orders.forEach((order) => {
     const customer = entryFor(order.contact.email);
     customer.orders.push(order);
@@ -89,7 +83,6 @@ export function filterCustomers(customers, { query = '', type = 'all', sort = 's
     .sort(SORTERS[sort] ?? SORTERS.spent);
 }
 
-/** Link to a customer's page (emails can contain characters that need escaping). */
 export const getCustomerPath = (email) => `/admin/customers/${encodeURIComponent(email.toLowerCase())}`;
 
 export const getInitials = (name, email) =>
@@ -100,7 +93,6 @@ export const getInitials = (name, email) =>
     .map((part) => part[0].toUpperCase())
     .join('');
 
-/** CSV text for the customer list. */
 export function customersToCsv(customers) {
   const header = ['Name', 'Email', 'Phone', 'Type', 'Orders', 'Total spent', 'Last order', 'City'];
   const escape = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;

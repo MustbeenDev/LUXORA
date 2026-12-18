@@ -38,10 +38,6 @@ function Switch({ checked, disabled, onChange, labelledBy }) {
   );
 }
 
-/**
- * Cookie choices, saved in this browser as `luxora:cookie-consent`.
- * 👉 Read that value before loading analytics or marketing scripts.
- */
 export default function CookiePreferences() {
   const [saved, setSaved] = usePersistentState('luxora:cookie-consent', null);
   const [draft, setDraft] = useState(() => saved ?? NONE);

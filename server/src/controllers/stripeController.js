@@ -1,14 +1,4 @@
 
-/**
- * Stripe Checkout (hosted page, test mode) for card payments.
- *
- * POST /api/orders/:id/stripe-checkout
- * POST /api/stripe/webhook
- *
- * Stock is reserved when the order is created.
- * Stripe confirmation must never deduct stock again.
- */
-
 import { randomBytes } from 'node:crypto';
 import { env } from '../config/env.js';
 import { stripe } from '../config/stripe.js';
@@ -29,16 +19,11 @@ import {
   recordOrderPaymentAccounting,
 } from '../services/accountingService.js';
 
-// All shop prices are in USD.
 const CURRENCY = 'usd';
 const MIN_AMOUNT_CENTS = 50;
 
 const toCents = (amount) => Math.round(Number(amount) * 100);
 const addEvent = (text) => ({ at: new Date(), text });
-
-/* -------------------------------------------------------------
-   CREATE STRIPE CHECKOUT SESSION
-------------------------------------------------------------- */
 
 export async function createStripeCheckout(req, res) {
   const order = await Order.findOne({
@@ -73,7 +58,6 @@ export async function createStripeCheckout(req, res) {
     throw new ApiError(400, 'Invalid payment amount.');
   }
 
-  // Expire older checkout sessions to prevent duplicate payments.
   const older = await Payment.find({
     orderId: order.id,
     status: 'open',
@@ -159,10 +143,6 @@ export async function createStripeCheckout(req, res) {
   });
 }
 
-/* -------------------------------------------------------------
-   UPDATE SELLER SUBORDERS
-------------------------------------------------------------- */
-
 function markSellerOrdersPaid(sellerOrders, transactionId, now) {
   if (!Array.isArray(sellerOrders) || !sellerOrders.length) {
     return [];
@@ -194,10 +174,6 @@ function markSellerOrdersPaid(sellerOrders, transactionId, now) {
     };
   });
 }
-
-/* -------------------------------------------------------------
-   STRIPE PAYMENT SUCCESS
-------------------------------------------------------------- */
 
 async function refundLatePayment(session, order) {
   const transactionId = session.payment_intent;
@@ -244,10 +220,6 @@ async function refundLatePayment(session, order) {
   }
 }
 
-/**
- * Marks the parent order and seller suborders as paid.
- * Does not deduct stock; stock was reserved at order creation.
- */
 async function handlePaid(session) {
   const orderId =
     session.metadata?.orderId ??
@@ -286,7 +258,6 @@ async function handlePaid(session) {
     return;
   }
 
-  // Never complete a cancelled order or one whose stock was released.
   if (
     order.status === 'cancelled' ||
     order.inventory?.status === 'restored'
@@ -295,7 +266,6 @@ async function handlePaid(session) {
     return;
   }
 
-  // Already paid: this is a duplicate webhook or verification request.
   if (order.paymentStatus === 'paid') {
     await Payment.updateOne(
       { stripeSessionId: session.id },
@@ -328,7 +298,6 @@ async function handlePaid(session) {
     now,
   );
 
-  // Atomic parent order update: only one webhook can win.
   const paidOrder = await Order.findOneAndUpdate(
     {
       _id: order._id,
@@ -379,7 +348,6 @@ async function handlePaid(session) {
   );
 
   if (!paidOrder) {
-    // Re-read to detect a cancellation that raced with payment confirmation.
     const latestOrder = await Order.findById(order._id);
 
     if (
@@ -413,14 +381,6 @@ async function handlePaid(session) {
   }
 }
 
-/* -------------------------------------------------------------
-   PAYMENT FAILED / EXPIRED
-------------------------------------------------------------- */
-
-/**
- * Failed or expired Checkout sessions remain retryable.
- * Keep inventory reserved until the order is cancelled.
- */
 async function handleNotPaid(session, status, reason) {
   const result = await Payment.updateOne(
     {
@@ -445,14 +405,6 @@ async function handleNotPaid(session, status, reason) {
   }
 }
 
-/* -------------------------------------------------------------
-   STRIPE WEBHOOK
-------------------------------------------------------------- */
-
-/**
- * POST /api/stripe/webhook
- * Must receive RAW body before express.json().
- */
 export async function stripeWebhook(req, res) {
   if (!env.stripe.webhookSecret) {
     console.error(
@@ -513,10 +465,6 @@ export async function stripeWebhook(req, res) {
   });
 }
 
-/* -------------------------------------------------------------
-   STRIPE REFUND
-------------------------------------------------------------- */
-
 export async function refundStripePayment(order) {
   const paymentIntent = order.payment?.transactionId;
 
@@ -535,10 +483,6 @@ export async function refundStripePayment(order) {
 
   return true;
 }
-
-/* -------------------------------------------------------------
-   VERIFY CHECKOUT SESSION
-------------------------------------------------------------- */
 
 export async function verifyStripeCheckout(req, res) {
   const order = await Order.findOne({

@@ -35,11 +35,6 @@ function ProductRow({ product }) {
   );
 }
 
-/**
- * Side panel for one category: the catalog products in it (read-only).
- * Which category a product is in is chosen by the Store Owner selling it;
- * LUXORA admin manages the list of categories, not which products are in them.
- */
 export default function CategoryProductsDrawer({ category, onClose }) {
   const { data, loading, error } = useApiData(() => adminCategories.products(category.id), category.id);
   const [search, setSearch] = useState('');

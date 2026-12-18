@@ -14,7 +14,6 @@ const CATEGORIES = [
   ...FAQ_GROUPS.map((group) => ({ id: group.id, label: group.label, Icon: ICONS[group.icon], count: group.items.length })),
 ];
 
-/** Route: /faq (each group can be linked directly, e.g. /faq#shipping) */
 export default function Faq() {
   const [query, setQuery] = useState('');
   const [activeGroup, setActiveGroup] = useState('all');
@@ -75,7 +74,6 @@ export default function Faq() {
 
       <Container className="py-12 lg:py-16">
         <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12">
-          {/* Categories: scrollable chips on mobile, sticky list on desktop */}
           <nav aria-label="FAQ categories" className="min-w-0 lg:sticky lg:top-[86px] lg:self-start">
             <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0">
               {CATEGORIES.map(({ id, label, Icon, count }) => {

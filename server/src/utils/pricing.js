@@ -82,14 +82,6 @@ export const productFinishes = (product) =>
 const CART_CHANGED =
   'Your cart has changed. Please check it and try again.';
 
-/**
- * Cart line format:
- * Legacy: { id, finish, quantity }
- * Marketplace: { id, listingId, finish, quantity }
- *
- * listingId identifies the seller's listing.
- * Seller identity and prices are always loaded from the database.
- */
 export async function priceOrder({
   lines,
   couponCode,
@@ -161,7 +153,6 @@ export async function priceOrder({
 
     const uniqueIds = [...new Set(listingIds)];
 
-    // Listings of suspended stores can't be bought.
     const suspended = await getSuspendedSellerIds();
 
     const listings = await SellerListing.find({

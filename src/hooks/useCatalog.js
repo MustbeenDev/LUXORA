@@ -44,18 +44,12 @@ const normalizeMarketplaceProduct = (product) => {
   };
 };
 
-/**
- * Search, filters, sorting, view mode and pagination.
- * Supports both normal catalog products and marketplace products.
- */
 export function useCatalog(products = []) {
   const [searchQuery, setSearchQueryState] = useState('');
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [sortBy, setSortByState] = useState(DEFAULT_SORT);
   const [view, setView] = useState('grid');
   const [page, setPage] = useState(1);
-  // The category page (/category/:slug) limits everything to one category and its
-  // sub-categories. Separate from the sidebar filters, so "Clear all" keeps it.
   const [categoryScope, setCategoryScopeState] = useState(null);
 
   const normalizedProducts = useMemo(
@@ -101,11 +95,6 @@ export function useCatalog(products = []) {
     setPage(1);
   }, []);
 
-  /**
-   * Opens a category page: limits the products to it and starts with fresh filters.
-   * `null` (leaving the page) only lifts the limit, so a menu choice made on the way
-   * out (e.g. Shop → On Sale) is kept.
-   */
   const setCategoryScope = useCallback((slug) => {
     setCategoryScopeState(slug || null);
     if (!slug) return;

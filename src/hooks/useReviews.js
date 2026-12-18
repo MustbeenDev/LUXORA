@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as contentService from '../services/contentService';
 
-/**
- * Reviews of one product, loaded from the server.
- * Returns { reviews, loading, error, addReview, removeReview, count, average, distribution }.
- */
 export function useReviews(productId) {
-  // { productId, reviews, error } — kept per product so another product's reviews never show.
   const [loaded, setLoaded] = useState(null);
 
   useEffect(() => {
@@ -23,7 +18,6 @@ export function useReviews(productId) {
   const current = loaded?.productId === productId ? loaded : null;
   const reviews = useMemo(() => current?.reviews ?? [], [current]);
 
-  /** Saves a review on the server (it shows straight away). Throws the server's error. */
   const addReview = useCallback(
     async (form) => {
       const review = await contentService.addReview(productId, form);
@@ -33,13 +27,12 @@ export function useReviews(productId) {
     [productId],
   );
 
-  /** Admin: removes a review. */
   const removeReview = useCallback(
     async (id) => {
       try {
         await contentService.deleteReview(id);
       } catch (error) {
-        if (error.status !== 404) throw error; // 404 = already removed
+        if (error.status !== 404) throw error;
       }
       setLoaded((prev) => (prev ? { ...prev, reviews: prev.reviews.filter((review) => review.id !== id) } : prev));
     },

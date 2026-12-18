@@ -3,9 +3,6 @@ import { ChevronDown } from 'lucide-react';
 import { useClickOutside } from '../../hooks/useClickOutside';
 import { navLinkClasses } from './navStyles';
 
-/**
- * Desktop nav item with a dropdown. Opens on mouse hover, on click/tap and via keyboard.
- */
 export default function NavDropdown({ link, active, onSelect, activeItem, onActiveItemChange }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);

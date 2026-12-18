@@ -4,7 +4,6 @@ import { getFinishLabel, getDefaultFinish } from '../utils/product';
 import { getEffectivePrice } from '../utils/offers';
 import { usePersistentState } from './usePersistentState';
 
-/** One cart line per product + finish + seller listing. */
 export const getCartKey = (productId, finish, listingId = null) =>
   `${productId}:${finish}:${listingId || 'default'}`;
 

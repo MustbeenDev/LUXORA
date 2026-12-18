@@ -75,7 +75,6 @@ const sellerOrderSchema = new Schema(
     amountPaid: { type: Number, default: 0, min: 0 },
     balanceDue: { type: Number, default: 0, min: 0 },
 
-    // Marketplace settlement figures, fixed when the order is placed.
     commissionRate: { type: Number, default: 0, min: 0 },
     commissionAmount: { type: Number, default: 0, min: 0 },
     sellerEarnings: { type: Number, default: 0, min: 0 },
@@ -183,7 +182,6 @@ const orderSchema = new Schema(
       default: [],
     },
 
-    // Marketplace inventory lifecycle.
     inventory: {
       status: {
         type: String,
@@ -254,7 +252,6 @@ orderSchema.set('toJSON', {
     delete ret.accessKey;
     delete ret.userId;
 
-    // Internal inventory state must not be exposed publicly.
     delete ret.inventory;
 
     const sanitizeItems = (items = []) =>
@@ -274,7 +271,6 @@ orderSchema.set('toJSON', {
   },
 });
 
-/** What a customer may see. */
 orderSchema.methods.toPublic = function toPublic() {
   const order = this.toJSON();
 

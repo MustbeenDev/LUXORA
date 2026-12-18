@@ -30,12 +30,10 @@ function EmptyCart() {
   );
 }
 
-/** Route: /cart */
 export default function Cart() {
   const { cartItems, cartTotals, removeFromCart, products } = useShop();
   const [confirmClear, setConfirmClear] = useState(false);
 
-  // Best sellers that are not already in the cart.
   const recommendations = useMemo(() => {
     const inCart = new Set(cartItems.map((item) => item.id));
     return [...products]
@@ -91,7 +89,6 @@ export default function Cart() {
               freeShipping={cartTotals.freeShipping}
             />
 
-            {/* Column headings (desktop) */}
             <div className="mt-6 hidden grid-cols-[minmax(0,1fr)_100px_120px_100px_28px] gap-5 border-b border-line pb-3 text-[11px] font-medium uppercase tracking-[0.1em] text-muted md:grid">
               <span>Product</span>
               <span>Price</span>

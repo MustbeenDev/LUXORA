@@ -11,7 +11,6 @@ import { roundMoney, sameId } from '../services/marketplaceService.js';
 const makeReturnNumber = () =>
   `RET-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
 
-// Customer submits a return request using order number and checkout email.
 export async function createReturnRequest(req, res) {
   const orderId = String(req.params.id || '').trim().toUpperCase();
   const email = String(req.body.email || '').trim().toLowerCase();
@@ -71,8 +70,6 @@ export async function createReturnRequest(req, res) {
       );
     }
 
-    // Count this item immediately to prevent duplicate product IDs
-    // from exceeding the ordered quantity in the same request.
     alreadyRequested.set(
       productId,
       (alreadyRequested.get(productId) || 0) + quantity,
@@ -113,7 +110,6 @@ export async function createReturnRequest(req, res) {
   });
 }
 
-// Admin: list return requests.
 export async function listReturnRequests(req, res) {
   const page = Math.max(1, Number(req.query.page) || 1);
   const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 10));
@@ -157,7 +153,6 @@ export async function listReturnRequests(req, res) {
   });
 }
 
-// Admin: approve, reject, reopen, or change an eligible return status.
 export async function updateReturnRequest(req, res) {
   const nextStatus = String(req.body.status || '').trim().toLowerCase();
   const adminNote = String(req.body.adminNote || '').trim().slice(0, 500);
@@ -202,7 +197,6 @@ export async function updateReturnRequest(req, res) {
   });
 }
 
-// Admin: receive returned goods and automatically restock inventory.
 export async function markReturnReceived(req, res) {
   const existingRequest = await ReturnRequest.findById(req.params.id);
 
@@ -246,8 +240,6 @@ export async function markReturnReceived(req, res) {
     }
   });
 
-  // Marketplace items go back to the Store Owner's listing they were sold from;
-  // platform items go back to the platform's product stock.
   const order = await Order.findOne({ id: request.orderId }).lean();
   const soldFrom = new Map(
     (order?.items || [])
@@ -301,7 +293,6 @@ export async function markReturnReceived(req, res) {
 
       if (duplicateMovement) continue;
 
-      // Atomic increase so concurrent orders are never overwritten.
       const product = await Product.findOneAndUpdate(
         { id: item.productId },
         { $inc: { stockQuantity: item.quantity }, $set: { inStock: true } },
@@ -358,7 +349,6 @@ export async function markReturnReceived(req, res) {
   });
 }
 
-// Admin: record that the refund has been processed.
 export async function markRefundRecorded(req, res) {
   const request = await ReturnRequest.findById(req.params.id);
 
@@ -412,13 +402,6 @@ export async function markRefundRecorded(req, res) {
   });
 }
 
-/**
- * Journal entry for a refunded return (the order was delivered and paid, so its
- * revenue was already recognised):
- *   platform items   → Dr 4100 Sales Returns
- *   marketplace items→ Dr 2200 Seller Payables (Store Owner's share) + Dr 4300 commission
- *   Cr cash / bank / Stripe clearing for the refund.
- */
 async function recordReturnRefundAccounting(request, method, createdBy) {
   const order = await Order.findOne({ id: request.orderId }).lean();
   const lines = [];

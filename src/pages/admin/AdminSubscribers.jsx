@@ -26,13 +26,11 @@ function filterSubscribers(subscribers, { status, query }) {
   );
 }
 
-// A cell starting with = + - or @ could run as a formula in Excel, so it gets a ' in front.
 const csvCell = (value) => {
   const cell = /^[=+\-@]/.test(value) ? `'${value}` : value;
   return /[",\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell;
 };
 
-/** Downloads the subscribed emails as a CSV file (for Mailchimp, Brevo or any newsletter tool). */
 function downloadCsv(subscribers) {
   const rows = [
     ['email', 'subscribed_on', 'signed_up_from'],
@@ -57,13 +55,12 @@ function StatusBadge({ subscriber }) {
   );
 }
 
-/** Route: /admin/subscribers  (filters in the URL: ?status=all&q=gmail&page=2) */
 export default function AdminSubscribers() {
   const { searchParams, updateParams, clearParams } = useUrlFilters(DEFAULTS);
-  const [subscribers, setSubscribers] = useState(null); // null while loading
+  const [subscribers, setSubscribers] = useState(null);
   const [loadError, setLoadError] = useState('');
-  const [removing, setRemoving] = useState(null); // subscriber waiting for "Remove?" to be confirmed
-  const [notice, setNotice] = useState(null); // { type: 'success' | 'error', text }
+  const [removing, setRemoving] = useState(null);
+  const [notice, setNotice] = useState(null);
 
   const load = useCallback(() => {
     setLoadError('');

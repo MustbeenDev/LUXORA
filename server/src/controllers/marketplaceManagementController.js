@@ -1,13 +1,3 @@
-/**
- * Platform admin: Store Owners, payouts and marketplace settings.
- *
- *   GET   /api/admin/store-owners
- *   GET   /api/admin/store-owners/:id
- *   PATCH /api/admin/store-owners/:id/status       { status: 'active' | 'suspended', reason? }
- *   POST  /api/admin/store-owners/:id/payouts      { amount, method, reference?, note?, paidAt? }
- *   GET   /api/admin/marketplace-settings
- *   PUT   /api/admin/marketplace-settings
- */
 import { randomInt } from 'node:crypto';
 import mongoose from 'mongoose';
 import MarketplaceSettings from '../models/MarketplaceSettings.js';
@@ -49,7 +39,6 @@ function ownerView(user) {
   };
 }
 
-/** GET /api/admin/store-owners?status=&search= */
 export async function listStoreOwners(req, res) {
   const filter = { role: 'seller' };
   if (['active', 'suspended'].includes(req.query.status)) {
@@ -129,7 +118,6 @@ export async function listStoreOwners(req, res) {
   });
 }
 
-/** GET /api/admin/store-owners/:id */
 export async function getStoreOwner(req, res) {
   const user = await findStoreOwner(req.params.id);
 
@@ -173,7 +161,6 @@ export async function getStoreOwner(req, res) {
   });
 }
 
-/** PATCH /api/admin/store-owners/:id/status */
 export async function updateStoreOwnerStatus(req, res) {
   const user = await findStoreOwner(req.params.id);
   const status = req.body.status;
@@ -196,7 +183,6 @@ export async function updateStoreOwnerStatus(req, res) {
   });
 }
 
-/** POST /api/admin/store-owners/:id/payouts */
 export async function createStoreOwnerPayout(req, res) {
   const user = await findStoreOwner(req.params.id);
   const amount = roundMoney(Number(req.body.amount));
@@ -233,7 +219,6 @@ export async function createStoreOwnerPayout(req, res) {
   try {
     await recordSellerPayoutAccounting({ payout, createdBy: req.user._id });
   } catch (error) {
-    // The chart of accounts may not be set up yet; the payout itself is still recorded.
     accounting = `not recorded: ${error.message}`;
   }
 
@@ -245,12 +230,10 @@ export async function createStoreOwnerPayout(req, res) {
   });
 }
 
-/** GET /api/admin/marketplace-settings */
 export async function getMarketplaceSettingsAdmin(_req, res) {
   res.json({ settings: await getMarketplaceSettings() });
 }
 
-/** PUT /api/admin/marketplace-settings */
 export async function saveMarketplaceSettings(req, res) {
   const commissionRate = Number(req.body.commissionRate);
   const supplierCustomerVisibility = req.body.supplierCustomerVisibility;

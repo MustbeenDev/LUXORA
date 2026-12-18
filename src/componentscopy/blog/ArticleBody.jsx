@@ -2,7 +2,6 @@ import { Lightbulb } from 'lucide-react';
 
 const blockKey = (block, index) => `${index}-${typeof block === 'string' ? block.slice(0, 20) : Object.keys(block)[0]}`;
 
-/** Renders the `content` blocks of an article from src/data/blogPosts.js. */
 function Block({ block }) {
   if (typeof block === 'string') {
     return <p className="text-[16px] leading-[1.8] text-ink/85">{block}</p>;

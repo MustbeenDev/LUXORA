@@ -13,10 +13,6 @@ function effectiveFulfillment(purchase) {
   return purchase.fulfillmentStatus || 'pending';
 }
 
-/**
- * GET /api/supplier/dashboard
- * Every figure is calculated from this supplier's own records.
- */
 export async function getMyDashboard(req, res) {
   const supplierId = req.supplier._id;
 
@@ -42,7 +38,6 @@ export async function getMyDashboard(req, res) {
     0,
   );
 
-  // Product-wise performance (top 5 by quantity ordered).
   const perf = new Map();
   for (const purchase of purchases) {
     for (const item of purchase.items || []) {
@@ -82,12 +77,10 @@ export async function getMyDashboard(req, res) {
       companyName: req.supplier.companyName,
     },
     summary: {
-      // Kept for existing screens.
       totalPurchases: purchases.length,
       totalPurchaseAmount,
       totalPaid,
       totalDue,
-      // Marketplace supplier figures.
       totalOrders: allPurchases.length,
       totalQuantityOrdered: totalQuantity,
       suppliedProducts: products.length,
@@ -102,7 +95,6 @@ export async function getMyDashboard(req, res) {
     },
     statusCounts,
     topProducts: [...perf.values()].sort((a, b) => b.quantity - a.quantity).slice(0, 5),
-    // Who orders from this supplier most (LUXORA or Store Owners; never final customers).
     topBuyers: summarizeBuyers(purchases).slice(0, 5),
     recentPurchases,
   });

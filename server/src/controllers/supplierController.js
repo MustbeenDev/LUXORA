@@ -62,7 +62,6 @@ async function findSupplier(id) {
   return supplier;
 }
 
-/** GET /api/admin/suppliers */
 export async function listSuppliers(req, res) {
   const filter = {};
 
@@ -75,7 +74,6 @@ export async function listSuppliers(req, res) {
   res.json({ suppliers });
 }
 
-/** POST /api/admin/suppliers */
 export async function createSupplier(req, res) {
   const fields = cleanSupplierData(req.body);
 
@@ -90,7 +88,6 @@ export async function createSupplier(req, res) {
   res.status(201).json({ supplier });
 }
 
-/** PATCH /api/admin/suppliers/:id */
 export async function updateSupplier(req, res) {
   const supplier = await findSupplier(req.params.id);
   const fields = cleanSupplierData(req.body);
@@ -113,7 +110,6 @@ export async function updateSupplier(req, res) {
   res.json({ supplier });
 }
 
-/** DELETE /api/admin/suppliers/:id — deactivate, never permanently delete. */
 export async function deactivateSupplier(req, res) {
   const supplier = await findSupplier(req.params.id);
 
@@ -124,7 +120,6 @@ export async function deactivateSupplier(req, res) {
 }
 
 
-/** POST /api/admin/suppliers/:id/invite */
 export async function inviteSupplier(req, res) {
   const supplier = await findSupplier(req.params.id);
 
@@ -208,7 +203,6 @@ lastName,
 
   await user.save();
 
-  // The supplier sets a password on the Supplier Portal page, which then sends them to /supplier/login.
   const link = `${env.siteUrl}/supplier/reset-password?token=${token}`;
 
   await sendEmail(await supplierInviteEmail(user, supplier, link));

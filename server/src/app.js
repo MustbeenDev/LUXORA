@@ -7,11 +7,9 @@ import { stripeWebhook } from './controllers/stripeController.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import routes from './routes/index.js';
 
-/** The Express app: security headers, CORS for the React site, JSON bodies, cookies and the /api routes. */
 export function createApp() {
   const app = express();
 
-  // Hosting services (Render, Railway…) put a proxy in front of the app; trust it for the visitor's IP.
   if (env.isProduction) app.set('trust proxy', 1);
 
   app.use(helmet());
@@ -30,12 +28,11 @@ export function createApp() {
     },
   }));
 
-  // Stripe's webhook needs the RAW body to check its signature, so it must come BEFORE express.json().
   app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), stripeWebhook);
 
   app.use(express.json({ limit: '8mb' }));
   app.use((req, _res, next) => {
-    req.body ??= {}; // requests sent without a JSON body get an empty one, so the checks show a normal message
+    req.body ??= {};
     next();
   });
   app.use(cookieParser());

@@ -2,16 +2,8 @@ import { useEffect } from 'react';
 import { useLocation, useNavigationType } from 'react-router';
 import { scrollToSection } from '../../utils/scroll';
 
-// Remembers the scroll position of each history entry so "Back" returns to the same spot.
 const savedPositions = new Map();
 
-/**
- * Handles scrolling on route changes:
- *  - new page            → jump to the top
- *  - "/#products" links  → scroll to that section
- *  - navigate(…, { state: { scrollTo: 'products' } }) → scroll to that section
- *  - browser Back/Forward → restore the previous position
- */
 export default function ScrollManager() {
   const location = useLocation();
   const navigationType = useNavigationType();

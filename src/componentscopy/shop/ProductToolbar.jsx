@@ -31,7 +31,6 @@ function ViewToggle({ view, onChange }) {
   );
 }
 
-/** `title` / `subtitle` replace "Our Products" and its line (e.g. on a category page). */
 export default function ProductToolbar({ onOpenFilters, title = 'Our Products', subtitle = 'Premium furniture collection for your modern home.' }) {
   const { sortBy, setSortBy, view, setView, activeFilterCount, searchQuery, totalResults } =
     useShop();
@@ -55,7 +54,6 @@ export default function ProductToolbar({ onOpenFilters, title = 'Our Products', 
       </div>
 
       <div className="flex items-center gap-3 sm:pt-[3px]">
-        {/* Mobile / tablet filter trigger */}
         <button
           type="button"
           onClick={onOpenFilters}

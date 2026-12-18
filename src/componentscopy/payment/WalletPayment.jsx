@@ -7,10 +7,6 @@ import { TextField } from '../checkout/FormFields';
 
 const LABELS = { jazzcash: 'JazzCash', easypaisa: 'Easypaisa' };
 
-/**
- * Mobile account number (+ the last 6 CNIC digits for JazzCash). Calls onSubmit({ method, number, cnic });
- * the server sends the payment request to the customer's app.
- */
 export function WalletForm({ method, amount, suggestion, busy, serverErrors, onEdit, onSubmit }) {
   const [form, setForm] = useState({ walletNumber: suggestion, cnic: '' });
   const [errors, setErrors] = useState({});
@@ -82,7 +78,6 @@ export function WalletForm({ method, amount, suggestion, busy, serverErrors, onE
   );
 }
 
-/** "Approve the payment on your phone" — with a test phone that approves or declines it. */
 export function WalletWaitingStep({ payment, secondsLeft, busy, onApprove, onDecline, onBack }) {
   const label = LABELS[payment.method];
   return (
@@ -104,7 +99,6 @@ export function WalletWaitingStep({ payment, secondsLeft, busy, onApprove, onDec
         </p>
       </div>
 
-      {/* In real life this happens on the customer's phone. */}
       <div className="rounded-lg border border-dashed border-gold bg-gold/10 p-4" aria-label="Test phone">
         <p className="flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-ink">
           <FlaskConical className="h-3.5 w-3.5 text-gold" />

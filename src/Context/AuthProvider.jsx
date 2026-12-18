@@ -5,10 +5,8 @@ import { getStartupData, waitForSession } from '../services/startup';
 import { AuthContext } from './AuthContext';
 
 export default function AuthProvider({ children }) {
-  // Who is signed in was asked before the site opened (src/services/startup.js; the login cookie is sent automatically).
   const [user, setUser] = useState(() => getStartupData().user);
 
-  // If the server was too slow to answer then, the site opened as a guest; sign the user in when the answer arrives.
   useEffect(() => {
     if (getStartupData().sessionKnown) return undefined;
     let active = true;
@@ -20,7 +18,6 @@ export default function AuthProvider({ children }) {
     };
   }, []);
 
-  // The server ended the login (password changed elsewhere, account removed…).
   useEffect(() => {
     setSignedOutHandler(() => setUser(null));
   }, []);
@@ -97,7 +94,6 @@ export default function AuthProvider({ children }) {
     return nextUser;
   }, []);
 
-  /** The new password from the emailed reset link; signs the user in. */
   const resetPassword = useCallback(async (token, password) => {
     const nextUser = await authService.resetPassword(token, password);
     setUser(nextUser);
@@ -114,7 +110,6 @@ export default function AuthProvider({ children }) {
     () => ({
       user,
       isLoggedIn: Boolean(user),
-      // Platform administrators (admin and super_admin) use the admin panel.
       isAdmin: user?.role === 'admin' || user?.role === 'super_admin',
       isSuperAdmin: user?.role === 'super_admin',
       isSeller: user?.role === 'seller',

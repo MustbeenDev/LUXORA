@@ -30,10 +30,6 @@ const unwrapMarketplaceProducts = (response) => {
   return [];
 };
 
-/**
- * Adds customer-facing price and stock information from seller listings.
- * Keeps the original sellers array for seller selection on product pages.
- */
 const normalizeMarketplaceProduct = (product) => {
   const sellers = Array.isArray(product.sellers) ? product.sellers : [];
 
@@ -74,7 +70,6 @@ const normalizeMarketplaceProduct = (product) => {
 export default function ShopProvider({ children }) {
   const { isAdmin } = useAuth();
 
-  // Full product catalogue used by admin product management.
   const [products, setProducts] = useState(
     () => getStartupData().products ?? PRODUCTS,
   );
@@ -85,14 +80,11 @@ export default function ShopProvider({ children }) {
       Math.max(0, ...PRODUCTS.map((product) => product.id)) + 1,
   );
 
-  // Customer-facing marketplace catalogue.
   const [marketplaceProducts, setMarketplaceProducts] = useState([]);
   const [marketplaceLoaded, setMarketplaceLoaded] = useState(false);
   const [marketplaceLoading, setMarketplaceLoading] = useState(false);
   const [marketplaceError, setMarketplaceError] = useState('');
 
-  // Use marketplace products for the customer shop once the API responds.
-  // Keep the local/server catalogue as a fallback if the marketplace API fails.
   const shopProducts = useMemo(
     () =>
       marketplaceLoaded
@@ -126,9 +118,6 @@ export default function ShopProvider({ children }) {
     [cartItems, couponCode, coupons],
   );
 
-  /**
-   * Loads the customer-facing marketplace catalogue.
-   */
   const refreshMarketplaceProducts = useCallback(async (params = {}) => {
     setMarketplaceLoading(true);
     setMarketplaceError('');
@@ -210,9 +199,6 @@ export default function ShopProvider({ children }) {
     [setCouponCode],
   );
 
-  /**
-   * Refreshes catalogue and coupon data after a checkout conflict.
-   */
   const refreshShopData = useCallback(async () => {
     const code = couponCode ? normalizeCode(couponCode) : '';
 
@@ -250,7 +236,6 @@ export default function ShopProvider({ children }) {
       cartItems.forEach((item) => removeFromCart(item.key));
       setCouponCode(null);
 
-      // Refresh seller stock after a successful order.
       refreshMarketplaceProducts().catch(() => {});
 
       return result;
@@ -262,8 +247,6 @@ export default function ShopProvider({ children }) {
       refreshMarketplaceProducts,
     ],
   );
-
-  /* -------------------------- Admin panel data -------------------------- */
 
   const [allOrders, setAllOrders] = useState([]);
   const orders = isAdmin ? allOrders : NO_ORDERS;
@@ -395,23 +378,19 @@ export default function ShopProvider({ children }) {
       ...catalog,
       ...cart,
 
-      // Full catalogue for admin pages.
       products,
       nextProductId,
 
-      // Customer-facing catalogue.
       shopProducts,
       marketplaceProducts,
       marketplaceLoading,
       marketplaceError,
       refreshMarketplaceProducts,
 
-      // Admin product management.
       addProduct,
       updateProduct,
       deleteProduct,
 
-      // Shop data.
       refreshShopData,
       activePanel,
       setActivePanel,
@@ -424,7 +403,6 @@ export default function ShopProvider({ children }) {
       deleteCoupon,
       placeOrder,
 
-      // Admin orders.
       orders,
       getOrder,
       loadAdminData,

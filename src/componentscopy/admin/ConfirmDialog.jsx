@@ -1,10 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { TriangleAlert } from 'lucide-react';
 
-/**
- * "Are you sure?" pop-up built on the browser's <dialog>, so focus stays inside it
- * and the Esc key closes it.
- */
 export default function ConfirmDialog({ open, title, children, confirmLabel = 'Confirm', onConfirm, onClose }) {
   const dialogRef = useRef(null);
 

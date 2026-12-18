@@ -12,19 +12,16 @@ import { MESSAGE_VIEWS, countInView, filterMessages, formatMessageDate, getTopic
 const PAGE_SIZE = 15;
 const DEFAULTS = { view: 'inbox', topic: 'all' };
 
-// Empty list without any search or topic filter.
 const EMPTY_VIEWS = {
   inbox: ['Your inbox is empty', 'Archived messages are under “Archived”.'],
   unread: ['All caught up', 'There are no unread messages.'],
   archived: ['Nothing archived', 'Messages you archive appear here.'],
 };
 
-/** Route: /admin/messages  (filters in the URL: ?view=unread&topic=order&q=ali&page=2) */
 export default function AdminMessages() {
   const { messages, markMessagesRead } = useContent();
   const location = useLocation();
   const { searchParams, updateParams, clearParams } = useUrlFilters(DEFAULTS);
-  // { type: 'success' | 'error', text }
   const [notice, setNotice] = useState(() => (location.state?.flash ? { type: 'success', text: location.state.flash } : null));
   const [marking, setMarking] = useState(false);
 

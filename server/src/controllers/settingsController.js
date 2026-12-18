@@ -6,7 +6,6 @@ const STORE_ID = 'store';
 const LOGO_IMAGE_BYTES = 2 * 1024 * 1024;
 const digitCount = (value) => value.replace(/\D/g, '').length;
 
-/** Checks the settings sent by Admin → Settings (same rules as that form) and returns them cleaned. */
 function checkSettings(body = {}) {
   const { announcement = {}, delivery = {}, contact = {} } = body;
   const settings = {
@@ -70,13 +69,11 @@ function checkLogo(value) {
   return value;
 }
 
-/** GET /api/settings — the saved settings, or null when the website should use its defaults. */
 export async function getSettings(_req, res) {
   const settings = await Settings.findById(STORE_ID);
   res.json({ settings });
 }
 
-/** PUT /api/admin/settings */
 export async function saveSettings(req, res) {
   const existing = await Settings.findById(STORE_ID).lean();
   const settings = await Settings.findOneAndReplace(
@@ -87,13 +84,11 @@ export async function saveSettings(req, res) {
   res.json({ settings });
 }
 
-/** DELETE /api/admin/settings — back to the website's defaults. */
 export async function resetSettings(_req, res) {
   await Settings.deleteOne({ _id: STORE_ID });
   res.status(204).end();
 }
 
-/** PATCH /api/admin/settings/logo — replaces or removes the store logo. */
 export async function saveLogo(req, res) {
   const logo = checkLogo(req.body.logo);
   const settings = await Settings.findOneAndUpdate(

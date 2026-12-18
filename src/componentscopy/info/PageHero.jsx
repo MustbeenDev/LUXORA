@@ -2,11 +2,6 @@ import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
 import Container from '../common/Container';
 
-/**
- * Title band with breadcrumb, used by About, Contact, FAQ, policy pages and Track Order.
- * `label`:  short name for this page in the breadcrumb (defaults to the title).
- * `crumbs`: pages between Home and this page, e.g. [{ label: 'Policies', to: '/policies/privacy' }].
- */
 export default function PageHero({ eyebrow, title, label, text, crumbs = [], children, align = 'left' }) {
   const centered = align === 'center';
   const trail = [...crumbs, { label: label ?? title, current: true }];

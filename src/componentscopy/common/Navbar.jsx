@@ -45,7 +45,7 @@ export default function Navbar() {
     cartCount,
     wishlistCount,
     applyQuickAction,
-    activePanel: openPanel, // 'account' | 'cart' | 'wishlist' | null (shared so pages can open the cart)
+    activePanel: openPanel,
     setActivePanel: setOpenPanel,
   } = useShop();
   const { user } = useAuth();
@@ -57,8 +57,6 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const panelRef = useRef(null);
 
-  // Which menu item is underlined: Shop/Collections on "/shop", Shop on product pages,
-  // otherwise the link whose `path` matches the page — including pages inside it (/blog/…).
   const getCurrentLink = () => {
     if (pathname === '/shop') return activeLink === 'collections' ? 'collections' : 'shop';
     if (pathname.startsWith('/product') || pathname.startsWith('/category/')) return 'shop';
@@ -78,20 +76,17 @@ export default function Navbar() {
     setActiveLink(link.id);
     setMobileOpen(false);
 
-    // Menu items with their own page (e.g. Shop → a category page).
     if (child?.to) {
       navigate(child.to);
       return;
     }
     if (child?.action) applyQuickAction(child.action);
 
-    // Links without a page yet scroll to the footer, which is on every page.
     if (!link.path) {
       scrollToSection(link.target ?? 'footer');
       return;
     }
 
-    // Already on that page → just scroll; otherwise open it (Shop links land on the products).
     if (pathname === link.path) {
       scrollToSection(link.target ?? 'top');
     } else {
@@ -104,7 +99,6 @@ export default function Navbar() {
       <Container className="flex h-[62px] items-center justify-between gap-4">
         <Logo />
 
-        {/* Desktop navigation */}
         <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-[14px] xl:gap-[32px]">
             {navLinks.map((link) => (
@@ -182,7 +176,6 @@ export default function Navbar() {
         </div>
       </Container>
 
-      {/* Desktop: "Categories" menu + main category links (Admin → Categories) */}
       <CategoryBar />
 
       <MobileMenu

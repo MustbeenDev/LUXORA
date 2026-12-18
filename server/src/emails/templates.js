@@ -1,19 +1,12 @@
-/**
- * Every email the store sends. Each function returns { to, subject, html, text, link?, replyTo?, headers? }
- * for sendEmail() / queueEmail() in ./mailer.js.
- * 👉 Change the wording here. The look (colours, header, footer) is in ./layout.js.
- */
 import { env } from '../config/env.js';
 import { BRAND_NAME, CONTACT_TOPICS, WALLET_METHODS } from '../data/storeOptions.js';
 import { formatPrice } from '../utils/pricing.js';
 import { getStoreDetails, renderEmail } from './layout.js';
 
-/** Full address of a page on the website, e.g. site('/shop'). */
 const site = (path) => `${env.siteUrl}${path}`;
 
 const dateTimeFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeStyle: 'short' });
 
-/** The order's page. The key lets it open in any browser (guests too); without it, Track Order. */
 export const orderLink = (order, accessKey) =>
   accessKey ? site(`/order/${order.id}?key=${accessKey}`) : site(`/track-order?order=${order.id}`);
 
@@ -27,7 +20,6 @@ const addressText = (address) =>
 
 const isWallet = (order) => WALLET_METHODS.includes(order.payment.id);
 
-/** How the order is paid, as one line. Card and wallet orders are only emailed once they're paid (LUXORA Pay). */
 function paymentNote(order) {
   const { payment, totals, paymentStatus } = order;
   if (payment.id === 'card') return ['Paid with ', { b: `${payment.cardBrand} ending in ${payment.cardLast4}` }, '.'];
@@ -37,9 +29,6 @@ function paymentNote(order) {
     : ['Cash on Delivery — please keep ', { b: formatPrice(totals.total) }, ' ready when your order arrives.'];
 }
 
-/* ------------------------------------------------------------------ Orders */
-
-/** To the customer: straight after checkout (cash on delivery) or as soon as the online payment goes through. */
 export async function orderConfirmationEmail(order, accessKey) {
   const link = orderLink(order, accessKey);
   const count = order.items.reduce((sum, item) => sum + item.quantity, 0);
@@ -69,7 +58,6 @@ export async function orderConfirmationEmail(order, accessKey) {
   return { ...email, to: order.contact.email, link };
 }
 
-/** To you (NOTIFY_EMAIL) when a customer places an order. Replying answers the customer. */
 export async function newOrderAlertEmail(order) {
   const { shippingAddress: address, contact, payment, totals } = order;
   const link = site(`/admin/orders/${order.id}`);
@@ -99,7 +87,6 @@ export async function newOrderAlertEmail(order) {
   return { ...email, to: env.email.notify, replyTo: contact.email, link };
 }
 
-// Status changes the customer is emailed about. `kind` is the new status, 'payment_received' or 'refunded'.
 const UPDATES = {
   shipped: {
     eyebrow: 'On its way',
@@ -175,7 +162,6 @@ const UPDATES = {
   },
 };
 
-/** To the customer when the admin changes the order (see updateOrder in orderController.js). */
 export async function orderUpdateEmail(order, accessKey, kind) {
   const update = UPDATES[kind];
   const link = orderLink(order, accessKey);
@@ -198,9 +184,6 @@ export async function orderUpdateEmail(order, accessKey, kind) {
   return { ...email, to: order.contact.email, link };
 }
 
-/* ----------------------------------------------------------------- Account */
-
-/** To a new customer after they sign up. */
 export async function welcomeEmail(user) {
   const link = site('/shop');
   const email = await renderEmail({
@@ -218,7 +201,6 @@ export async function welcomeEmail(user) {
   return { ...email, to: user.email, link };
 }
 
-/** The link from "Forgot password?". */
 export async function passwordResetEmail(user, link) {
   const email = await renderEmail({
     subject: `Reset your ${BRAND_NAME} password`,
@@ -237,7 +219,6 @@ export async function passwordResetEmail(user, link) {
   return { ...email, to: user.email, link };
 }
 
-/** After the password was changed (from the reset link or from My Account). */
 export async function passwordChangedEmail(user) {
   const link = site('/forgot-password');
   const email = await renderEmail({
@@ -260,9 +241,6 @@ export async function passwordChangedEmail(user) {
   return { ...email, to: user.email, link };
 }
 
-/* ----------------------------------------------------------------- Contact */
-
-/** To you (NOTIFY_EMAIL) for every Contact message. Replying answers the customer. */
 export async function contactAlertEmail(message) {
   const topic = CONTACT_TOPICS.find((item) => item.value === message.topic)?.label ?? message.topic;
   const link = site(`/admin/messages/${message.id}`);
@@ -289,8 +267,6 @@ export async function contactAlertEmail(message) {
   return { ...email, to: env.email.notify, replyTo: message.email, link };
 }
 
-/* -------------------------------------------------------------- Newsletter */
-
 function couponText(coupon) {
   let offer = 'free Standard Delivery';
   if (coupon.type === 'percent') offer = `${coupon.value}% off`;
@@ -298,7 +274,6 @@ function couponText(coupon) {
   return `${offer}${coupon.minSubtotal > 0 ? ` on orders over ${formatPrice(coupon.minSubtotal)}` : ''}`;
 }
 
-/** To a new subscriber. `coupon` (or null) is the welcome code from Admin → Coupons. */
 export async function newsletterWelcomeEmail(subscriber, coupon) {
   const unsubscribeUrl = site(`/unsubscribe?token=${subscriber.token}`);
   const link = site('/shop');
@@ -329,11 +304,6 @@ export async function newsletterWelcomeEmail(subscriber, coupon) {
   return { ...email, to: subscriber.email, link: unsubscribeUrl, headers: { 'List-Unsubscribe': `<${unsubscribeUrl}>` } };
 }
 
-/* ------------------------------------------------------------------- Admin */
-
-/** "Send a test email" in Admin → Settings. */
-
-/** "Send a test email" in Admin → Settings. */
 export async function testEmail(to, status) {
   const email = await renderEmail({
     subject: `Test email from your ${BRAND_NAME} store`,
@@ -360,7 +330,6 @@ export async function testEmail(to, status) {
   return { ...email, to };
 }
 
-/** Invitation for a new LUXORA supplier account. */
 export async function supplierInviteEmail(user, supplier, link) {
   const email = await renderEmail({
     subject: `Your ${BRAND_NAME} Supplier Portal account`,

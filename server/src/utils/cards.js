@@ -1,9 +1,3 @@
-/**
- * Card number checks for the payment page (same rules as src/utils/payment.js on the website).
- * The full card number is only checked here — it is never saved: orders keep the brand and last 4 digits.
- */
-
-// Brand from the first digits; the allowed lengths and security-code length.
 const BRANDS = [
   { label: 'American Express', pattern: /^3[47]/, lengths: [15], cvc: 4 },
   { label: 'Visa', pattern: /^4/, lengths: [13, 16, 19], cvc: 3 },
@@ -20,7 +14,6 @@ export const detectCardBrand = (number) => {
   return digits ? (BRANDS.find((brand) => brand.pattern.test(digits)) ?? null) : null;
 };
 
-/** The checksum every card number passes. */
 export function passesLuhn(number) {
   const digits = digitsOnly(number);
   let sum = 0;
@@ -37,7 +30,6 @@ export function passesLuhn(number) {
   return digits.length > 0 && sum % 10 === 0;
 }
 
-/** Problems with the card form, field names as on the payment page ({} = fine). */
 export function checkCard({ number, name, expiry, cvc }, now = new Date()) {
   const errors = {};
   const digits = digitsOnly(number);

@@ -1,21 +1,3 @@
-/**
- * One-off, repeatable data migration for the marketplace update.
- *
- *   npm run migrate:marketplace            (writes the changes)
- *   npm run migrate:marketplace -- --dry   (only reports what would change)
- *
- * Safe to run more than once: every step only fills in values that are missing.
- * Nothing is deleted and no existing value is overwritten.
- *
- *   1. Product categories: creates Category records for the defaults and for every
- *      category already used by products (same as the API does on start-up).
- *   2. Marketplace accounts 2200 / 4300 (only if the chart of accounts exists).
- *   3. Orders: seller sub-orders get commission 0 and earnings = their total
- *      (orders placed before commission existed paid no commission).
- *   4. Purchases: older purchases are marked as LUXORA (platform) purchases and get a
- *      fulfilment status that matches their receiving status.
- *   5. Users: accountStatus "active" where it is missing.
- */
 import mongoose from 'mongoose';
 import { connectDB } from '../config/db.js';
 import Order from '../models/Order.js';

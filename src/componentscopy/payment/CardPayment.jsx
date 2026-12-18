@@ -7,15 +7,9 @@ import { TextField } from '../checkout/FormFields';
 const payButton =
   'flex h-12 w-full items-center justify-center gap-2 rounded-md bg-ink text-[14.5px] font-semibold text-white hover:bg-olive disabled:cursor-wait disabled:bg-olive';
 
-/**
- * Card details. Calls onSubmit({ number, name, expiry, cvc }); the server answers with the next step.
- * `card` (picked in the test-mode box) fills the form. `serverErrors` are the server's field errors;
- * onEdit(field) clears one when the customer changes that field.
- */
 export function CardForm({ amount, card, defaultName, busy, serverErrors, onEdit, onSubmit }) {
   const [form, setForm] = useState({ cardNumber: '', cardName: defaultName, cardExpiry: '', cardCvc: '' });
   const [errors, setErrors] = useState({});
-  // A test card chosen in the test-mode box fills the number, expiry and CVC once.
   const [filledFrom, setFilledFrom] = useState(null);
   if (card && card !== filledFrom) {
     setFilledFrom(card);
@@ -114,7 +108,6 @@ export function CardForm({ amount, card, defaultName, busy, serverErrors, onEdit
   );
 }
 
-/** 3-D Secure: the bank's one-time code. */
 export function CardCodeStep({ amount, card, phoneEnding, busy, error, onEdit, onSubmit, onBack }) {
   const [code, setCode] = useState('');
   const [resent, setResent] = useState(false);

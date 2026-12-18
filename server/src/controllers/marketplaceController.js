@@ -57,12 +57,6 @@ async function getActiveListings(productIds) {
     .lean();
 }
 
-/**
- * GET /api/marketplace/products
- *
- * Public marketplace catalog.
- * Only products with at least one active seller listing are returned.
- */
 export async function getMarketplaceProducts(req, res) {
   const products = await Product.find({})
     .select(PRODUCT_FIELDS)
@@ -104,11 +98,6 @@ export async function getMarketplaceProducts(req, res) {
   });
 }
 
-/**
- * GET /api/marketplace/products/:id
- *
- * Public product details with all available seller offers.
- */
 export async function getMarketplaceProductById(req, res) {
   const productId = Number(req.params.id);
 

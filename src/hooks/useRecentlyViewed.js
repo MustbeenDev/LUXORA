@@ -3,7 +3,6 @@ import { usePersistentState } from './usePersistentState';
 
 const MAX_ITEMS = 8;
 
-/** Records the current product and returns the other recently viewed products (newest first). */
 export function useRecentlyViewed(productId, products, limit = 4) {
   const [recentIds, setRecentIds] = usePersistentState('luxora:recently-viewed', []);
 

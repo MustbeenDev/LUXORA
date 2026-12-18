@@ -4,17 +4,6 @@ import { Link } from 'react-router';
 import { getChildren, getTopCategories, useCategoryTreeVersion } from '../../data/categoryTree';
 import CategoryIcon from './CategoryIcon';
 
-/**
- * Daraz-style category list. Point at (or tab to) a category to see its sub-categories
- * in a panel beside it, then at a sub-category to see the level below. Every name is a
- * link to its category page (/category/:slug).
- *
- * Used in the header ("Categories" in CategoryBar) and next to the home page banner.
- *
- * `onNavigate` — called when a link is chosen (to close a dropdown).
- * `maxItems`   — show only the first N main categories, then an "All products" link.
- * `footer`     — optional element under the list.
- */
 const itemClass = (active) =>
   `flex w-full items-center gap-2.5 px-4 py-2 text-left text-[13px] leading-5 transition-colors ${
     active ? 'bg-page text-olive' : 'text-ink hover:bg-page hover:text-olive'

@@ -1,7 +1,3 @@
-/**
- * Shared marketplace helpers: settings, seller names, commission and keeping each
- * Store Owner's sub-order (order.sellerOrders[]) in step with the parent order.
- */
 import mongoose from 'mongoose';
 import MarketplaceSettings, { MARKETPLACE_DEFAULTS } from '../models/MarketplaceSettings.js';
 import User from '../models/User.js';
@@ -10,7 +6,6 @@ export const roundMoney = (value) => Math.round((Number(value) + Number.EPSILON)
 
 export const sameId = (a, b) => Boolean(a && b && String(a) === String(b));
 
-/** Escapes user text so it can be used safely inside a $regex. */
 export const escapeRegex = (value) => String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export async function getMarketplaceSettings() {
@@ -18,7 +13,6 @@ export async function getMarketplaceSettings() {
   return { ...MARKETPLACE_DEFAULTS, ...(saved || {}) };
 }
 
-/** Display name for a Store Owner: store name first, then personal name. */
 export function sellerDisplayName(seller) {
   if (!seller) return 'Marketplace Seller';
   const fullName = [seller.firstName, seller.lastName].filter(Boolean).join(' ');
@@ -32,12 +26,10 @@ export async function getSellerNames(sellerIds = []) {
   return new Map(sellers.map((seller) => [String(seller._id), sellerDisplayName(seller)]));
 }
 
-/** Ids of suspended Store Owners (their listings are hidden and can't be bought). */
 export async function getSuspendedSellerIds() {
   return User.find({ role: { $in: ['seller', 'admin'] }, accountStatus: 'suspended' }).distinct('_id');
 }
 
-/** Commission figures for one seller sub-order subtotal. */
 export function commissionFor(subtotal, rate) {
   const commissionRate = Math.min(50, Math.max(0, Number(rate) || 0));
   const commissionAmount = roundMoney((Number(subtotal) * commissionRate) / 100);
@@ -48,7 +40,6 @@ export function commissionFor(subtotal, rate) {
   };
 }
 
-/** Groups priced order items into one sub-order per Store Owner. */
 export async function buildSellerOrders(items, parentOrderId, commissionRate = 0) {
   const groups = new Map();
   const sellerNames = await getSellerNames((items || []).map((item) => item.sellerId));
@@ -87,11 +78,6 @@ export async function buildSellerOrders(items, parentOrderId, commissionRate = 0
   });
 }
 
-/**
- * Mirrors the parent order's payment onto every seller sub-order.
- * A partial customer payment is shared out in proportion to each sub-order total.
- * Mutates the (mongoose) order document; the caller saves it.
- */
 export function syncSellerOrderPayments(order) {
   const sellerOrders = order.sellerOrders || [];
   if (!sellerOrders.length) return;
@@ -124,10 +110,6 @@ export function syncSellerOrderPayments(order) {
 
 const STATUS_ORDER = ['pending', 'pending_payment', 'processing', 'shipped', 'out_for_delivery', 'delivered'];
 
-/**
- * When an admin moves the whole order forward (or cancels it), sub-orders that are
- * behind follow, so each Store Owner sees the same outcome.
- */
 export function applyParentStatusToSellerOrders(order, status, note = '') {
   const now = new Date();
 
@@ -146,16 +128,9 @@ export function applyParentStatusToSellerOrders(order, status, note = '') {
   }
 }
 
-/**
- * When every Store Owner has moved their sub-order forward, the customer order follows
- * (processing → shipped → out_for_delivery). Delivery and cancellation stay with the
- * platform admin, because they settle payment, accounting and stock.
- * Returns the new parent status, or null when it doesn't change.
- */
 export function deriveParentStatusFromSellers(order) {
   const sellerOrders = order.sellerOrders || [];
   if (!sellerOrders.length) return null;
-  // Orders with platform-owned items are moved on by the platform admin.
   if ((order.items || []).some((item) => !item.sellerId)) return null;
 
   const active = sellerOrders.filter((sellerOrder) => sellerOrder.status !== 'cancelled');

@@ -1,4 +1,3 @@
-/** Small building blocks shared by the admin pages. */
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import {
   PAYMENT_STATUS_LABELS,
@@ -20,7 +19,6 @@ export function AdminPageHeader({ title, description, actions, children }) {
   );
 }
 
-/** White panel with an optional title row. */
 export function Panel({ title, description, action, className = '', bodyClassName = 'p-5', children, ...props }) {
   return (
     <section className={`rounded-lg border border-line bg-card ${className}`} {...props}>
@@ -99,7 +97,6 @@ export function PaymentBadge({ order, size, className }) {
   );
 }
 
-/** Centered message for empty lists. */
 export function EmptyState({ icon: Icon, title, text, children }) {
   return (
     <div className="flex flex-col items-center px-6 py-14 text-center">

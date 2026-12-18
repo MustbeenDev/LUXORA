@@ -2,7 +2,6 @@ import { Truck } from 'lucide-react';
 import { FREE_SHIPPING_THRESHOLD } from '../../data/productDetails';
 import { formatPrice } from '../../utils/format';
 
-/** "Add $35.00 more for free delivery" with a progress bar. */
 export default function FreeShippingProgress({ subtotal, amountRemaining, freeShipping }) {
   const percent = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
 

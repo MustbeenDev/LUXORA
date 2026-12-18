@@ -2,7 +2,6 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
 import ProductCard from '../shop/ProductCard';
 
-/** A titled row of product cards ("You May Also Like", "Recently Viewed"). */
 export default function ProductRail({ title, products, viewAllTo }) {
   if (!products.length) return null;
 

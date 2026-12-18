@@ -5,7 +5,6 @@ import { useGoToShop } from '../../hooks/useGoToShop';
 import Container from '../common/Container';
 import ImageWithFallback from '../common/ImageWithFallback';
 
-/** Full-width hero. 👉 Image: /public/images/home-hero.jpg */
 export default function HomeHero() {
   const goToShop = useGoToShop();
 

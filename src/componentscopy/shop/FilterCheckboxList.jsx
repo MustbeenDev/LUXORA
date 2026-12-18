@@ -1,10 +1,5 @@
 import { Check } from 'lucide-react';
 
-/**
- * Checkbox list with counts — used for Categories, Material and Availability.
- * Options may carry `depth` (sub-categories are indented).
- * `compact` matches the tighter Material list in the reference.
- */
 export default function FilterCheckboxList({
   name,
   options,

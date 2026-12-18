@@ -20,9 +20,6 @@ function EmptyState({ onReset }) {
   );
 }
 
-/**
- * Grid: 1 col → 2 cols (≥480px) → 3 cols (≥1024px) → 4 cols (≥1360px `wide`, as in the reference).
- */
 export default function ProductGrid({ products, view, onReset }) {
   if (!products.length) return <EmptyState onReset={onReset} />;
 

@@ -111,10 +111,9 @@ function AddressForm({ initial, onSave, onCancel, saving }) {
   );
 }
 
-/** Route: /account/addresses — address book (add, edit, delete, set default). */
 export default function AccountAddresses() {
   const { user, saveAddresses } = useAuth();
-  const [editing, setEditing] = useState(null); // null | 'new' | address id
+  const [editing, setEditing] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [saving, setSaving] = useState(false);
   const addresses = user.addresses;

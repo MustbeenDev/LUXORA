@@ -1,25 +1,3 @@
-/**
- * Product categories.
- *
- *   Public    GET  /api/categories                         active + approved (shop filters, forms)
- *   Admin     GET  /api/admin/categories                   all, with creator and usage
- *             POST /api/admin/categories                   create (approved immediately)
- *             PATCH /api/admin/categories/:id              rename / describe / activate / deactivate
- *             PATCH /api/admin/categories/:id/approval     approve or reject a supplier category
- *             DELETE /api/admin/categories/:id             only when no product uses it
- *   Supplier  GET  /api/supplier/categories                usable categories + own submissions
- *             POST /api/supplier/categories                submit (pending approval)
- *             PATCH /api/supplier/categories/:id           edit own pending / rejected category
- *   Admin     GET  /api/admin/categories/:id/products      products in a category (read-only)
- *
- * Categories form a tree up to 3 levels (category → sub-category → sub-sub-category).
- * Send `parent` (a category id) to create or move a sub-category; `null` = top level.
- * New products must use the deepest level available (see assertUsableCategory).
- *
- * Which category a product is in is chosen by the Store Owner selling it (see
- * services/categoryOwnershipService.js). Admin manages the list of categories, not
- * which products are in them.
- */
 import mongoose from 'mongoose';
 import Category from '../models/Category.js';
 import Product from '../models/Product.js';
@@ -110,11 +88,6 @@ async function findCategory(id) {
   return category;
 }
 
-/**
- * Checks the parent sent for a new or moved category and returns it (or null for
- * top level). `extraHeight` = levels the category already has below it (moving).
- * `allowPendingOf` lets a supplier put a sub-category under their own pending one.
- */
 async function resolveParent(rawParent, { index, selfId = null, extraHeight = 1, allowPendingOf = null } = {}) {
   if (rawParent === undefined || rawParent === null || rawParent === '') return null;
 
@@ -168,7 +141,6 @@ function creatorLabel(category) {
   return user ? [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Admin' : 'Admin';
 }
 
-/** Saves with a friendly message if a simultaneous request took the same name. */
 async function saveCategory(category) {
   try {
     await category.save();
@@ -180,12 +152,6 @@ async function saveCategory(category) {
   }
 }
 
-/* --------------------------------- Public --------------------------------- */
-
-/**
- * GET /api/categories — the live category tree as a flat list (shop menus, filters,
- * forms). A sub-category only shows when all its parents are live too.
- */
 export async function listPublicCategories(_req, res) {
   const { categories, byId } = await loadCategoryIndex({ status: 'active', approvalStatus: 'approved' });
 
@@ -212,11 +178,6 @@ export async function listPublicCategories(_req, res) {
   });
 }
 
-/**
- * Throws unless `slug` is a live category (it and its parents active + approved).
- * An unchanged existing value is always allowed. With `requireLeaf` (the default),
- * a category that has live sub-categories is refused: pick the deepest level.
- */
 export async function assertUsableCategory(slug, currentSlug = null, { requireLeaf = true } = {}) {
   const value = text(slug);
   if (!value) {
@@ -239,9 +200,6 @@ export async function assertUsableCategory(slug, currentSlug = null, { requireLe
   }
 }
 
-/* ---------------------------------- Admin --------------------------------- */
-
-/** GET /api/admin/categories?approval=&status=&search=&source= */
 export async function adminListCategories(req, res) {
   const filter = {};
   if (['approved', 'pending', 'rejected'].includes(req.query.approval)) filter.approvalStatus = req.query.approval;
@@ -278,7 +236,6 @@ export async function adminListCategories(req, res) {
       level: levelOf(node, tree.byId),
       path: pathLabel(node, tree.byId),
       childCount: (tree.children.get(String(category._id)) || []).length,
-      // Can another level be added below it?
       canHaveChildren: levelOf(node, tree.byId) < MAX_CATEGORY_DEPTH,
       liveInShop: isLiveInTree(node, tree.byId),
       subtreeSlugs: below.map((item) => item.slug),
@@ -304,14 +261,12 @@ export async function adminListCategories(req, res) {
   });
 }
 
-/** POST /api/admin/categories */
 export async function adminCreateCategory(req, res) {
   const fields = checkCategoryInput(req.body);
   const index = await loadCategoryIndex();
   const parent = await resolveParent(req.body.parent, { index });
   const parentId = parent ? String(parent._id) : null;
 
-  // Top level keeps the old rule (slug from the name); sub-categories get a free slug.
   const slug = parent ? null : slugify(fields.name);
   await assertUnique({ name: fields.name, slug, parentId });
 
@@ -332,12 +287,10 @@ export async function adminCreateCategory(req, res) {
   res.status(201).json({ category, message: parent ? `Sub-category created under “${parent.name}”.` : 'Category created.' });
 }
 
-/** PATCH /api/admin/categories/:id — the slug never changes, so products keep their category. */
 export async function adminUpdateCategory(req, res) {
   const category = await findCategory(req.params.id);
   const fields = checkCategoryInput(req.body, { partial: true });
 
-  // Move to another parent (or to the top level with parent: null).
   let parentId = category.parent ? String(category.parent) : null;
   if (req.body.parent !== undefined) {
     const index = await loadCategoryIndex();
@@ -363,7 +316,6 @@ export async function adminUpdateCategory(req, res) {
   res.json({ category, message: 'Category updated.' });
 }
 
-/** PATCH /api/admin/categories/:id/approval  { approvalStatus: 'approved' | 'rejected', reason? } */
 export async function adminReviewCategory(req, res) {
   const category = await findCategory(req.params.id);
   const decision = req.body.approvalStatus;
@@ -385,7 +337,6 @@ export async function adminReviewCategory(req, res) {
   res.json({ category, message: decision === 'approved' ? 'Category approved.' : 'Category rejected.' });
 }
 
-/** DELETE /api/admin/categories/:id */
 export async function adminDeleteCategory(req, res) {
   const category = await findCategory(req.params.id);
 
@@ -410,9 +361,6 @@ export async function adminDeleteCategory(req, res) {
   res.status(204).end();
 }
 
-/* --------------------------------- Supplier -------------------------------- */
-
-/** GET /api/supplier/categories — everything a supplier can pick, plus their own submissions. */
 export async function supplierListCategories(req, res) {
   const supplierId = req.supplier._id;
 
@@ -451,7 +399,6 @@ export async function supplierListCategories(req, res) {
         approvalStatus: category.approvalStatus,
         rejectionReason: own ? category.rejectionReason : '',
         mine: own,
-        // Own pending categories may be used for supply products while they wait.
         usable: category.status === 'active' && (category.approvalStatus === 'approved' || (own && category.approvalStatus === 'pending')),
         canEdit: own && ['pending', 'rejected'].includes(category.approvalStatus),
       };
@@ -459,7 +406,6 @@ export async function supplierListCategories(req, res) {
   });
 }
 
-/** POST /api/supplier/categories */
 export async function supplierCreateCategory(req, res) {
   const fields = checkCategoryInput({ name: req.body.name, description: req.body.description });
   const index = await loadCategoryIndex({ status: 'active', $or: [{ approvalStatus: 'approved' }, { supplier: req.supplier._id }] });
@@ -491,12 +437,10 @@ export async function supplierCreateCategory(req, res) {
   });
 }
 
-/** PATCH /api/supplier/categories/:id — own pending or rejected categories only. */
 export async function supplierUpdateCategory(req, res) {
   const category = await findCategory(req.params.id);
 
   if (String(category.supplier || '') !== String(req.supplier._id)) {
-    // Don't reveal whether another supplier's category exists.
     throw new ApiError(404, 'Category not found.');
   }
 
@@ -528,9 +472,6 @@ export async function supplierUpdateCategory(req, res) {
   res.json({ category, message: 'Category updated and sent for review.' });
 }
 
-/* ------------------------- Admin: products in a category ------------------------ */
-
-/** Adds `chosenBy` (the store that decides the product's category, or null). */
 async function withChosenBy(products) {
   const owners = await categoryOwnersFor(products.map((product) => product._id));
   const ownerIds = [...new Set([...owners.values()].filter(Boolean))];
@@ -548,15 +489,9 @@ async function withChosenBy(products) {
   });
 }
 
-/**
- * GET /api/admin/categories/:id/products
- * Read-only: the catalog products in this category (with the store that chose it, if
- * any) and the supplier products that use it.
- */
 export async function adminCategoryProducts(req, res) {
   const category = await findCategory(req.params.id);
 
-  // Products in this category and in its sub-categories.
   const tree = await loadCategoryIndex();
   const below = subtreeOf(tree.byId.get(String(category._id)) || category, tree.children);
   const slugs = below.map((item) => item.slug);

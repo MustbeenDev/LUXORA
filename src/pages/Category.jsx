@@ -14,11 +14,6 @@ import { scrollToSection } from '../utils/scroll';
 
 const Separator = () => <ChevronRight className="h-3 w-3 shrink-0 text-muted/60" aria-hidden="true" />;
 
-/**
- * Route: /category/:slug — one category with everything in its sub-categories
- * (Daraz-style): breadcrumb, sub-category shortcuts, filters (price, rating …),
- * sorting and pages. Categories are managed in Admin → Categories.
- */
 export default function Category() {
   const { slug = '' } = useParams();
   useCategoryTreeVersion();
@@ -43,7 +38,6 @@ export default function Category() {
   const path = getCategoryPath(slug);
   const subCategories = getChildren(slug);
 
-  // Limit the shop to this category while the page is open.
   useEffect(() => {
     if (!exists) return undefined;
     setCategoryScope(slug);
@@ -69,7 +63,7 @@ export default function Category() {
     );
   }
 
-  const ready = categoryScope === slug; // the products below belong to this category
+  const ready = categoryScope === slug;
   const itemCount = facetCounts.categories[slug] ?? 0;
 
   const handlePageChange = (page) => {

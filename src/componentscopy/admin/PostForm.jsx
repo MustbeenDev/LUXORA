@@ -14,7 +14,6 @@ import Switch from './Switch';
 
 const MAX_EXCERPT = 240;
 
-// Toolbar: each button adds a block at the cursor (or turns the selected text into one).
 const TOOLS = [
   { id: 'heading', label: 'Heading', icon: Heading2, prefix: () => '## ', sample: 'Section heading' },
   { id: 'list', label: 'Bulleted list', icon: List, prefix: () => '- ', sample: 'List item', perLine: true },
@@ -32,7 +31,6 @@ const FORMAT_HELP = [
   ['Blank line', 'Starts a new paragraph'],
 ];
 
-// Where to move focus for the first error, in the order fields appear.
 const FOCUS_TARGETS = ['title', 'slug', 'excerpt', 'body', 'date', 'author', 'image'];
 
 const textareaClasses = (hasError) =>
@@ -40,7 +38,6 @@ const textareaClasses = (hasError) =>
     hasError ? 'border-gold' : 'border-line focus:border-gold'
   }`;
 
-/** "Shop the Look": pick up to MAX_LOOK_PRODUCTS products shown under the article. */
 function ProductPicker({ products, selected, onChange }) {
   const [query, setQuery] = useState('');
   const chosen = selected.map((id) => products.find((product) => product.id === id)).filter(Boolean);
@@ -117,10 +114,6 @@ function ProductPicker({ products, selected, onChange }) {
   );
 }
 
-/**
- * Write / edit an article. Calls onSubmit with the article fields when everything is valid.
- * onSubmit saves on the server; if it throws, the server's message is shown on the form.
- */
 export default function PostForm({ initialValues, posts, products, editingSlug = null, submitLabel, onSubmit, onCancel }) {
   const [form, setForm] = useState(initialValues);
   const [errors, setErrors] = useState({});
@@ -134,7 +127,6 @@ export default function PostForm({ initialValues, posts, products, editingSlug =
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
-  // While the address hasn't been edited by hand, it follows the title (and the image path follows it).
   const updateTitle = (title) => {
     setForm((prev) => {
       if (!prev.autoSlug) return { ...prev, title };
@@ -148,7 +140,6 @@ export default function PostForm({ initialValues, posts, products, editingSlug =
   const updateSlug = (value) => {
     const slug = value.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/-{2,}/g, '-');
     setForm((prev) => {
-      // New articles: the image path keeps following the address. Existing ones keep their photo.
       const followImage = !editingSlug && prev.image === imageForSlug(prev.slug);
       return { ...prev, slug, autoSlug: false, image: followImage ? imageForSlug(slug) : prev.image };
     });
@@ -169,7 +160,6 @@ export default function PostForm({ initialValues, posts, products, editingSlug =
     const head = before ? `${before}\n\n` : '';
     update('body', `${head}${block}${after ? `\n\n${after}` : ''}`);
 
-    // Select the sample text so it can be typed over (or put the cursor after the new block).
     const start = head.length + (selected ? block.length : tool.prefix(0).length);
     const end = selected ? start : start + tool.sample.length;
     requestAnimationFrame(() => {
@@ -196,9 +186,8 @@ export default function PostForm({ initialValues, posts, products, editingSlug =
     const knownProducts = form.products.filter((id) => products.some((product) => product.id === id));
     setSaving(true);
     try {
-      await onSubmit(formToPost({ ...form, products: knownProducts })); // the page moves on when it's saved
+      await onSubmit(formToPost({ ...form, products: knownProducts }));
     } catch (error) {
-      // The server checks every field again; its messages use the same field names as this form.
       if (!showErrors(error.fields ?? {})) setSaveError(error.message);
       setSaving(false);
     }

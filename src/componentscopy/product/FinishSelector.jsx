@@ -2,7 +2,6 @@ import { Check } from 'lucide-react';
 
 const LIGHT_FINISHES = new Set(['cream', 'beige']);
 
-/** Swatch picker for the product finish (colour / upholstery). */
 export default function FinishSelector({ options, value, onChange }) {
   const selected = options.find((option) => option.value === value);
 

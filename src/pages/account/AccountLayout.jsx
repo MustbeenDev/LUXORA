@@ -8,7 +8,6 @@ const getInitials = (user) => `${user.firstName[0] ?? ''}${user.lastName[0] ?? '
 
 const memberSince = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
 
-/** Route: /account/* — sidebar + the selected section. Guests are redirected by <RequireAuth>. */
 export default function AccountLayout() {
   const { user, logout } = useAuth();
   const { wishlistCount } = useShop();

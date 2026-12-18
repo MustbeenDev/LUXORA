@@ -1,12 +1,3 @@
-/**
- * Order stock handling for both inventory sources:
- *   - SellerListing.stockQuantity → a Store Owner's marketplace stock
- *   - Product.stockQuantity       → the platform's own (house) catalog stock
- *
- * Stock is reserved atomically when an order is placed (a conditional $inc that only
- * succeeds while enough stock is left, so two simultaneous orders can't oversell) and
- * restored exactly once when the order is cancelled.
- */
 import mongoose from 'mongoose';
 import InventoryMovement from '../models/InventoryMovement.js';
 import Product from '../models/Product.js';
@@ -15,7 +6,6 @@ import SellerListing from '../models/SellerListing.js';
 import { ApiError } from '../utils/ApiError.js';
 import { text } from '../utils/validate.js';
 
-/** Combines repeated lines. Marketplace lines group by listing, house lines by product id. */
 export function getStockEntries(items = []) {
   const listings = new Map();
   const products = new Map();
@@ -71,11 +61,6 @@ async function giveBackProduct(entry) {
   );
 }
 
-/**
- * Reserves stock for every line. If any line can't be reserved, the lines that were
- * already reserved are given back and a 409 is thrown.
- * Returns the order's `inventory` sub-document plus the reservation details.
- */
 export async function reserveOrderInventory(items = []) {
   const { listings, products } = getStockEntries(items);
   const reserved = { listings: [], products: [] };
@@ -170,13 +155,11 @@ export async function reserveOrderInventory(items = []) {
   };
 }
 
-/** Gives back a reservation made by reserveOrderInventory (used when saving the order fails). */
 export async function releaseReservation(reserved) {
   for (const entry of reserved?.listings || []) await giveBackListing(entry);
   for (const entry of reserved?.products || []) await giveBackProduct(entry);
 }
 
-/** Writes stock-history rows for a placed order. Never throws (history must not block a sale). */
 export async function logOrderSaleMovements(order, reserved) {
   try {
     const sellerRows = (reserved?.listings || []).map((entry) => ({
@@ -214,11 +197,6 @@ export async function logOrderSaleMovements(order, reserved) {
   }
 }
 
-/**
- * Restores reserved stock once. Each listing / product remembers the order ids it has
- * already restored, so a retry after a crash continues where it stopped and never
- * adds stock twice. Returns true when this call finished the restoration.
- */
 export async function restoreOrderInventory(order, reason = 'Order cancelled') {
   const OrderModel = mongoose.model('Order');
 
@@ -300,7 +278,6 @@ export async function restoreOrderInventory(order, reason = 'Order cancelled') {
 
     const existing = await Product.findOne({ id: entry.productId }).select('+restoredOrderIds');
 
-    // A deleted product has nowhere to return stock to; record it and move on.
     if (!existing) continue;
 
     if (!(existing.restoredOrderIds || []).includes(orderKey)) {

@@ -1,8 +1,4 @@
 
-/**
- * Orders — stored on the server.
- * The server prices every order itself.
- */
 import { api } from './api';
 
 const KEYS_STORAGE = 'luxora:order-keys';
@@ -36,12 +32,6 @@ export function getOrderAccessKey(orderId) {
   return readKeys()[orderId] ?? null;
 }
 
-/* ------------------------------------------------------------------ Shop */
-
-/**
- * Normalize cart items for marketplace checkout.
- * Backend pricing expects listingId for seller listings.
- */
 function prepareCheckoutRequest(request) {
   return {
     ...request,
@@ -52,10 +42,6 @@ function prepareCheckoutRequest(request) {
   };
 }
 
-/**
- * Places an order.
- * Returns { order, payment }.
- */
 export async function placeOrder(request) {
   const checkoutRequest = prepareCheckoutRequest(request);
 
@@ -72,7 +58,6 @@ export async function placeOrder(request) {
   };
 }
 
-/** Complete payment from the order page. */
 export async function startPayment(orderId) {
   const { payment } = await api.post(
     `/orders/${encodeURIComponent(orderId)}/pay`,
@@ -84,7 +69,6 @@ export async function startPayment(orderId) {
   return payment;
 }
 
-/** Fetch one order. */
 export async function fetchOrder(orderId, linkKey = null) {
   const key =
     (linkKey && /^[a-f0-9]{48}$/.test(linkKey) ? linkKey : null) ??
@@ -103,7 +87,6 @@ export async function fetchOrder(orderId, linkKey = null) {
   return order;
 }
 
-/** Track Order using order number and checkout email/phone. */
 export async function trackOrder(orderNumber, contact) {
   const { order } = await api.post('/orders/track', {
     orderNumber,
@@ -113,30 +96,16 @@ export async function trackOrder(orderNumber, contact) {
   return order;
 }
 
-/** Customer account orders. */
 export async function fetchMyOrders() {
   const { orders } = await api.get('/account/orders');
   return orders;
 }
 
-/* ----------------------------------------------------------------- Admin */
-
-/** Fetch orders visible to the authenticated admin role. */
 export async function fetchAllOrders() {
   const { orders } = await api.get('/admin/orders');
   return orders;
 }
 
-/**
- * Update parent order or a seller suborder.
- *
- * Seller update example:
- * {
- *   sellerOrderNumber: 'LX-1234567-S01',
- *   status: 'shipped',
- *   note: 'Dispatched'
- * }
- */
 export async function updateOrder(orderId, changes) {
   const { order, sellerOrder, email } = await api.patch(
     `/admin/orders/${encodeURIComponent(orderId)}`,
@@ -150,13 +119,11 @@ export async function updateOrder(orderId, changes) {
   };
 }
 
-/** Add sample orders. */
 export async function addSampleOrders() {
   const { orders } = await api.post('/admin/orders/samples');
   return orders;
 }
 
-/** Remove sample orders. */
 export async function removeSampleOrders() {
   await api.delete('/admin/orders/samples');
 }

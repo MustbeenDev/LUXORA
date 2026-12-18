@@ -6,11 +6,6 @@ import { useClickOutside } from '../../hooks/useClickOutside';
 import CategoryMenu from './CategoryMenu';
 import Container from './Container';
 
-/**
- * Second header row on large screens (Daraz-style): a "Categories" menu with all levels,
- * then quick links to the main categories. Hidden when there are no categories.
- * Categories are managed in Admin → Categories.
- */
 export default function CategoryBar() {
   useCategoryTreeVersion();
   const [open, setOpen] = useState(false);
@@ -22,7 +17,6 @@ export default function CategoryBar() {
   const top = getTopCategories();
   if (!top.length) return null;
 
-  // On a category page, underline its main category.
   const currentSlug = pathname.startsWith('/category/') ? decodeURIComponent(pathname.slice('/category/'.length)) : '';
   const currentTop = currentSlug ? getCategoryPath(currentSlug)[0]?.slug : '';
 
@@ -63,7 +57,6 @@ export default function CategoryBar() {
 
         <span className="h-5 w-px shrink-0 bg-line" aria-hidden="true" />
 
-        {/* Main categories; the ones that don't fit wrap onto a hidden second line. */}
         <nav aria-label="Main categories" className="min-w-0 flex-1">
           <ul className="flex h-[42px] flex-wrap content-start items-center gap-x-6 overflow-hidden">
             {top.map((category) => {

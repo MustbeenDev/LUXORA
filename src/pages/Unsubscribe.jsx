@@ -5,14 +5,9 @@ import AuthLayout from '../componentscopy/auth/AuthLayout';
 import { BRAND } from '../data/siteConfig';
 import { unsubscribe } from '../services/emailService';
 
-/**
- * Route: /unsubscribe?token=…  (the "Unsubscribe" link at the bottom of newsletter emails)
- * Takes the email off the newsletter list as soon as the page opens.
- */
 export default function Unsubscribe() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token') ?? '';
-  // { token, email } or { token, error }
   const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
 

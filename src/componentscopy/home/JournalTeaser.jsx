@@ -5,7 +5,6 @@ import PostCard from '../blog/PostCard';
 import Container from '../common/Container';
 import SectionHeading from './SectionHeading';
 
-/** Home page: the three newest blog articles. */
 export default function JournalTeaser() {
   const { publishedPosts } = useContent();
   if (!publishedPosts.length) return null;

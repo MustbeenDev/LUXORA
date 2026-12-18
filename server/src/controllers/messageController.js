@@ -9,11 +9,9 @@ import { assertValid, isEmail, normalizeEmail, text } from '../utils/validate.js
 
 const MAX_MESSAGE = 1000;
 
-/** "#lx 1234567" → "LX-1234567" */
 const normalizeOrderNumber = (value) =>
   text(value).toUpperCase().replace(/^#/, '').replace(/\s+/g, '').replace(/^LX-?/, 'LX-');
 
-/** Checks the Contact form (same rules as the website). Field names match the form. */
 function checkMessage(body) {
   const topic = CONTACT_TOPICS.find((item) => item.value === body.topic);
   const message = {
@@ -49,23 +47,16 @@ async function findMessage(id) {
   return message;
 }
 
-/* ------------------------------------------------------------------ Shop */
-
-/** POST /api/messages — the Contact form. The message appears in Admin → Messages (and in NOTIFY_EMAIL's inbox). */
 export async function sendMessage(req, res) {
   const message = await Message.create(checkMessage(req.body));
   res.status(201).json({ ok: true });
   if (env.email.notify) queueEmail(contactAlertEmail(message));
 }
 
-/* ----------------------------------------------------------------- Admin */
-
-/** GET /api/admin/messages — newest first. */
 export async function listMessages(_req, res) {
   res.json({ messages: await Message.find().sort({ createdAt: -1 }) });
 }
 
-/** PATCH /api/admin/messages/:id — { read }, { archived } and/or { replied } (true = replied now). */
 export async function updateMessage(req, res) {
   const message = await findMessage(req.params.id);
   const { read, archived, replied } = req.body;
@@ -76,14 +67,12 @@ export async function updateMessage(req, res) {
   res.json({ message });
 }
 
-/** POST /api/admin/messages/mark-read — { ids: [...] } */
 export async function markMessagesRead(req, res) {
   const ids = (Array.isArray(req.body.ids) ? req.body.ids : []).filter((id) => mongoose.isValidObjectId(id));
   const result = await Message.updateMany({ _id: { $in: ids }, read: false }, { read: true });
   res.json({ updated: result.modifiedCount });
 }
 
-/** DELETE /api/admin/messages/:id */
 export async function deleteMessage(req, res) {
   const message = await findMessage(req.params.id);
   await message.deleteOne();

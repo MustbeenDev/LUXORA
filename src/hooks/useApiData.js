@@ -1,12 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 
-/**
- * Loads data from the API and reloads whenever `key` changes (pass a string built from
- * the request's inputs, e.g. JSON.stringify(filters)).
- *
- * While a new request is running the previous data stays visible and `loading` is true,
- * so lists don't flash empty when a filter changes.
- */
 export function useApiData(loader, key = '') {
   const [state, setState] = useState({ requestKey: null, data: null, error: '' });
   const [tick, setTick] = useState(0);
@@ -31,7 +24,6 @@ export function useApiData(loader, key = '') {
     return () => {
       active = false;
     };
-    // `loader` is a new function on every render; `requestKey` already captures its inputs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestKey]);
 

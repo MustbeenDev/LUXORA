@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 
-/** Question / answer list — one answer open at a time. */
 export default function FaqAccordion({ items, idPrefix }) {
   const [openQuestion, setOpenQuestion] = useState(null);
 

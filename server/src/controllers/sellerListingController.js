@@ -9,7 +9,6 @@ import { categoryOwnerOf, categoryOwnersFor, setCategoryBySeller } from '../serv
 const LOCKED_MESSAGE =
   'Another store already sells this product and chose its category, so it can’t be changed.';
 
-/** Adds `categoryLocked` (another store decides this product's category) to listings. */
 async function withCategoryLock(listings, sellerId) {
   const owners = await categoryOwnersFor(
     listings.map((listing) => listing.product?._id || listing.product).filter(Boolean),
@@ -90,11 +89,6 @@ function validateListing(body) {
   };
 }
 
-/**
- * The category a Store Owner picks for a listing. It must be an active, approved
- * category; the product's current category (or the listing's current choice) is
- * always accepted, even if it is an older value. Returns '' when none was sent.
- */
 async function readCategoryChoice(body, ...currentValues) {
   if (body.category === undefined || body.category === null) return '';
 
@@ -111,10 +105,6 @@ async function readCategoryChoice(body, ...currentValues) {
   return slug;
 }
 
-/**
- * GET /api/seller/listings
- * Store Owner sees only their own listings.
- */
 export async function getMyListings(req, res) {
   const listings = await SellerListing.find({
     seller: getSellerId(req),
@@ -126,11 +116,6 @@ export async function getMyListings(req, res) {
   res.json({ listings: await withCategoryLock(listings, getSellerId(req)) });
 }
 
-/**
- * GET /api/seller/catalog/:productId/category
- * For the create-listing form: the product's current category, and whether this
- * Store Owner may choose another one (not when another store already decides it).
- */
 export async function getCatalogProductCategory(req, res) {
   const product = await findCatalogProduct(req.params.productId);
   const owner = await categoryOwnerOf(product._id);
@@ -143,10 +128,6 @@ export async function getCatalogProductCategory(req, res) {
   });
 }
 
-/**
- * POST /api/seller/listings
- * Create a listing for a global catalog product.
- */
 export async function createMyListing(req, res) {
   const seller = getSellerId(req);
   const product = await findCatalogProduct(req.body.productId);
@@ -165,8 +146,6 @@ export async function createMyListing(req, res) {
 
   const fields = validateListing(req.body);
 
-  // The Store Owner chooses the category; it is applied when LUXORA approves the
-  // listing. If another store already sells this product, its category stays.
   const owner = await categoryOwnerOf(product._id);
   const locked = Boolean(owner) && owner !== String(seller);
   const choice = await readCategoryChoice(req.body, product.category);
@@ -219,10 +198,6 @@ export async function createMyListing(req, res) {
   }
 }
 
-/**
- * PATCH /api/seller/listings/:id
- * Store Owner can update only their own listing.
- */
 export async function updateMyListing(req, res) {
   if (!mongoose.isValidObjectId(req.params.id)) {
     throw new ApiError(404, 'Listing not found.');
@@ -248,9 +223,6 @@ export async function updateMyListing(req, res) {
   const priceChanged = fields.price !== Number(listing.price);
   const previousStock = Number(listing.stockQuantity || 0);
 
-  // Category: the Store Owner decides it, unless another store selling the same
-  // product decided first. On an approved listing the change applies right away;
-  // otherwise it is applied when LUXORA approves the listing.
   let categoryResult = '';
   let applyCategory = null;
   if (req.body.category !== undefined) {
@@ -279,8 +251,6 @@ export async function updateMyListing(req, res) {
     }
   }
 
-  // Stock changes are applied only if no order changed the stock meanwhile,
-  // and are written to the stock history.
   if (fields.stockQuantity !== previousStock) {
     const result = await SellerListing.updateOne(
       { _id: listing._id, seller: getSellerId(req), stockQuantity: previousStock },
@@ -311,8 +281,6 @@ export async function updateMyListing(req, res) {
   listing.price = fields.price;
   listing.sellerSKU = fields.sellerSKU;
 
-  // Price changes require marketplace reapproval.
-  // Stock and SKU changes do not reset approval.
   if (priceChanged) {
     listing.status = 'pending';
   }
@@ -340,10 +308,6 @@ export async function updateMyListing(req, res) {
   });
 }
 
-/**
- * PATCH /api/seller/listings/:id/status
- * Store Owner can activate or deactivate approved listings.
- */
 export async function updateMyListingStatus(req, res) {
   const { id } = req.params;
   const { status } = req.body;
@@ -368,7 +332,6 @@ export async function updateMyListingStatus(req, res) {
     throw new ApiError(404, 'Listing not found.');
   }
 
-  // Pending and rejected listings need marketplace approval.
   if (['pending', 'rejected'].includes(listing.status)) {
     throw new ApiError(
       400,
@@ -397,10 +360,6 @@ export async function updateMyListingStatus(req, res) {
   });
 }
 
-/**
- * GET /api/seller/listings/:id
- * Store Owner can view only their own listing.
- */
 export async function getMyListingById(req, res) {
   if (!mongoose.isValidObjectId(req.params.id)) {
     throw new ApiError(404, 'Listing not found.');

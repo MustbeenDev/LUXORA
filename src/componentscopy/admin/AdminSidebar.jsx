@@ -39,7 +39,6 @@ import { useShop } from '../../hooks/useShop';
 import { countUnread } from '../../utils/messages';
 import { needsAction } from '../../utils/orders';
 
-/** Admin menu, grouped by management area. */
 const NAV_GROUPS = [
   {
     label: 'Store',
@@ -113,7 +112,6 @@ const subscribe = (callback) => {
 
 const getIsDesktop = () => window.matchMedia(DESKTOP_QUERY).matches;
 
-/** Fixed sidebar on desktop, slide-in drawer on mobile. */
 export default function AdminSidebar({ open, onClose, storeLogo }) {
   const { orders, products } = useShop();
   const { messages } = useContent();

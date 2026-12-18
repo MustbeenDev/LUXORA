@@ -39,7 +39,6 @@ function groupItemsBySeller(items = []) {
   return Array.from(groups.values());
 }
 
-/** Route: /account/orders */
 export default function AccountOrders() {
   const { orders: myOrders, loading, error } = useMyOrders();
 
@@ -100,7 +99,6 @@ export default function AccountOrders() {
                 key={order.id}
                 className="overflow-hidden rounded-md border border-line bg-card"
               >
-                {/* Order header */}
                 <div className="flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-line bg-page/60 px-5 py-3 text-[12.5px]">
                   <div>
                     <p className="text-muted">Order</p>
@@ -139,7 +137,6 @@ export default function AccountOrders() {
                   </span>
                 </div>
 
-                {/* Seller-wise products */}
                 <div className="space-y-4 px-5 py-4">
                   {sellerGroups.map((group) => (
                     <div
@@ -205,7 +202,6 @@ export default function AccountOrders() {
                   ))}
                 </div>
 
-                {/* Order footer */}
                 <div className="flex flex-wrap items-center gap-4 border-t border-line px-5 py-4">
                   <p className="min-w-0 flex-1 text-[12px] text-muted">
                     {itemCount} item{itemCount === 1 ? '' : 's'}

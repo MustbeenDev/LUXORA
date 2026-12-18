@@ -53,7 +53,6 @@ function downloadCsv(customers) {
   URL.revokeObjectURL(url);
 }
 
-/** Route: /admin/customers  (filters in the URL: ?q=ali&type=guest&sort=orders&page=2) */
 export default function AdminCustomers() {
   const { orders } = useShop();
   const { searchParams, updateParams, clearParams } = useUrlFilters(DEFAULTS);

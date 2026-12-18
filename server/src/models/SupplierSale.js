@@ -172,14 +172,12 @@ const supplierSaleSchema = new mongoose.Schema(
   },
 );
 
-// Supplier-wise customer statement queries
 supplierSaleSchema.index({
   supplier: 1,
   customer: 1,
   saleDate: -1,
 });
 
-// Supplier-wise sales listing
 supplierSaleSchema.index({
   supplier: 1,
   status: 1,

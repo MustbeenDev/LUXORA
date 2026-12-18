@@ -1,6 +1,5 @@
 import mongoose from 'mongoose';
 
-/** A message sent from the Contact page (Admin → Messages). */
 const messageSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },

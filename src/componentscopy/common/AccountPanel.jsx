@@ -11,7 +11,6 @@ const LINKS = [
   { to: '/account/profile', label: 'Profile & Security', icon: UserCog },
 ];
 
-/** Navbar account dropdown: links when logged in, Log in / Create account for guests. */
 export default function AccountPanel({ onClose }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();

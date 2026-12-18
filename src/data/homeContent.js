@@ -1,19 +1,3 @@
-/**
- * Home page content.
- * ⚠️ Sample copy — replace text with your own brand story and offers.
- *
- * 👉 IMAGES for the home page (put them in /public/images/):
- *    home-hero.jpg                 hero, ~1920 × 900, subject on the right
- *    category-living-room.jpg      category tiles, ~900 × 900
- *    category-bedroom.jpg
- *    category-dining-room.jpg
- *    category-office.jpg
- *    category-outdoor.jpg
- *    promo-sale.jpg                promo cards, ~1200 × 800
- *    promo-new.jpg
- *    story.jpg                     brand story, portrait ~1000 × 1250
- */
-
 export const HOME_HERO = {
   eyebrow: 'New Season Collection',
   title: ['Timeless Pieces,', 'Thoughtfully Made'],
@@ -24,7 +8,6 @@ export const HOME_HERO = {
   image: '/images/home-hero.jpg',
 };
 
-/** `icon` keys map to Lucide icons in FeatureStrip.jsx */
 export const HOME_FEATURES = [
   { icon: 'truck', title: 'Free Delivery', text: 'On all orders over $100' },
   { icon: 'returns', title: 'Easy Returns', text: '30 days to change your mind' },
@@ -32,7 +15,6 @@ export const HOME_FEATURES = [
   { icon: 'support', title: 'Here to Help', text: 'Mon – Sat, 9:00 AM – 6:00 PM' },
 ];
 
-/** `value` must match CATEGORY_OPTIONS in filterOptions.js */
 export const HOME_CATEGORIES = [
   { value: 'living-room', label: 'Living Room', blurb: 'Sofas, lounge chairs & tables', image: '/images/category-living-room.jpg' },
   { value: 'bedroom', label: 'Bedroom', blurb: 'Beds, nightstands & lighting', image: '/images/category-bedroom.jpg' },
@@ -41,7 +23,6 @@ export const HOME_CATEGORIES = [
   { value: 'outdoor', label: 'Outdoor', blurb: 'Loungers & dining sets', image: '/images/category-outdoor.jpg' },
 ];
 
-/** Product tabs. `action` is applied when "View all" opens the shop. */
 export const HOME_PRODUCT_TABS = [
   { id: 'best', label: 'Best Sellers', action: { type: 'sort', value: 'best-selling' } },
   { id: 'new', label: 'New Arrivals', action: { type: 'sort', value: 'newest' } },
@@ -69,7 +50,6 @@ export const HOME_PROMOS = [
   },
 ];
 
-/** `icon` keys map to Lucide icons in BrandStory.jsx */
 export const BRAND_STORY = {
   eyebrow: 'Our Philosophy',
   title: 'Furniture made to be lived with',

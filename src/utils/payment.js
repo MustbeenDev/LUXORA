@@ -1,19 +1,12 @@
-/**
- * Card and mobile-account helpers for the payment page (LUXORA Pay).
- * The server checks everything again (server/src/utils/cards.js).
- */
 import { CARD_BRANDS } from '../data/checkoutOptions';
 
 export const digitsOnly = (value = '') => String(value).replace(/\D/g, '');
-
-/* ---------------------------------- Cards --------------------------------- */
 
 export const detectCardBrand = (number) => {
   const digits = digitsOnly(number);
   return digits ? (CARD_BRANDS.find((brand) => brand.pattern.test(digits)) ?? null) : null;
 };
 
-/** "4242424242424242" → "4242 4242 4242 4242" (Amex: "3782 822463 10005"). */
 export const formatCardNumber = (value) => {
   const brand = detectCardBrand(value);
   const maxLength = brand ? Math.max(...brand.lengths) : 19;
@@ -22,7 +15,6 @@ export const formatCardNumber = (value) => {
   return digits.split('').reduce((out, digit, index) => (gaps.includes(index) ? `${out} ${digit}` : out + digit), '');
 };
 
-/** Standard checksum used by all major card networks. */
 export const passesLuhn = (number) => {
   const digits = digitsOnly(number);
   let sum = 0;
@@ -39,7 +31,6 @@ export const passesLuhn = (number) => {
   return digits.length > 0 && sum % 10 === 0;
 };
 
-/** "0428" → "04/28" */
 export const formatExpiry = (value) => {
   const digits = digitsOnly(value).slice(0, 4);
   return digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
@@ -55,7 +46,6 @@ const expiryError = (value, now = new Date()) => {
   return null;
 };
 
-/** { cardNumber, cardName, cardExpiry, cardCvc } → { field: message } ({} = fine). */
 export function validateCardForm(form) {
   const errors = {};
   const brand = detectCardBrand(form.cardNumber);
@@ -71,15 +61,11 @@ export function validateCardForm(form) {
   return errors;
 }
 
-/* ------------------------------ Mobile accounts ----------------------------- */
-
-/** "03001234567" → "0300-1234567" */
 export const formatWalletNumber = (value) => {
   const digits = digitsOnly(value).slice(0, 11);
   return digits.length > 4 ? `${digits.slice(0, 4)}-${digits.slice(4)}` : digits;
 };
 
-/** { walletNumber, cnic } → { field: message }. JazzCash also asks for the last 6 digits of the CNIC. */
 export function validateWalletForm(form, method) {
   const errors = {};
   if (!/^03\d{9}$/.test(digitsOnly(form.walletNumber))) errors.walletNumber = 'Enter an 11-digit mobile number, e.g. 0300-1234567.';
@@ -87,9 +73,6 @@ export function validateWalletForm(form, method) {
   return errors;
 }
 
-/* ---------------------------------- Time ---------------------------------- */
-
-/** 125 → "2:05" */
 export const formatCountdown = (seconds) => {
   const safe = Math.max(0, Math.ceil(seconds));
   return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, '0')}`;

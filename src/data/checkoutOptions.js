@@ -1,7 +1,3 @@
-/**
- * Checkout settings: countries, provinces, delivery methods, payment methods, card brands.
- * ⚠️ Sample values — adjust to the places you deliver and the payment partners you use.
- */
 import { STORE_SETTINGS } from './storeSettings';
 
 export const COUNTRIES = [
@@ -17,7 +13,6 @@ export const COUNTRIES = [
 
 export const DEFAULT_COUNTRY = 'PK';
 
-/** Shown as a dropdown when the country is Pakistan; other countries get a text field. */
 export const PK_PROVINCES = [
   'Punjab',
   'Sindh',
@@ -28,21 +23,11 @@ export const PK_PROVINCES = [
   'Azad Jammu & Kashmir',
 ];
 
-/**
- * Delivery methods. Standard uses the cart rule (free over the threshold, otherwise SHIPPING_RATE).
- * The Express price comes from Admin → Settings.
- * days: [min, max] business days used for the estimated delivery date.
- */
 export const DELIVERY_METHODS = [
   { id: 'standard', label: 'Standard Delivery', days: [5, 9], price: null },
   { id: 'express', label: 'Express Delivery', days: [2, 4], price: STORE_SETTINGS.delivery.expressRate },
 ];
 
-/**
- * Payment methods. Card, JazzCash and Easypaisa are paid on the payment page (LUXORA Pay, the store's
- * test gateway — src/data/testPayments.js); Cash on Delivery is paid at the door.
- * 👉 Keep in step with PAYMENT_METHODS in server/src/data/storeOptions.js.
- */
 export const PAYMENT_METHODS = [
   {
     id: 'card',
@@ -68,10 +53,6 @@ export const PAYMENT_METHODS = [
 
 export const DEFAULT_PAYMENT_METHOD = 'card';
 
-/**
- * Card brands detected from the first digits of the number (used on the payment page).
- * gaps: where spaces go when formatting (Amex is 4-6-5, the others 4-4-4-4…).
- */
 export const CARD_BRANDS = [
   { id: 'amex', label: 'American Express', short: 'Amex', pattern: /^3[47]/, lengths: [15], cvc: 4, gaps: [4, 10] },
   { id: 'visa', label: 'Visa', short: 'Visa', pattern: /^4/, lengths: [13, 16, 19], cvc: 3, gaps: [4, 8, 12] },

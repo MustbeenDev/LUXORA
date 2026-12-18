@@ -26,23 +26,21 @@ import { formatPrice } from '../../utils/format';
 import { formatMessageDate, getReplyLink, getTopicLabel } from '../../utils/messages';
 import { formatOrderDate, formatOrderDateTime } from '../../utils/orders';
 
-/** Route: /admin/messages/:messageId */
 export default function AdminMessageDetail() {
   const { messageId } = useParams();
   const navigate = useNavigate();
   const { messages, updateMessage, deleteMessage } = useContent();
   const { orders } = useShop();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [busy, setBusy] = useState(false); // a change is being saved on the server
-  const [actionError, setActionError] = useState(null); // { messageId, text }
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState(null);
   const message = messages.find((item) => item.id === messageId) ?? null;
 
-  // Opening a message marks it as read — once, so "Mark as unread" isn't undone straight away.
   const markedId = useRef(null);
   useEffect(() => {
     if (!message || message.read || markedId.current === message.id) return;
     markedId.current = message.id;
-    updateMessage(message.id, { read: true }).catch(() => {}); // not critical: it stays unread if this fails
+    updateMessage(message.id, { read: true }).catch(() => {});
   }, [message, updateMessage]);
 
   if (!message) {
@@ -64,7 +62,6 @@ export default function AdminMessageDetail() {
     getCustomers().some((user) => user.email.toLowerCase() === email);
   const otherMessages = messages.filter((item) => item.email === message.email && item.id !== message.id);
 
-  /** Saves a change on the server, then goes back to the list with `flash` (or stays and shows why it failed). */
   const run = async (action, flash) => {
     setBusy(true);
     setActionError(null);

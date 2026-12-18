@@ -21,7 +21,6 @@ import {
 const PAGE_SIZE = 10;
 const DEFAULTS = { status: 'all', sort: 'newest', seller: 'all', supplier: 'all' };
 
-/** Store Owners that appear in the loaded orders, for the "Sold by" filter. */
 function getSellerOptions(orders) {
   const sellers = new Map();
   orders.forEach((order) =>
@@ -54,7 +53,6 @@ function downloadCsv(orders) {
   URL.revokeObjectURL(url);
 }
 
-/** Route: /admin/orders  (filters live in the URL: ?status=shipped&q=ali&sort=oldest&page=2) */
 export default function AdminOrders() {
   const { orders } = useShop();
   const { searchParams, updateParams, clearParams } = useUrlFilters(DEFAULTS);
@@ -66,7 +64,6 @@ export default function AdminOrders() {
   const sellerParam = searchParams.get('seller') ?? 'all';
   const supplier = searchParams.get('supplier') ?? 'all';
   const [suppliers, setSuppliers] = useState([]);
-  // Order numbers containing products the chosen supplier supplies (worked out by the server).
   const [supplierResult, setSupplierResult] = useState({ supplier: null, ids: new Set() });
   const supplierOrderIds = useMemo(
     () => (supplier === 'all' ? null : supplierResult.supplier === supplier ? supplierResult.ids : new Set()),
@@ -134,7 +131,6 @@ export default function AdminOrders() {
       />
 
       <Panel bodyClassName="">
-        {/* Status tabs */}
         <nav aria-label="Filter by status" className="border-b border-line">
           <ul className="flex gap-1 overflow-x-auto px-3 pt-2">
             {tabs.map((tab) => {
@@ -160,7 +156,6 @@ export default function AdminOrders() {
           </ul>
         </nav>
 
-        {/* Search + sort */}
         <div className="flex flex-col gap-3 border-b border-line p-4 lg:flex-row lg:flex-wrap lg:items-center">
           <div className="relative min-w-[220px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
@@ -249,7 +244,6 @@ export default function AdminOrders() {
           )
         ) : (
           <>
-            {/* Table — tablets and up */}
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-[13.5px]">
                 <thead className="bg-page/60 text-[12px] uppercase tracking-[0.06em] text-muted">
@@ -306,7 +300,6 @@ export default function AdminOrders() {
               </table>
             </div>
 
-            {/* Cards — phones */}
             <ul className="divide-y divide-line md:hidden">
               {visible.map((order) => (
                 <li key={order.id}>

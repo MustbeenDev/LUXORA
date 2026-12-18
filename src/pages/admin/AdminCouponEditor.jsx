@@ -40,14 +40,12 @@ function RowActions({ coupon, onDelete }) {
   );
 }
 
-/** Route: /admin/coupons */
 export default function AdminCoupons() {
   const { coupons, orders, updateCoupon, deleteCoupon } = useShop();
   const location = useLocation();
-  // { type: 'success' | 'error', text }
   const [notice, setNotice] = useState(() => (location.state?.flash ? { type: 'success', text: location.state.flash } : null));
-  const [pending, setPending] = useState(null); // coupon waiting for "Delete?" confirmation
-  const [busyCode, setBusyCode] = useState(null); // coupon being saved on the server
+  const [pending, setPending] = useState(null);
+  const [busyCode, setBusyCode] = useState(null);
 
   const usage = useMemo(() => getCouponUsage(orders), [orders]);
   const totals = Object.values(usage).reduce(
@@ -56,7 +54,6 @@ export default function AdminCoupons() {
   );
   const activeCount = coupons.filter((coupon) => getCouponStatus(coupon) === 'active').length;
 
-  /** Runs a server change for one coupon, then shows what happened (or why it failed). */
   const runForCoupon = async (code, action, successText, failText) => {
     setBusyCode(code);
     try {
@@ -140,7 +137,6 @@ export default function AdminCoupons() {
           </EmptyState>
         ) : (
           <>
-            {/* Table — tablets and up */}
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-[13.5px]">
                 <thead className="bg-page/60 text-[12px] uppercase tracking-[0.06em] text-muted">
@@ -197,7 +193,6 @@ export default function AdminCoupons() {
               </table>
             </div>
 
-            {/* Cards — phones */}
             <ul className="divide-y divide-line md:hidden">
               {coupons.map((coupon) => (
                 <li key={coupon.code} className="px-4 py-4">

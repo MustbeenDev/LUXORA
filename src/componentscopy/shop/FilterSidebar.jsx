@@ -16,10 +16,6 @@ import FilterCheckboxList from './FilterCheckboxList';
 import FilterSection from './FilterSection';
 import PriceRangeSlider from './PriceRangeSlider';
 
-/**
- * On a category page: links to its sub-categories (or, for the deepest level, to the
- * categories next to it), plus a way back up — like Daraz's "Related categories".
- */
 function CategoryLinks({ scope, counts, onNavigate }) {
   useCategoryTreeVersion();
   const current = getCategory(scope);
@@ -92,12 +88,6 @@ function RatingFilter({ value, counts, onSelect }) {
   );
 }
 
-/**
- * Product filters. Static sidebar on desktop (≥1024px), slide-in drawer below that.
- * Filters apply instantly; "Apply Filters" closes the drawer and jumps to the results.
- * `scope` (a category slug) is set on category pages: the Categories section then
- * links to sub-categories instead of showing checkboxes.
- */
 export default function FilterSidebar({ open, onClose, onApply, scope = null }) {
   const {
     filters,
@@ -116,7 +106,6 @@ export default function FilterSidebar({ open, onClose, onApply, scope = null }) 
 
   return (
     <>
-      {/* Mobile overlay */}
       <div
         onClick={onClose}
         aria-hidden="true"
@@ -132,7 +121,6 @@ export default function FilterSidebar({ open, onClose, onApply, scope = null }) 
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        {/* Header */}
         <div className="flex items-center justify-between border-b border-line px-4 py-[10px]">
           <h2 className="flex items-center gap-2 text-[15px] font-semibold leading-5 text-ink">
             <Funnel className="h-4 w-4" strokeWidth={2} />

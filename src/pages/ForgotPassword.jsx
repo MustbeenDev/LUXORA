@@ -7,7 +7,6 @@ import { BRAND } from '../data/siteConfig';
 import { useAuth } from '../hooks/useAuth';
 import { isValidEmail } from '../utils/validation';
 
-/** Route: /forgot-password */
 export default function ForgotPassword() {
   const { requestPasswordReset } = useAuth();
   const [email, setEmail] = useState('');

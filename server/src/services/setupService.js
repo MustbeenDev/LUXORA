@@ -1,12 +1,3 @@
-/**
- * Safe, repeatable start-up steps (run every time the API starts; they only add what's missing).
- *   - Default product categories, plus any category already used by existing products,
- *     so the new Category collection matches the catalog without changing any product.
- *   - The default chart of accounts (incl. 2200 Seller Payables and 4300 Marketplace
- *     Commission Revenue). Orders, payments and purchases post journal entries, which
- *     failed with a server error until someone ran Admin → Accounting setup by hand.
- *     Existing accounts are never changed.
- */
 import Category from '../models/Category.js';
 import ChartOfAccount from '../models/ChartOfAccount.js';
 import Product from '../models/Product.js';

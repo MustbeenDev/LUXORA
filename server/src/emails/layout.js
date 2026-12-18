@@ -1,24 +1,7 @@
-/**
- * Turns a list of simple blocks into an email: an HTML version in the store's colours and a plain-text
- * version for mail apps that don't show HTML. Every text is escaped, so customer input is always safe.
- *
- * Blocks:
- *   { eyebrow: 'Order confirmed' }        small gold line above the heading
- *   { heading: 'Thank you, Ayesha!' }
- *   { p: parts }                          paragraph — parts: 'text' | { b: 'bold' } | { a: url, text }
- *   { small: parts }                      smaller grey paragraph
- *   { note: parts }                       highlighted box
- *   { button: 'View your order', url }
- *   { code: 'WELCOME15' }                 large coupon code
- *   { rows: [['Label', 'Value'], …] }     label / value table (a value may have several lines)
- *   { items, totals }                     order lines and totals
- *   { divider: true }
- */
 import { BRAND_NAME, DEFAULT_CONTACT, DEFAULT_RETURN_DAYS } from '../data/storeOptions.js';
 import Settings from '../models/Settings.js';
 import { formatPrice } from '../utils/pricing.js';
 
-// The store's colours (the same as the website).
 const COLORS = {
   page: '#F7F4EE',
   sand: '#EAE3D7',
@@ -176,7 +159,6 @@ function blockToText(block) {
   return '';
 }
 
-/** The store's contact details and return window (Admin → Settings, or the defaults). */
 export async function getStoreDetails() {
   const settings = await Settings.findById('store').lean();
   return {
@@ -185,10 +167,6 @@ export async function getStoreDetails() {
   };
 }
 
-/**
- * Builds the email. `preheader` is the grey preview line mail apps show next to the subject.
- * `footer` is an extra line at the bottom (e.g. why they got it), `unsubscribeUrl` adds an unsubscribe link.
- */
 export async function renderEmail({ subject, preheader = '', blocks, footer = '', unsubscribeUrl = '' }) {
   const { contact } = await getStoreDetails();
   const storeLine = [...contact.address, contact.phone, contact.email].filter(Boolean).join(' · ');

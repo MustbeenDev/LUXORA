@@ -11,15 +11,13 @@ import { formatOrderDateTime } from '../utils/orders';
 import { formatPrice } from '../utils/format';
 
 const OPEN_STATES = ['open', 'authenticating', 'waiting'];
-const RETURN_SECONDS = 5; // after paying, back to the store after this long
-const STEP_DELAY_MS = 900; // a short pause, like a real bank answering
+const RETURN_SECONDS = 5;
+const STEP_DELAY_MS = 900;
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Seconds until `iso`, using the server's clock (`offset` = server time − this device's time). */
 const secondsUntil = (iso, now, offset) => (iso ? (new Date(iso).getTime() - (now + offset)) / 1000 : 0);
 
-/** Ticks every second while `active`. */
 function useClock(active) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -35,7 +33,6 @@ function PageFrame({ title, children, wide = true }) {
     <div className="min-h-screen bg-page font-sans text-ink">
       <title>{title}</title>
       <meta name="robots" content="noindex" />
-      {/* The address holds the payment's private id — don't pass it on to other sites. */}
       <meta name="referrer" content="no-referrer" />
       <PaymentHeader />
       <main className={`mx-auto px-4 py-8 sm:px-6 lg:py-12 ${wide ? 'max-w-5xl' : 'max-w-lg'}`}>{children}</main>
@@ -48,27 +45,20 @@ const paidWith = (payment) =>
     ? `${payment.card.brand} ending in ${payment.card.last4}`
     : `${payment.method === 'jazzcash' ? 'JazzCash' : 'Easypaisa'} · ${payment.walletNumber}`;
 
-/**
- * Route: /pay/:paymentId — LUXORA Pay, the store's TEST payment gateway.
- * Card: details → bank code (3-D Secure) → paid. JazzCash / Easypaisa: number → approve in the app → paid.
- * Then the customer goes back to the order page. No real money moves (see src/data/testPayments.js).
- */
 export default function Payment() {
   const { paymentId } = useParams();
   const navigate = useNavigate();
-  const [data, setData] = useState(null); // { payment, order, returnUrl, offset }
-  const [loadError, setLoadError] = useState(null); // { status, message }
-  const [tab, setTab] = useState(null); // the method shown while the page is open
+  const [data, setData] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+  const [tab, setTab] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [pickedCard, setPickedCard] = useState(null);
-  const [paidAt, setPaidAt] = useState(null); // set when the payment succeeds on this visit → auto return
+  const [paidAt, setPaidAt] = useState(null);
   const wasOpen = useRef(false);
 
-  // `receivedAt`: when the answer arrived (before any pause), so the countdowns match the server's clock.
   const show = useCallback((next, receivedAt = Date.now()) => {
-    // Paid while this page was open (here, or approved on the phone) → go back to the store by itself.
     if (next.payment.status === 'paid' && wasOpen.current) setPaidAt(Date.now());
     wasOpen.current = OPEN_STATES.includes(next.payment.status);
     setData({ ...next, offset: new Date(next.serverTime).getTime() - receivedAt });
@@ -104,35 +94,30 @@ export default function Payment() {
   const returnSecondsLeft = paidAt ? RETURN_SECONDS - (now - paidAt) / 1000 : RETURN_SECONDS;
   const method = tab ?? payment?.method ?? 'card';
 
-  // Start at the top, and again when the payment ends (the result screen is short).
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [paymentId, isOpen]);
 
-  // Time ran out (page or wallet request): the server closes it — load the new state once.
   const timedOut = isOpen && (pageSecondsLeft <= 0 || (payment.status === 'waiting' && requestSecondsLeft <= 0));
   useEffect(() => {
     if (timedOut) refresh();
   }, [timedOut, refresh]);
 
-  // While a wallet request waits, check now and then whether it was approved (e.g. on the phone).
   useEffect(() => {
     if (payment?.status !== 'waiting') return undefined;
     const timer = setInterval(refresh, 4000);
     return () => clearInterval(timer);
   }, [payment?.status, refresh]);
 
-  // Paid on this visit: back to the store after a few seconds.
   useEffect(() => {
     if (paidAt && returnSecondsLeft <= 0) navigate(data.returnUrl, { replace: true });
   }, [paidAt, returnSecondsLeft, navigate, data?.returnUrl]);
 
-  /** Sends one step to the gateway; failed payments come back as 402 with the reason (shown from the server's state). */
   const run = async (action, delay = STEP_DELAY_MS) => {
     setBusy(true);
     setError('');
     setFieldErrors({});
-    const pause = wait(delay); // a declined card takes a moment too
+    const pause = wait(delay);
     try {
       const next = await action();
       const receivedAt = Date.now();
@@ -143,7 +128,6 @@ export default function Payment() {
       await pause;
       if (problem.status === 400 && Object.keys(problem.fields ?? {}).length) setFieldErrors(problem.fields);
       else if (problem.status !== 402 && problem.status !== 409) setError(problem.message);
-      // The payment changed on the server (declined, closed…): show its latest state.
       if (problem.status === 402 || problem.status === 409) await refresh();
       return null;
     } finally {
@@ -159,8 +143,6 @@ export default function Payment() {
     if (isOpen) await run(() => paymentService.cancelPayment(paymentId), 0);
     navigate(`${data.returnUrl}&payment=cancelled`, { replace: true });
   };
-
-  /* ------------------------------------------------------------- Loading */
 
   if (!data) {
     if (!loadError) {
@@ -194,8 +176,6 @@ export default function Payment() {
       </PageFrame>
     );
   }
-
-  /* ------------------------------------------------------- Paid / closed */
 
   const pageTitle = `Pay ${formatPrice(payment.amount)} | ${GATEWAY_NAME}`;
 
@@ -259,9 +239,7 @@ export default function Payment() {
     );
   }
 
-  /* ---------------------------------------------------------------- Paying */
-
-  const step = payment.status; // open · authenticating · waiting
+  const step = payment.status;
   const shownError = error || (step === 'open' && payment.method === method ? payment.lastError : '');
 
   return (
@@ -331,7 +309,7 @@ export default function Payment() {
                 onEdit={clearFieldError}
                 onSubmit={(code) => run(() => paymentService.verifyCardCode(paymentId, code))}
                 onBack={() => {
-                  setPickedCard(null); // "Use a different card": start with an empty form
+                  setPickedCard(null);
                   run(() => paymentService.restartPayment(paymentId), 0);
                 }}
               />

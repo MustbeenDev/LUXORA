@@ -1,8 +1,3 @@
-/**
- * Store Owner Portal — dashboard, own orders (with status updates), earnings & payouts,
- * buying stock from suppliers, and the store profile. Everything is loaded from
- * /api/seller/*, which the server scopes to the signed-in Store Owner.
- */
 import { useEffect, useMemo, useState } from 'react';
 import { useApiData } from '../../hooks/useApiData';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
@@ -36,7 +31,6 @@ import { formatDay, formatMoney, sellerApi, statusLabel } from '../../services/m
 import { AdminPageHeader, StatCard } from '../admin/AdminUI';
 import { adminButton } from '../admin/adminStyles';
 
-// Same styles as the admin panel (componentscopy/admin/AdminUI.jsx + adminStyles.js).
 export const inputClass =
   'w-full rounded-md border border-line bg-card px-3 py-2.5 text-[13.5px] text-ink placeholder:text-muted focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20';
 const primaryButton = adminButton.primary;
@@ -68,12 +62,10 @@ export function Pill({ status }) {
   );
 }
 
-/** Admin page heading. */
 function Heading({ title, description, children }) {
   return <AdminPageHeader title={title} description={description} actions={children} />;
 }
 
-/** Admin stat card (optionally a link). */
 function Tile({ label, value, note, icon, to }) {
   const body = <StatCard label={label} value={value} hint={note} icon={icon} />;
   return to ? <Link to={to} className="block h-full transition-colors [&>div]:h-full [&>div]:hover:border-gold">{body}</Link> : body;
@@ -100,7 +92,6 @@ function Done({ children }) {
   return children ? <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800" role="status">{children}</div> : null;
 }
 
-/** Admin empty state (smaller title, it sits inside panels). */
 function Empty({ icon: Icon = Package, title, text, children }) {
   return (
     <div className="flex flex-col items-center px-6 py-12 text-center">
@@ -130,8 +121,6 @@ function Pages({ page, totalPages, onChange }) {
     </div>
   );
 }
-
-/* -------------------------------- Dashboard -------------------------------- */
 
 export function SellerDashboard() {
   const { data, loading, error, reload } = useApiData(() => sellerApi.dashboard(), JSON.stringify([]));
@@ -188,8 +177,6 @@ export function SellerDashboard() {
     </div>
   );
 }
-
-/* ---------------------------------- Orders --------------------------------- */
 
 const ORDER_TABS = ['all', 'pending', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'];
 
@@ -430,8 +417,6 @@ export function SellerOrderDetail() {
   );
 }
 
-/* --------------------------------- Earnings -------------------------------- */
-
 export function SellerEarnings() {
   const { data, loading, error, reload } = useApiData(() => sellerApi.earnings(), JSON.stringify([]));
   if (loading) return <Spinner label="Loading earnings…" />;
@@ -491,8 +476,6 @@ export function SellerEarnings() {
     </div>
   );
 }
-
-/* ------------------------- Buying from suppliers --------------------------- */
 
 function SupplyCatalog({ onOrdered }) {
   const [search, setSearch] = useState('');
@@ -742,8 +725,6 @@ export function SellerPurchases() {
     </div>
   );
 }
-
-/* ------------------------------ Store profile ------------------------------ */
 
 const STORE_FIELDS = [
   ['name', 'Store name', 'Shown to customers on product pages', 80],

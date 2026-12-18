@@ -1,8 +1,3 @@
-/**
- * Product rules. Colours and materials must match src/data/filterOptions.js on the website.
- * Categories are managed in Admin → Categories (CATEGORIES below are only the defaults
- * that are created on first start).
- */
 import { assertValid, text } from './validate.js';
 
 export const CATEGORIES = ['living-room', 'bedroom', 'dining-room', 'office', 'outdoor'];
@@ -13,11 +8,10 @@ const BADGES = [null, 'new', 'sale'];
 const IMAGE_PATH = /^(\/|https?:\/\/)\S+\.(jpe?g|png|webp|avif)$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** "Bouclé Armchair" → "boucle-armchair" (same as the website's slugify). */
 export const slugify = (value) =>
   String(value)
     .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '') // remove accents
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
@@ -69,10 +63,6 @@ export function attachOfferDetails(product, now = new Date()) {
   };
 }
 
-/**
- * Checks a product sent by the admin panel and returns the cleaned fields
- * (without `id` and `slug`). Throws a 400 error with the same field names as the product form.
- */
 export function checkProduct(raw = {}) {
   const product = {
     name: text(raw.name),
@@ -107,8 +97,6 @@ export function checkProduct(raw = {}) {
     errors.oldPrice = 'The compare-at price must be higher than the price.';
   }
   if (!IMAGE_PATH.test(product.image)) errors.image = 'Enter an image path like /images/product-25.jpg.';
-  // Categories live in the database (Admin → Categories); the controller checks the slug is
-  // active and approved. Here we only check its shape.
   if (typeof product.category !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(product.category) || product.category.length > 70) {
     errors.category = 'Please choose a category.';
   }
@@ -131,7 +119,6 @@ export function checkProduct(raw = {}) {
     title: text(rawOffer?.title).slice(0, 100),
     description: text(rawOffer?.description).slice(0, 500),
     discountType: rawOffer?.discountType === 'fixed' ? 'fixed' : 'percentage',
-    // A missing value must not become NaN (it would fail to save even with the offer switched off).
     discountValue: Number.isFinite(Number(rawOffer?.discountValue)) ? Number(rawOffer.discountValue) : 0,
     startAt: rawOffer?.startAt ? new Date(rawOffer.startAt) : null,
     endAt: rawOffer?.endAt ? new Date(rawOffer.endAt) : null,

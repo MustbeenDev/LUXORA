@@ -192,10 +192,6 @@ function checkCheckout(body) {
   };
 }
 
-/* -------------------------------------------------------------
-   Marketplace helpers
-------------------------------------------------------------- */
-
 function sellerOwnsOrder(order, sellerId) {
   return (order.sellerOrders || []).some((sellerOrder) => sameId(sellerOrder.sellerId, sellerId));
 }
@@ -216,9 +212,6 @@ function removeInternalItemFields(items = []) {
   });
 }
 
-/**
- * Creates customer-safe seller shipments for order tracking.
- */
 async function buildPublicSellerShipments(publicOrder) {
   let sellerOrders = Array.isArray(publicOrder.sellerOrders) ? publicOrder.sellerOrders : [];
 
@@ -269,13 +262,6 @@ async function buildPublicSellerShipments(publicOrder) {
   });
 }
 
-/* ------------------------------------------------------------------
-   Shop
------------------------------------------------------------------- */
-
-/**
- * POST /api/orders
- */
 export async function createOrder(req, res) {
   const { contact, address, payment, notes } = checkCheckout(req.body);
 
@@ -305,7 +291,6 @@ export async function createOrder(req, res) {
 
   const sellerOrders = await buildSellerOrders(items, orderNumber, commissionRate);
 
-  // Atomic stock reservation for seller listings AND platform products.
   const { inventory, reserved } = await reserveOrderInventory(items);
 
   let order;
@@ -357,9 +342,6 @@ export async function createOrder(req, res) {
   }
 }
 
-/**
- * GET /api/orders/:id?key=…
- */
 export async function getOrder(req, res) {
   const order = await Order.findOne({
     id: normalizeOrderNumber(req.params.id),
@@ -374,9 +356,6 @@ export async function getOrder(req, res) {
   });
 }
 
-/**
- * POST /api/orders/track
- */
 export async function trackOrder(req, res) {
   const id = normalizeOrderNumber(req.body.orderNumber);
   const contact = text(req.body.contact).toLowerCase();
@@ -410,9 +389,6 @@ export async function trackOrder(req, res) {
   });
 }
 
-/**
- * GET /api/account/orders
- */
 export async function listMyOrders(req, res) {
   const orders = await Order.find({
     userId: req.user._id,
@@ -423,11 +399,6 @@ export async function listMyOrders(req, res) {
   });
 }
 
-/* ------------------------------------------------------------------
-   Admin (platform administrators: admin and super_admin)
------------------------------------------------------------------- */
-
-/** Order filter for ?seller= (Store Owner user id) and ?supplier= (Supplier id). */
 async function buildAdminOrderFilter(query = {}) {
   const filter = {};
 
@@ -443,7 +414,6 @@ async function buildAdminOrderFilter(query = {}) {
       throw new ApiError(400, 'Invalid supplier ID.');
     }
 
-    // Orders containing catalog products this supplier supplies.
     const catalogIds = await SupplierProduct.find({
       supplier: query.supplier,
       catalogProduct: { $ne: null },
@@ -482,10 +452,6 @@ async function buildAdminOrderFilter(query = {}) {
   return filter;
 }
 
-/**
- * GET /api/admin/orders
- * Every marketplace order. Optional filters: ?seller=&supplier=&status=&search=
- */
 export async function listOrders(req, res) {
   const filter = await buildAdminOrderFilter(req.query);
 
@@ -496,11 +462,6 @@ export async function listOrders(req, res) {
   res.json({ orders });
 }
 
-/**
- * PATCH /api/admin/orders/:id
- * Platform admin: order status, payments, refunds, cancellations.
- * (Store Owners update their own sub-orders through /api/seller/orders.)
- */
 export async function updateOrder(req, res) {
   const order = await Order.findOne({
     id: normalizeOrderNumber(req.params.id),
@@ -566,7 +527,6 @@ export async function updateOrder(req, res) {
 
     addHistory(status, req.body.note);
 
-    // Store Owners see the same outcome on their sub-orders.
     applyParentStatusToSellerOrders(order, status, text(req.body.note).slice(0, 300));
 
     if (status === 'delivered' && order.payment.id === 'cod') {
@@ -639,7 +599,6 @@ export async function updateOrder(req, res) {
 
     order.paymentEntries.push(paymentEntry);
 
-    // The saved entry (with its generated _id) is the last one in the array.
     const savedEntry = order.paymentEntries[order.paymentEntries.length - 1];
 
     order.amountPaid =
@@ -699,7 +658,6 @@ export async function updateOrder(req, res) {
 
     order.paymentEntries.push(paymentEntry);
 
-    // The saved entry (with its generated _id) is the last one in the array.
     const savedEntry = order.paymentEntries[order.paymentEntries.length - 1];
     order.amountPaid = amount;
     order.balanceDue = 0;
@@ -747,7 +705,6 @@ export async function updateOrder(req, res) {
 
   order.updatedAt = now;
 
-  // Keep every Store Owner's sub-order payment in step with the customer payment.
   syncSellerOrderPayments(order);
 
   await order.save();
@@ -756,8 +713,6 @@ export async function updateOrder(req, res) {
     order.status === 'delivered' &&
     order.paymentStatus === 'paid'
   ) {
-    // Splits the sale into Store Owner earnings, platform commission and
-    // platform revenue; COGS is booked only for platform-owned items.
     await recordMarketplaceSaleAccounting({
       order,
       date: now,
@@ -847,9 +802,6 @@ export async function updateOrder(req, res) {
   });
 }
 
-/**
- * POST /api/admin/orders/samples
- */
 export async function addSampleOrders(req, res) {
   if (!(await Order.exists({ demo: true }))) {
     const [products, rates] = await Promise.all([
@@ -880,9 +832,6 @@ export async function addSampleOrders(req, res) {
   res.status(201).json({ orders });
 }
 
-/**
- * DELETE /api/admin/orders/samples
- */
 export async function removeSampleOrders(req, res) {
   await Order.deleteMany({ demo: true });
 

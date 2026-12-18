@@ -3,7 +3,6 @@ import { CheckoutSection, SelectField, TextField } from './FormFields';
 
 const PROVINCE_OPTIONS = PK_PROVINCES.map((province) => ({ value: province, label: province }));
 
-/** Steps 1 & 2: contact details and shipping address. */
 export default function AddressForm({ form, errors, onChange }) {
   const bind = (field) => ({
     name: field,

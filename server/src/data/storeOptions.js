@@ -1,22 +1,8 @@
-/**
- * Store rules the server checks against.
- * 👉 Keep these in step with the website:
- *    - delivery, payment methods, countries → src/data/checkoutOptions.js
- *    - delivery prices (defaults)           → src/data/storeSettings.js (Admin → Settings overrides them)
- *    - quantity limit                        → src/data/coupons.js
- *    - contact topics                        → CONTACT_TOPICS in src/data/siteConfig.js
- *    - blog categories                       → BLOG_CATEGORIES in src/data/blogPosts.js
- *    - store name                            → BRAND in src/data/siteConfig.js
- *    - contact details, return window        → src/data/storeSettings.js (Admin → Settings overrides them)
- *    - newsletter coupon                     → HOME_NEWSLETTER in src/data/homeContent.js
- */
-
-/** Shown at the top of every email and as the sender's name. */
 export const BRAND_NAME = 'LUXORA';
 
 export const DELIVERY_METHODS = [
-  { id: 'standard', label: 'Standard Delivery', days: [5, 9] }, // free over the free-delivery amount
-  { id: 'express', label: 'Express Delivery', days: [2, 4] }, // always charged
+  { id: 'standard', label: 'Standard Delivery', days: [5, 9] },
+  { id: 'express', label: 'Express Delivery', days: [2, 4] },
 ];
 
 export const PAYMENT_METHODS = [
@@ -39,7 +25,6 @@ export const COUNTRIES = {
   AU: 'Australia',
 };
 
-/** Used until the admin saves their own values in Admin → Settings. */
 export const DEFAULT_DELIVERY = { freeOver: 100, standardRate: 15, expressRate: 35 };
 export const DEFAULT_RETURN_DAYS = 30;
 export const DEFAULT_CONTACT = {
@@ -54,7 +39,6 @@ export const MAX_CART_LINES = 50;
 export const ORDER_STATUSES = ['pending_payment', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'];
 export const PAYMENT_STATUSES = ['paid', 'unpaid', 'refunded'];
 
-/** Contact form topics; `needsOrder` topics ask for an order number. */
 export const CONTACT_TOPICS = [
   { value: 'order', label: 'An existing order', needsOrder: true },
   { value: 'product', label: 'A product question' },
@@ -66,8 +50,6 @@ export const CONTACT_TOPICS = [
 
 export const BLOG_CATEGORIES = ['buying-guides', 'styling', 'inspiration', 'care', 'behind-the-scenes'];
 
-/** Most products an article can show under "Shop the Look". */
 export const MAX_LOOK_PRODUCTS = 8;
 
-/** Code new newsletter subscribers get in their welcome email (left out if it's switched off in Admin → Coupons). */
 export const NEWSLETTER_COUPON = 'WELCOME15';

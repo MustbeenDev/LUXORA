@@ -1,31 +1,11 @@
-/**
- * Extra information for the product detail page (/product/:slug).
- *
- * ⚠️ Sample copy — replace dimensions, care text and features with your real product information.
- *
- * 👉 GALLERY IMAGES: each product page shows the main photo plus extra angles:
- *    /public/images/product-1.jpg      (main photo, also used on the shop grid)
- *    /public/images/product-1-2.jpg    (angle 2)
- *    /public/images/product-1-3.jpg    (angle 3)
- *    /public/images/product-1-4.jpg    (angle 4)
- *    Change GALLERY_SIZE to show fewer or more photos per product.
- */
 import { STORE_SETTINGS } from './storeSettings';
 
 export const GALLERY_SIZE = 4;
 
-/** Free Standard Delivery from this cart subtotal, and the return window in days.
- *  Change them in Admin → Settings (defaults in src/data/storeSettings.js). */
 export const FREE_SHIPPING_THRESHOLD = STORE_SETTINGS.delivery.freeOver;
 
 export const RETURN_DAYS = STORE_SETTINGS.delivery.returnDays;
 
-/**
- * Per-product specs.
- * size      [width, depth, height] in cm
- * weight    kg
- * finishes  COLOR_OPTIONS values (src/data/filterOptions.js) — the first one is the default
- */
 export const PRODUCT_SPECS = {
   1: { size: [78, 142, 74], weight: 22, finishes: ['cream', 'beige', 'grey'] },
   2: { size: [290, 165, 72], weight: 85, finishes: ['beige', 'grey', 'cream'] },
@@ -53,7 +33,6 @@ export const PRODUCT_SPECS = {
   24: { size: [55, 56, 80], weight: 4, finishes: ['olive', 'black', 'cream'] },
 };
 
-/** Care instructions by material (shown in the "Care & Assembly" tab). */
 export const MATERIAL_CARE = {
   wood: 'Dust with a soft, dry cloth. Wipe spills straight away and keep away from direct heat and strong sunlight.',
   fabric: 'Vacuum regularly with a soft brush. Blot spills with a clean, damp cloth — do not rub. Professional cleaning recommended.',
@@ -64,7 +43,6 @@ export const MATERIAL_CARE = {
 
 export const DEFAULT_CARE = 'Wipe with a soft, dry or slightly damp cloth. Avoid harsh chemicals.';
 
-/** Category-level copy used for the description and assembly notes. */
 export const CATEGORY_DETAILS = {
   'living-room': {
     story:

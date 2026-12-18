@@ -1,29 +1,10 @@
 import mongoose from 'mongoose';
 
-/**
- * Product categories shared by the catalog, the shop filters, Supplier products
- * and the admin panel.
- *
- * `slug` is the value stored in Product.category (e.g. "living-room"), so existing
- * products keep working. A slug never changes after the category is created.
- *
- * Admin-created categories are approved immediately. Supplier-created categories
- * start as `pending` and become usable in the catalog once an admin approves them.
- *
- * Categories form a tree up to 3 levels deep (like Daraz):
- *   Home & Living  →  Furniture  →  Sofas
- * `parent` is null for a top-level category. Names must be unique among siblings;
- * slugs are unique everywhere (they are used in links: /category/<slug>).
- * Older categories have no `parent` and simply stay top-level.
- */
 const categorySchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 60 },
-    // Lower-case name, used to block duplicates such as "Office" and "office".
-    // Top level: "office". Sub-category: "<parent id>:office" (unique among siblings).
     nameKey: { type: String, required: true, unique: true },
     parent: { type: mongoose.Schema.Types.ObjectId, ref: 'Category', default: null, index: true },
-    // Optional icon shown in menus (a key from CATEGORY_ICONS in categoryTreeService.js).
     icon: { type: String, trim: true, maxlength: 40, default: '' },
     slug: { type: String, required: true, unique: true, trim: true, maxlength: 70 },
     description: { type: String, trim: true, maxlength: 300, default: '' },

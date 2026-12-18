@@ -93,7 +93,6 @@ function Timeline({ steps = [] }) {
   );
 }
 
-/** Creates seller groups from marketplace suborders or legacy items. */
 function getSellerGroups(order) {
   const sellerOrders = Array.isArray(order?.sellerOrders)
     ? order.sellerOrders
@@ -289,7 +288,6 @@ function SellerShipmentCard({ seller }) {
   );
 }
 
-/** Tracking result: overall order, seller shipments and delivery details. */
 export default function OrderTrackingCard({ order }) {
   const status = getOrderStatus(order);
   const steps = getTrackingSteps(order);
@@ -346,7 +344,6 @@ export default function OrderTrackingCard({ order }) {
       </header>
 
       <div className="p-5 sm:p-6">
-        {/* Overall order timeline */}
         <div>
           <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.1em] text-gold">
             Overall order progress
@@ -355,7 +352,6 @@ export default function OrderTrackingCard({ order }) {
           <Timeline steps={steps} />
         </div>
 
-        {/* Seller shipments */}
         <div className="mt-8 border-t border-line pt-6">
           <div className="mb-4">
             <h3 className="font-serif text-[21px] text-ink">
@@ -385,7 +381,6 @@ export default function OrderTrackingCard({ order }) {
           )}
         </div>
 
-        {/* Delivery and payment details */}
         <div className="mt-8 grid gap-5 border-t border-line pt-6 sm:grid-cols-2">
           <div className="flex gap-2.5 text-[13px]">
             <MapPin

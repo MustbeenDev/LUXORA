@@ -1,4 +1,3 @@
-/** The signed-in customer's own account (all routes use requireAuth, so req.user is set). */
 import mongoose from 'mongoose';
 import { queueEmail } from '../emails/mailer.js';
 import { passwordChangedEmail } from '../emails/templates.js';
@@ -10,7 +9,6 @@ import { assertValid, checkAddress, checkPersonalDetails, passwordProblem } from
 const MAX_ADDRESSES = 10;
 const PROFILE_IMAGE_BYTES = 2 * 1024 * 1024;
 
-/** PATCH /api/account/profile — name, email and phone. */
 export async function updateProfile(req, res) {
   const details = checkPersonalDetails(req.body);
   const gender = typeof req.body.gender === 'string' ? req.body.gender : 'Prefer not to say';
@@ -39,7 +37,6 @@ export async function updateProfile(req, res) {
   res.json({ user: req.user });
 }
 
-/** PATCH /api/account/password — signs out other devices and keeps this one signed in. */
 export async function changePassword(req, res) {
   const { currentPassword, newPassword } = req.body;
   const user = await User.findById(req.user._id).select('+passwordHash');
@@ -57,7 +54,6 @@ export async function changePassword(req, res) {
   queueEmail(passwordChangedEmail(user));
 }
 
-/** PUT /api/account/addresses — replaces the address book. Exactly one address is the default. */
 export async function saveAddresses(req, res) {
   const list = req.body.addresses;
   if (!Array.isArray(list)) throw new ApiError(400, 'Please send a list of addresses.');
@@ -65,7 +61,6 @@ export async function saveAddresses(req, res) {
 
   const addresses = list.map((raw) => ({
     ...checkAddress(raw),
-    // Keep the id of an address that already exists, so it stays the same after editing.
     ...(mongoose.isValidObjectId(raw.id) && { _id: raw.id }),
   }));
   const defaultIndex = Math.max(0, addresses.findIndex((address) => address.isDefault));

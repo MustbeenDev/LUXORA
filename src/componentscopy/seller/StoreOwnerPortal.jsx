@@ -76,13 +76,11 @@ const getList = (result, key) => {
   return [];
 };
 
-/** Active, approved categories (the same list the shop uses). */
 function useCategories() {
   const { data } = useApiData(fetchPublicCategories, 'categories');
   return Array.isArray(data?.categories) ? data.categories : [];
 }
 
-/** "Furniture › Sofas" from the category list (falls back to a readable slug). */
 function categoryName(categories, slug) {
   if (!slug) return '—';
   const bySlug = new Map(categories.map((category) => [category.slug, category]));
@@ -98,7 +96,6 @@ function categoryName(categories, slug) {
 const pickerSelectClass =
   'h-10 w-full rounded-md border border-line bg-card px-3 text-[13.5px] text-ink focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20';
 
-// Same listing status colours as Admin → Seller Listings.
 const LISTING_STATUS = {
   pending: 'bg-amber-50 text-amber-700',
   active: 'bg-green-50 text-green-700',
@@ -771,7 +768,6 @@ function Catalog() {
   const [notice, setNotice] = useState('');
   const [listedIds, setListedIds] = useState(() => new Set());
 
-  // Another store already selling a product decides its category; ask the server.
   const checkCategoryLock = async (product) => {
     setCategoryLocked(false);
     try {
@@ -797,7 +793,6 @@ function Catalog() {
 
       setProducts(getList(result, 'products'));
 
-      // Products this Store Owner already sells (any status).
       const ids = new Set();
       for (const listing of getList(mine, 'listings')) {
         if (listing.product?.id !== undefined) ids.add(String(listing.product.id));
@@ -840,7 +835,6 @@ function Catalog() {
 
     if (!selected) return;
 
-    // Accept both MongoDB _id and numeric catalog id.
     const productId = selected._id ?? selected.id;
 
     const parsedPrice = Number(price);
@@ -895,7 +889,6 @@ function Catalog() {
 
       resetForm();
 
-      // Refresh catalog after creation.
       await load();
     } catch (err) {
       setNotice(getError(err));
@@ -1180,7 +1173,6 @@ function PortalLayout() {
 
 export default function StoreOwnerPortal() {
   const { user, isSeller } = useAuth();
-  // The server lets Store Owners (seller) and the platform "admin" house store in.
   const isAdmin = user?.role === 'admin';
 
   const location = useLocation();

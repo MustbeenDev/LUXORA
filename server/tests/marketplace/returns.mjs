@@ -1,5 +1,3 @@
-// Customer returns: marketplace items go back to the Store Owner's listing, platform items to
-// platform stock, and the refund is booked correctly. Run after e2e.mjs on the same test database.
 import { session, check, summary } from './lib.mjs';
 const PW = 'Passw0rd!';
 const admin = session(), seller = session(), guest = session();
@@ -32,7 +30,6 @@ async function returnFlow(order, productId, quantity) {
   return { created, approve, received, refunded };
 }
 
-// Marketplace item
 const mOrder = await deliveredOrder([{ id: 19, listingId: listing.listingId, quantity: 2 }]);
 const before = (await inventory()).find((item) => item.listingId === listing.listingId).stockQuantity;
 const m = await returnFlow(mOrder, 19, 1);
@@ -48,7 +45,6 @@ const refundEntry = entries.find((e) => e.sourceId === `return:${m.created.data.
 const line = (code) => refundEntry?.lines?.find((l) => (l.account?.code || l.accountCode) === code);
 check('R5 refund journal: Store Owner share from 2200, commission from 4300', near(line('2200')?.debit, 10350) && near(line('4300')?.debit, 1150) && near(line('1010')?.credit, 11500), refundEntry?.lines);
 
-// Platform item
 const p5before = (await guest.get('/products')).data.products.find((p) => p.id === 5).stockQuantity;
 const hOrder = await deliveredOrder([{ id: 5, quantity: 2 }]);
 const h = await returnFlow(hOrder, 5, 2);

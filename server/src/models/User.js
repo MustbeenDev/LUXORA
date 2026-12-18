@@ -87,10 +87,6 @@ const userSchema = new mongoose.Schema(
       select: false,
     },
 
-    // admin / super_admin = platform administrators (full LUXORA admin panel access).
-    //   Existing "admin" accounts keep working and now see all marketplace data.
-    // seller = independent Store Owner (Seller Portal only).
-    // supplier = Supplier Portal only (linked to a Supplier record).
     role: {
       type: String,
       enum: ['customer', 'seller', 'admin', 'super_admin', 'supplier'],
@@ -98,8 +94,6 @@ const userSchema = new mongoose.Schema(
       index: true,
     },
 
-    // Platform admins can suspend a Store Owner. Suspended sellers can't sign in
-    // to the Seller Portal and their listings disappear from the shop.
     accountStatus: {
       type: String,
       enum: ['active', 'suspended'],
@@ -108,8 +102,6 @@ const userSchema = new mongoose.Schema(
     },
     suspendedReason: { type: String, trim: true, maxlength: 300, default: '' },
 
-    // Store Owner public / business profile (shown to customers and, for
-    // supply purchases, to the Supplier who is selling to this store).
     store: {
       name: { type: String, trim: true, maxlength: 80, default: '' },
       description: { type: String, trim: true, maxlength: 500, default: '' },
@@ -121,7 +113,6 @@ const userSchema = new mongoose.Schema(
       taxId: { type: String, trim: true, maxlength: 80, default: '' },
     },
 
-    // Used only by supplier accounts
     supplierId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Supplier',

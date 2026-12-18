@@ -33,10 +33,6 @@ import {
   Wrench,
 } from 'lucide-react';
 
-/**
- * Icons an admin can give a category (Admin → Categories). The keys match
- * CATEGORY_ICONS in server/src/services/categoryTreeService.js.
- */
 const ICONS = {
   sofa: Sofa,
   bed: Bed,
@@ -72,7 +68,6 @@ const ICONS = {
   tag: Tag,
 };
 
-// Older categories have no icon: pick a fitting one from the slug.
 const BY_SLUG = {
   'living-room': 'sofa',
   bedroom: 'bed',

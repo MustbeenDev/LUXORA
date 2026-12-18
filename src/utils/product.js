@@ -12,7 +12,6 @@ const CM_PER_INCH = 2.54;
 
 const labelFor = (options, value) => options.find((option) => option.value === value)?.label ?? value;
 
-/** "Bouclé Armchair" → "boucle-armchair" */
 export const slugify = (text) =>
   text
     .normalize('NFKD')
@@ -21,7 +20,6 @@ export const slugify = (text) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 
-/** Uses product.slug if you add one in products.js, otherwise builds it from the name. */
 export const getProductSlug = (product) => product.slug ?? slugify(product.name);
 
 export const getProductPath = (product) => `/product/${getProductSlug(product)}`;
@@ -29,10 +27,6 @@ export const getProductPath = (product) => `/product/${getProductSlug(product)}`
 export const getProductBySlug = (products, slug) =>
   products.find((product) => getProductSlug(product) === slug) ?? null;
 
-/**
- * Category name with its parents ("Furniture › Sofas"); a category that was switched off
- * still gets a readable label ("home-office" → "Home Office").
- */
 export const getCategoryLabel = (value) => {
   const path = getCategoryPath(value);
   if (path.length) return path.map((category) => category.name).join(' › ');
@@ -45,7 +39,6 @@ export const getCategoryLabel = (value) => {
 export const getMaterialLabels = (product) =>
   product.materials.map((material) => labelFor(MATERIAL_OPTIONS, material));
 
-/** /images/product-1.jpg → [/images/product-1.jpg, /images/product-1-2.jpg, …] */
 export const getGalleryImages = (product) => {
   const extension = product.image.slice(product.image.lastIndexOf('.'));
   const base = product.image.slice(0, -extension.length);
@@ -54,10 +47,6 @@ export const getGalleryImages = (product) => {
   );
 };
 
-/**
- * Size (cm), weight (kg) and finishes. Values saved on the product itself (admin panel)
- * win over PRODUCT_SPECS in src/data/productDetails.js.
- */
 export function getProductSpecs(product) {
   const specs = PRODUCT_SPECS[product.id] ?? {};
   const own = (field) => Object.hasOwn(product, field);
@@ -68,7 +57,6 @@ export function getProductSpecs(product) {
   };
 }
 
-/** Finish options for a product as full COLOR_OPTIONS objects (first = default). */
 export const getFinishOptions = (product) => {
   const values = getProductSpecs(product).finishes;
   return values
@@ -80,7 +68,6 @@ export const getDefaultFinish = (product) => getFinishOptions(product)[0]?.value
 
 export const getFinishLabel = (value) => labelFor(COLOR_OPTIONS, value);
 
-/** Estimated delivery window, e.g. "Thu, Nov 26 – Wed, Dec 2". Heavier items take longer. */
 export const getDeliveryWindow = (weightKg = 0, from = new Date()) => {
   const [minDays, maxDays] = weightKg > 40 ? [7, 12] : weightKg > 12 ? [5, 8] : [2, 4];
   const format = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
@@ -92,7 +79,6 @@ export const getDeliveryWindow = (weightKg = 0, from = new Date()) => {
   return `${addDays(minDays)} – ${addDays(maxDays)}`;
 };
 
-/** Everything the product page needs beyond the basic product record. */
 export function getProductDetails(product) {
   const specs = getProductSpecs(product);
   const category = CATEGORY_DETAILS[product.category] ?? {};
@@ -120,7 +106,6 @@ export function getProductDetails(product) {
   };
 }
 
-/** Same category first, then best sellers, never the current product. */
 export function getRelatedProducts(product, products, limit = 4) {
   const others = products.filter((item) => item.id !== product.id);
   const sameCategory = others.filter((item) => item.category === product.category);

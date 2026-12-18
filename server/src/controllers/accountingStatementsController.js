@@ -9,7 +9,6 @@ const getAccountBalance = (account, debit, credit) => {
     : round(credit - debit);
 };
 
-// PROFIT & LOSS STATEMENT
 export const getProfitAndLoss = async (req, res) => {
   try {
     const { startDate, endDate, currency = 'USD' } = req.query;
@@ -99,7 +98,6 @@ export const getProfitAndLoss = async (req, res) => {
   }
 };
 
-// BALANCE SHEET
 export const getBalanceSheet = async (req, res) => {
   try {
     const { asOfDate, currency = 'USD' } = req.query;

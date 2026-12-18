@@ -1,28 +1,22 @@
-/* ─────────────────────────────────────────────────────────────────────────────
-   LUXORA palette — Black + Orange + Wine Red, Green for sales, Cream base.
-   The old variable names are kept on purpose, so every existing class
-   (bg-ink, bg-olive, text-gold, bg-page …) keeps working and shows the new colours.
-   ───────────────────────────────────────────────────────────────────────────── */
 :root {
   --black: #0B0B0B;
-  --brand: #FF8A00;          /* Orange — buttons, CTAs, active links */
-  --brand-deep: #B85000;     /* Readable orange for small text on light backgrounds */
-  --wine: #7F1D2D;           /* Wine Red — badges, highlights, accents */
-  --sale: #198754;           /* Green — sale & discount badges only */
+  --brand: #FF8A00;
+  --brand-deep: #B85000;
+  --wine: #7F1D2D;
+  --sale: #198754;
   --cream: #FFF8F3;
-  --on-brand: #FFFFFF;       /* Text on orange buttons. Use var(--black) for maximum contrast. */
+  --on-brand: #FFFFFF;
 
-  --bg-primary: var(--cream);      /* bg-page */
-  --bg-secondary: #F6E9DE;         /* bg-sand */
-  --text-primary: var(--black);    /* text-ink / bg-ink */
-  --text-secondary: #5C5753;       /* text-muted */
-  --accent-olive: var(--wine);     /* bg-olive / text-olive  → wine red */
-  --accent-gold: var(--brand);     /* bg-gold / text-gold    → orange */
-  --border-color: #EBDDD1;         /* border-line */
-  --card-bg: #FFFFFF;              /* bg-card */
+  --bg-primary: var(--cream);
+  --bg-secondary: #F6E9DE;
+  --text-primary: var(--black);
+  --text-secondary: #5C5753;
+  --accent-olive: var(--wine);
+  --accent-gold: var(--brand);
+  --border-color: #EBDDD1;
+  --card-bg: #FFFFFF;
 }
 
-/* Palette ko Tailwind classes banata hai: bg-page, bg-sand, text-ink, text-muted, bg-olive, text-gold, border-line, bg-card */
 @theme inline {
   --color-page: var(--bg-primary);
   --color-sand: var(--bg-secondary);
@@ -114,22 +108,14 @@
   }
 }
 
-/* ═════════════════════════════════════════════════════════════════════════════
-   LUXORA design layer. Everything below only changes how things look.
-   ═════════════════════════════════════════════════════════════════════════════ */
-
-/* ── Text colours ─────────────────────────────────────────────────────────── */
-/* Small gold/orange text on light backgrounds uses the readable deep orange… */
 .text-gold {
   color: var(--brand-deep);
 }
 
-/* …and bright orange on dark areas. */
 :is(.bg-ink, #footer, #top > header, [aria-label="Welcome"]) .text-gold {
   color: var(--brand);
 }
 
-/* Old hard-coded colours → new palette */
 .bg-\[\#8B2F2F\] { background-color: var(--sale); }
 .text-\[\#8B2F2F\] { color: var(--sale); }
 .text-\[\#B99562\] { color: var(--brand-deep); }
@@ -140,8 +126,6 @@
 .accent-\[\#65734E\],
 .accent-\[var\(--accent-olive\)\] { accent-color: var(--brand); }
 
-/* ── Buttons ─────────────────────────────────────────────────────────────────
-   Primary buttons (black or gold before) become orange with layered depth. */
 :is(button, a):is(.bg-ink, .bg-gold):not([aria-current]) {
   color: var(--on-brand);
   background-color: var(--brand);
@@ -169,12 +153,10 @@
   opacity: 0.7;
 }
 
-/* Active account link → orange */
 a.bg-ink[aria-current="page"] {
   background-color: var(--brand);
 }
 
-/* Offer banner buttons (white before) → orange */
 [aria-label="Offers"] a.bg-white {
   color: var(--on-brand);
   background-color: var(--brand);
@@ -183,7 +165,6 @@ a.bg-ink[aria-current="page"] {
   box-shadow: 0 10px 20px -10px rgb(255 138 0 / 0.8);
 }
 
-/* Hover: slight scale-up. Click: small press-down. */
 :is(button, a):is(.bg-ink, .bg-gold, .border-ink):not(:disabled),
 [aria-label="Offers"] a.bg-white {
   transition: transform 0.2s ease, box-shadow 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
@@ -200,7 +181,6 @@ a.bg-ink[aria-current="page"] {
   transition-duration: 0.08s;
 }
 
-/* "Shop Now" style buttons — soft orange glow on hover */
 :is([aria-label="Welcome"], [aria-label="Offers"]) a:is(.bg-gold, .bg-white):hover {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.3),
@@ -209,8 +189,6 @@ a.bg-ink[aria-current="page"] {
     0 16px 30px -12px rgb(255 138 0 / 0.8);
 }
 
-/* ── Badges ──────────────────────────────────────────────────────────────── */
-/* Product-card badges: bigger and bold (New = wine, Sale = green) */
 .h-\[18px\].rounded-full {
   height: 22px;
   padding-inline: 10px;
@@ -218,7 +196,6 @@ a.bg-ink[aria-current="page"] {
   font-weight: 700;
 }
 
-/* Sale & discount badges — green, white bold text, raised */
 .bg-gold.h-\[18px\],
 .bg-gold.h-6.rounded-full,
 .bg-\[\#8B2F2F\].rounded-full {
@@ -244,7 +221,6 @@ a.bg-ink[aria-current="page"] {
   font-size: 12.5px;
 }
 
-/* ── Navbar — black ──────────────────────────────────────────────────────── */
 #top > header {
   background-color: var(--black);
   background-image: linear-gradient(90deg, #0b0b0b 0%, #1d0c10 45%, #24100c 60%, #0b0b0b 100%);
@@ -268,7 +244,6 @@ a.bg-ink[aria-current="page"] {
   --tw-ring-color: var(--black);
 }
 
-/* Search box on the black navbar (the one inside the mobile menu stays white) */
 #top > header form[role="search"]:not(header .bg-card *) input {
   border-color: rgb(255 255 255 / 0.28);
   background-color: rgb(255 255 255 / 0.06);
@@ -288,7 +263,6 @@ a.bg-ink[aria-current="page"] {
   color: rgb(255 255 255 / 0.85);
 }
 
-/* Active menu item: orange pill (padding is cancelled by negative margin, so widths don't move) */
 #top > header nav[aria-label="Main"] li:has([aria-current="page"]) {
   margin-inline: -0.625rem;
   padding-inline: 0.625rem;
@@ -320,12 +294,10 @@ a.bg-ink[aria-current="page"] {
   }
 }
 
-/* Announcement bar — subtle wine sheen */
 #top > .bg-ink:first-child {
   background-image: linear-gradient(90deg, #0b0b0b 0%, #1d0c10 45%, #24100c 60%, #0b0b0b 100%);
 }
 
-/* ── Hero ────────────────────────────────────────────────────────────────── */
 [aria-label="Welcome"] > .-z-10::after {
   content: "";
   position: absolute;
@@ -373,7 +345,6 @@ a.bg-ink[aria-current="page"] {
   border-radius: 9999px;
 }
 
-/* ── Feature strip — black band, orange icons ────────────────────────────── */
 [aria-label="Why shop with us"] {
   background-color: var(--black);
   background-image:
@@ -391,7 +362,6 @@ a.bg-ink[aria-current="page"] {
   box-shadow: 0 0 0 1px rgb(255 138 0 / 0.4), 0 0 18px -4px rgb(255 138 0 / 0.45);
 }
 
-/* ── Section headings: 30–36px, orange dash before the small label ───────── */
 section[aria-labelledby] h2.font-serif {
   font-size: 30px;
   line-height: 1.12;
@@ -420,7 +390,6 @@ section[aria-labelledby] p.uppercase.text-gold::before {
   background-color: var(--brand);
 }
 
-/* ── Light section bands — soft cream-to-peach wash ─────────────────────── */
 section[aria-labelledby="showcase-title"],
 section[aria-labelledby="story-title"],
 main section.border-b.border-line.bg-sand\/50 {
@@ -431,7 +400,6 @@ main section.border-b.border-line.bg-sand\/50 {
     linear-gradient(135deg, rgb(246 233 222 / 0.7), rgb(255 238 224 / 0.5));
 }
 
-/* ── Product cards ───────────────────────────────────────────────────────── */
 article.group.\@container {
   border-radius: 0.75rem;
   box-shadow: 0 8px 24px -18px rgb(11 11 11 / 0.3);
@@ -490,13 +458,11 @@ article.group.\@container .rounded-\[4px\] {
   article.group.\@container .font-bold.text-ink { font-size: 20px; }
 }
 
-/* Wishlist heart on cards: white circle */
 article .absolute.right-\[9px\] {
   background-color: rgb(255 255 255 / 0.85);
   box-shadow: 0 4px 12px -6px rgb(31 31 31 / 0.35);
 }
 
-/* ── Category tiles — subtle perspective hover ──────────────────────────── */
 #categories button.group {
   box-shadow: 0 10px 30px -22px rgb(11 11 11 / 0.5);
   transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.5s ease;
@@ -507,7 +473,6 @@ article .absolute.right-\[9px\] {
   box-shadow: 0 26px 48px -22px rgb(11 11 11 / 0.65);
 }
 
-/* ── Promo banners — layered depth + drifting glow ──────────────────────── */
 [aria-label="Offers"] article {
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.08),
@@ -525,7 +490,6 @@ article .absolute.right-\[9px\] {
   pointer-events: none;
 }
 
-/* ── Newsletter box & footer ─────────────────────────────────────────────── */
 section[aria-labelledby="newsletter-title"] .bg-ink {
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.08),
@@ -541,7 +505,6 @@ section[aria-labelledby="newsletter-title"] .bg-ink {
     linear-gradient(180deg, #0b0b0b, #130b0b);
 }
 
-/* ── Store background — warm gradient + flowing orange & wine side curves ── */
 #top {
   position: relative;
   isolation: isolate;
@@ -569,14 +532,11 @@ section[aria-labelledby="newsletter-title"] .bg-ink {
   }
 }
 
-/* ── Animations (switched off for visitors who prefer reduced motion) ──── */
 @media (prefers-reduced-motion: no-preference) {
-  /* Page change: new page fades in */
   #top > main > * {
     animation: lux-fade-in 0.5s ease-out backwards;
   }
 
-  /* Hero: image slides + fades in, text fades up line by line, second line warms to orange */
   [aria-label="Welcome"] > :first-child {
     animation: lux-hero-in 1.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
   }
@@ -597,7 +557,6 @@ section[aria-labelledby="newsletter-title"] .bg-ink {
     }
   }
 
-  /* Add to Cart: bounce when added; navbar cart icon bounces too */
   button[aria-label$=" to cart"].bg-olive,
   button[aria-label$=" to cart"]:active {
     animation: lux-bounce 0.55s cubic-bezier(0.28, 0.84, 0.42, 1);
@@ -607,19 +566,16 @@ section[aria-labelledby="newsletter-title"] .bg-ink {
     animation: lux-cart-bounce 0.7s cubic-bezier(0.28, 0.84, 0.42, 1);
   }
 
-  /* Wishlist heart pops when added */
   button[aria-label*="ishlist"][aria-pressed="true"] svg {
     animation: lux-heart-pop 0.5s cubic-bezier(0.17, 0.89, 0.32, 1.49);
   }
 
-  /* Sale badges pulse gently */
   .bg-gold.h-\[18px\],
   .bg-gold.h-6.rounded-full,
   .bg-\[\#8B2F2F\].rounded-full {
     animation: lux-sale-pulse 2.6s ease-in-out infinite;
   }
 
-  /* Offers banner glow drifts slowly */
   [aria-label="Offers"] article > .-z-10::after {
     animation: lux-glow-drift 12s ease-in-out infinite alternate;
   }
@@ -629,7 +585,6 @@ section[aria-labelledby="newsletter-title"] .bg-ink {
   }
 }
 
-/* Sections fade up as they scroll into view (browsers without this feature just show them) */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     #top > main > section[aria-labelledby]:not([aria-labelledby="newsletter-title"]) > div,
@@ -704,11 +659,6 @@ section[aria-labelledby="newsletter-title"] .bg-ink {
   50% { scale: 1.06; }
 }
 
-/* =========================================
-   LUXORA SUPPLIER PORTAL
-   Match Admin Design — Customer Unchanged
-========================================= */
-
 .luxora-supplier-shell {
   --supplier-bg: #FFF8F3;
   --supplier-card: #FFFFFF;
@@ -723,7 +673,6 @@ section[aria-labelledby="newsletter-title"] .bg-ink {
   font-family: Inter, sans-serif;
 }
 
-/* Sidebar */
 .luxora-supplier-shell aside {
   background: #0B0B0B !important;
   color: #FFFFFF !important;
@@ -748,14 +697,12 @@ section[aria-labelledby="newsletter-title"] .bg-ink {
   border-color: #FF8A00 !important;
 }
 
-/* Header */
 .luxora-supplier-shell header {
   background: rgba(255, 255, 255, .96) !important;
   border-color: #EBDDD1 !important;
   color: #0B0B0B;
 }
 
-/* Cards and panels */
 .luxora-supplier-shell .bg-white {
   background-color: #FFFFFF !important;
 }
@@ -766,7 +713,6 @@ section[aria-labelledby="newsletter-title"] .bg-ink {
   border-color: #EBDDD1 !important;
 }
 
-/* Text */
 .luxora-supplier-shell .text-stone-900,
 .luxora-supplier-shell .text-stone-800 {
   color: #0B0B0B !important;
@@ -778,7 +724,6 @@ section[aria-labelledby="newsletter-title"] .bg-ink {
   color: #5C5753 !important;
 }
 
-/* Old olive accents → LUXORA orange */
 .luxora-supplier-shell .bg-olive {
   background-color: #FF8A00 !important;
 }
@@ -791,7 +736,6 @@ section[aria-labelledby="newsletter-title"] .bg-ink {
   border-color: #FF8A00 !important;
 }
 
-/* Buttons */
 .luxora-supplier-shell button,
 .luxora-supplier-shell a {
   transition: background-color .2s ease, color .2s ease,
@@ -803,7 +747,6 @@ section[aria-labelledby="newsletter-title"] .bg-ink {
   cursor: not-allowed;
 }
 
-/* Form controls */
 .luxora-supplier-shell input,
 .luxora-supplier-shell select,
 .luxora-supplier-shell textarea {
@@ -819,7 +762,6 @@ section[aria-labelledby="newsletter-title"] .bg-ink {
   box-shadow: 0 0 0 3px rgba(255, 138, 0, .12);
 }
 
-/* Tables */
 .luxora-supplier-shell table thead {
   background: #FFF8F3;
 }
@@ -832,14 +774,11 @@ section[aria-labelledby="newsletter-title"] .bg-ink {
   border-color: #EBDDD1;
 }
 
-/* Selection */
 .luxora-supplier-shell ::selection {
   background: rgba(255, 138, 0, .2);
   color: #0B0B0B;
 }
 
-/* Large screens: the category row under the header (CategoryBar) makes the sticky
-   header 42px taller, so in-page jumps (#products, #footer …) stop below it too. */
 @media (min-width: 1024px) {
   html:has(#category-bar) {
     scroll-padding-top: 42px;

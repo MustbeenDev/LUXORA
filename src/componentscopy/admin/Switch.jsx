@@ -1,4 +1,3 @@
-/** On/off toggle (role="switch"). Pass `label` or `labelledBy` so screen readers know what it controls. */
 export default function Switch({ checked, onChange, label, labelledBy, id, disabled = false }) {
   return (
     <button

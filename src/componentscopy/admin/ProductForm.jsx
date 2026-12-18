@@ -19,7 +19,6 @@ const BADGES = [
   { value: 'sale', label: 'Sale' },
 ];
 
-// Where to move focus for the first error, in the order fields appear.
 const FOCUS_TARGETS = [
   ['name', 'product-name'],
   ['subtitle', 'product-subtitle'],
@@ -39,10 +38,6 @@ const FOCUS_TARGETS = [
 
 const LIGHT_FINISHES = new Set(['cream', 'beige']);
 
-/**
- * Add / edit product form. Calls onSubmit with the product fields when everything is valid.
- * onSubmit saves on the server; if it throws, the server's message is shown on the form.
- */
 export default function ProductForm({ initialValues, products, editingId = null, submitLabel, onSubmit, onCancel }) {
   const [form, setForm] = useState(initialValues);
   const [errors, setErrors] = useState({});
@@ -73,9 +68,8 @@ export default function ProductForm({ initialValues, products, editingId = null,
 
     setSaving(true);
     try {
-      await onSubmit(formToProduct(form)); // the page moves on when it's saved
+      await onSubmit(formToProduct(form));
     } catch (error) {
-      // The server checks every field again; its messages use the same field names as this form.
       if (!showErrors(error.fields ?? {})) setSaveError(error.message);
       setSaving(false);
     }
@@ -286,7 +280,6 @@ export default function ProductForm({ initialValues, products, editingId = null,
         <Panel title="Organisation">
           <div className="space-y-5">
             {editingId != null ? (
-              // The category of an existing product is chosen by the store that sells it.
               <div>
                 <p className="mb-1.5 text-[12.5px] font-medium text-ink">Category</p>
                 <p className="flex h-11 items-center rounded-md border border-line bg-sand/50 px-3 text-[14px] text-ink" aria-readonly="true">

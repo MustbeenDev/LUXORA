@@ -2,7 +2,6 @@ import { formatPrice } from '../../utils/format';
 
 const dayLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
 
-/** Rounds up to a tidy axis maximum: 840 → 1,000, 2,300 → 2,500. */
 function niceMax(value) {
   if (value <= 0) return 100;
   const power = 10 ** Math.floor(Math.log10(value));
@@ -12,7 +11,6 @@ function niceMax(value) {
 
 const shortMoney = (value) => (value >= 1000 ? `$${(value / 1000).toFixed(value % 1000 ? 1 : 0)}k` : `$${value}`);
 
-/** Bar chart of daily sales (no chart library needed). Hover or focus a bar to see the day’s numbers. */
 export default function SalesChart({ data }) {
   const max = niceMax(Math.max(...data.map((day) => day.revenue)));
   const total = data.reduce((sum, day) => sum + day.revenue, 0);
@@ -37,7 +35,6 @@ export default function SalesChart({ data }) {
         <ol className="relative flex h-full items-end gap-1 sm:gap-2">
           {data.map((day, index) => {
             const height = (day.revenue / max) * 100;
-            // Keep the tooltip inside the chart for the first and last few bars.
             let tipPosition = 'left-1/2 -translate-x-1/2';
             if (index < 2) tipPosition = 'left-0';
             if (index > data.length - 3) tipPosition = 'right-0';

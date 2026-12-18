@@ -1,14 +1,3 @@
-/**
- * Store Owner earnings, computed from real order and payout records.
- *
- *   grossSales      item subtotal of all non-cancelled, non-refunded sub-orders
- *   commission      platform commission on those sub-orders
- *   clearedEarnings earnings on orders that are delivered AND paid (owed to the Store Owner)
- *   pendingEarnings earnings on orders that are still in progress
- *   paidOut         payouts already recorded by the platform
- *   balance         clearedEarnings − paidOut (negative = the Store Owner was overpaid,
- *                   e.g. after a refund)
- */
 import mongoose from 'mongoose';
 import Order from '../models/Order.js';
 import SellerPayout from '../models/SellerPayout.js';

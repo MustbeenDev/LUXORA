@@ -5,14 +5,12 @@ import Review from '../models/Review.js';
 import { ApiError } from '../utils/ApiError.js';
 import { assertValid, text } from '../utils/validate.js';
 
-/** The product id from the address, e.g. /api/products/7/reviews → 7. */
 function productIdFrom(req) {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) throw new ApiError(404, 'Product not found.');
   return id;
 }
 
-/** Checks the review form (same rules as the website). Field names match the form. */
 function checkReview(body) {
   const review = {
     name: text(body.name),
@@ -32,13 +30,11 @@ function checkReview(body) {
   return review;
 }
 
-/** GET /api/products/:id/reviews — newest first. */
 export async function listReviews(req, res) {
   const reviews = await Review.find({ productId: productIdFrom(req) }).sort({ createdAt: -1 });
   res.json({ reviews });
 }
 
-/** POST /api/products/:id/reviews — shown on the product page straight away. */
 export async function addReview(req, res) {
   const productId = productIdFrom(req);
   if (!(await Product.exists({ id: productId }))) throw new ApiError(404, 'Product not found.');
@@ -48,7 +44,6 @@ export async function addReview(req, res) {
   res.status(201).json({ review });
 }
 
-/** DELETE /api/admin/reviews/:id — admins can remove a review from the product page. */
 export async function deleteReview(req, res) {
   const review = mongoose.isValidObjectId(req.params.id) ? await Review.findById(req.params.id) : null;
   if (!review) throw new ApiError(404, 'Review not found.');

@@ -1,13 +1,12 @@
 import mongoose from 'mongoose';
 
-/** A newsletter sign-up (Home page, Blog page or footer). Admin → Subscribers lists them. */
 const subscriberSchema = new mongoose.Schema(
   {
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    source: { type: String, default: 'footer' }, // where they signed up: 'home' · 'blog' · 'footer'
-    subscribed: { type: Boolean, default: true }, // false after they unsubscribe
+    source: { type: String, default: 'footer' },
+    subscribed: { type: Boolean, default: true },
     unsubscribedAt: { type: Date, default: null },
-    token: { type: String, required: true, unique: true, select: false }, // for the unsubscribe link in emails
+    token: { type: String, required: true, unique: true, select: false },
   },
   { timestamps: true, versionKey: false },
 );

@@ -9,7 +9,6 @@ import { BRAND } from '../../data/siteConfig';
 import { useAuth } from '../../hooks/useAuth';
 import { isValidEmail } from '../../utils/validation';
 
-/** Route: /admin/login */
 export default function AdminLogin() {
   const { adminLogin, isAdmin } = useAuth();
   const navigate = useNavigate();

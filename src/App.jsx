@@ -91,7 +91,6 @@ export default function App() {
         <ContentProvider>
           <BrowserRouter>
             <Routes>
-              {/* Admin public authentication */}
               <Route path="admin/login" element={<AdminLogin />} />
 
               <Route
@@ -104,7 +103,6 @@ export default function App() {
                 element={<AdminResetPassword />}
               />
 
-              {/* Admin Panel */}
               <Route
                 path="admin"
                 element={
@@ -115,14 +113,12 @@ export default function App() {
               >
                 <Route index element={<AdminDashboard />} />
 
-                {/* Orders */}
                 <Route path="orders" element={<AdminOrders />} />
                 <Route
                   path="orders/:orderId"
                   element={<AdminOrderDetail />}
                 />
 
-                {/* Products */}
                 <Route path="products" element={<AdminProducts />} />
                 <Route
                   path="products/new"
@@ -133,7 +129,6 @@ export default function App() {
                   element={<AdminProductEditor />}
                 />
 
-                {/* Marketplace - Seller Listings */}
                 <Route
                   path="seller-listings"
                   element={<AdminSellerListings />}
@@ -149,14 +144,12 @@ export default function App() {
                   element={<AdminMarketplaceSettings />}
                 />
 
-                {/* Customers */}
                 <Route path="customers" element={<AdminCustomers />} />
                 <Route
                   path="customers/:email"
                   element={<AdminCustomerDetail />}
                 />
 
-                {/* Coupons */}
                 <Route path="coupons" element={<AdminCoupons />} />
                 <Route
                   path="coupons/new"
@@ -167,7 +160,6 @@ export default function App() {
                   element={<AdminCouponEditor />}
                 />
 
-                {/* Blog */}
                 <Route path="blog" element={<AdminBlog />} />
                 <Route path="blog/new" element={<AdminPostEditor />} />
                 <Route
@@ -175,25 +167,21 @@ export default function App() {
                   element={<AdminPostEditor />}
                 />
 
-                {/* Messages */}
                 <Route path="messages" element={<AdminMessages />} />
                 <Route
                   path="messages/:messageId"
                   element={<AdminMessageDetail />}
                 />
 
-                {/* Subscribers */}
                 <Route
                   path="subscribers"
                   element={<AdminSubscribers />}
                 />
 
-                {/* Suppliers and Purchases */}
                 <Route path="suppliers" element={<AdminSuppliers />} />
                 <Route path="purchases" element={<AdminPurchases />} />
                 <Route path="inventory" element={<AdminInventory />} />
 
-                {/* Receivables and Payables */}
                 <Route
                   path="supplier-payables"
                   element={<AdminSupplierPayables />}
@@ -203,20 +191,17 @@ export default function App() {
                   element={<AdminCustomerReceivables />}
                 />
 
-                {/* Expenses and Transactions */}
                 <Route path="expenses" element={<AdminExpenses />} />
                 <Route
                   path="transactions"
                   element={<AdminTransactions />}
                 />
 
-                {/* Bank and Gateway Accounts */}
                 <Route
                   path="bank-gateway-accounts"
                   element={<AdminBankGatewayAccounts />}
                 />
 
-                {/* Accounting */}
                 <Route
                   path="accounting/accounts"
                   element={<AdminChartOfAccounts />}
@@ -242,35 +227,28 @@ export default function App() {
                   element={<AdminBalanceSheet />}
                 />
 
-                {/* Returns */}
                 <Route path="returns" element={<AdminReturns />} />
 
-                {/* Settings */}
                 <Route path="settings" element={<AdminSettings />} />
 
-                {/* Admin fallback */}
                 <Route path="*" element={<AdminNotFound />} />
               </Route>
 
-              {/* Supplier Portal */}
               <Route
                 path="/supplier/*"
                 element={<SupplierPortal />}
               />
 
-              {/* Store Owner Portal */}
               <Route
                 path="/seller/*"
                 element={<StoreOwnerPortal />}
               />
 
-              {/* LUXORA Pay */}
               <Route
                 path="pay/:paymentId"
                 element={<Payment />}
               />
 
-              {/* Public Store */}
               <Route element={<Layout />}>
                 <Route index element={<Home />} />
                 <Route path="shop" element={<Shop />} />
@@ -290,11 +268,9 @@ export default function App() {
                 <Route path="offers" element={<Offers />} />
                 <Route path="about" element={<About />} />
 
-                {/* Blog */}
                 <Route path="blog" element={<Blog />} />
                 <Route path="blog/:slug" element={<BlogPost />} />
 
-                {/* Information */}
                 <Route path="contact" element={<Contact />} />
                 <Route path="faq" element={<Faq />} />
                 <Route
@@ -302,7 +278,6 @@ export default function App() {
                   element={<Policy />}
                 />
 
-                {/* Customer Authentication */}
                 <Route path="login" element={<Login />} />
                 <Route path="register" element={<Register />} />
                 <Route
@@ -318,7 +293,6 @@ export default function App() {
                   element={<Unsubscribe />}
                 />
 
-                {/* Customer Account */}
                 <Route
                   path="account"
                   element={
@@ -349,7 +323,6 @@ export default function App() {
                   />
                 </Route>
 
-                {/* Store fallback */}
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>

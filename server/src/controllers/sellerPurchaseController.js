@@ -1,17 +1,3 @@
-/**
- * Store Owner purchases from Suppliers (restocking their own marketplace listings).
- *
- *   GET   /api/seller/purchases                 own purchase orders
- *   GET   /api/seller/purchases/:id             one own purchase order
- *   POST  /api/seller/purchases                 order supplier products (one supplier per order)
- *   POST  /api/seller/purchases/:id/receive     goods arrived → stock added to own listings
- *   PATCH /api/seller/purchases/:id/cancel      cancel before the supplier starts work
- *   POST  /api/seller/purchases/:id/payments    record a payment made to the supplier
- *
- * Supplier stock is reserved atomically when the order is placed and given back once
- * if it is cancelled. These purchases are private between the Store Owner and the
- * Supplier, so they are not posted to the platform's accounting books.
- */
 import { randomInt } from 'node:crypto';
 import mongoose from 'mongoose';
 import Product from '../models/Product.js';
@@ -82,7 +68,6 @@ function toSellerView(purchase) {
   };
 }
 
-/** GET /api/seller/purchases?status=&search=&page=&limit= */
 export async function getMyPurchases(req, res) {
   const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
   const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
@@ -111,13 +96,11 @@ export async function getMyPurchases(req, res) {
   });
 }
 
-/** GET /api/seller/purchases/:id */
 export async function getMyPurchase(req, res) {
   const purchase = await ownPurchase(req);
   res.json({ purchase: toSellerView(purchase) });
 }
 
-/** POST /api/seller/purchases  { items: [{ supplierProductId, quantity }], notes? } */
 export async function createMyPurchase(req, res) {
   const rawItems = Array.isArray(req.body.items)
     ? req.body.items
@@ -131,7 +114,6 @@ export async function createMyPurchase(req, res) {
   const notes = text(req.body.notes);
   if (notes.length > 1000) throw new ApiError(400, 'Please keep the note under 1,000 characters.');
 
-  // Combine repeated products.
   const wanted = new Map();
   for (const item of rawItems) {
     const id = String(item?.supplierProductId || '');
@@ -169,7 +151,6 @@ export async function createMyPurchase(req, res) {
     }
   }
 
-  // Reserve supplier stock atomically; roll back on any failure.
   const reserved = [];
   try {
     for (const product of supplyProducts) {
@@ -256,11 +237,6 @@ export async function createMyPurchase(req, res) {
   }
 }
 
-/**
- * POST /api/seller/purchases/:id/receive
- * Only once the supplier has shipped. Received stock is added to the Store Owner's listing
- * for each catalog product (a new listing is created for review when none exists).
- */
 export async function receiveMyPurchase(req, res) {
   const existing = await ownPurchase(req);
   if (existing.fulfillmentStatus !== 'shipped') {
@@ -271,7 +247,6 @@ export async function receiveMyPurchase(req, res) {
 
   const now = new Date();
 
-  // Claim the purchase so a double click can't add stock twice.
   const purchase = await Purchase.findOneAndUpdate(
     { _id: existing._id, buyer: req.user._id, fulfillmentStatus: 'shipped', receivedAt: null },
     { $set: { receivedAt: now } },
@@ -301,8 +276,6 @@ export async function receiveMyPurchase(req, res) {
           price: catalog?.price || roundMoney(item.unitCost * 1.5),
           costPrice: item.unitCost,
           stockQuantity: remaining,
-          // Starts in the product's current category; the Store Owner can pick
-          // another one when editing, and LUXORA admin decides on approval.
           suggestedCategory: catalog?.category || '',
           status: 'pending',
         });
@@ -347,7 +320,6 @@ export async function receiveMyPurchase(req, res) {
   });
 }
 
-/** PATCH /api/seller/purchases/:id/cancel — only while the supplier hasn't started. */
 export async function cancelMyPurchase(req, res) {
   const existing = await ownPurchase(req);
   if (existing.fulfillmentStatus !== 'pending') {
@@ -370,7 +342,6 @@ export async function cancelMyPurchase(req, res) {
   );
   if (!purchase) throw new ApiError(409, 'This purchase changed meanwhile. Please refresh.');
 
-  // Give the supplier their stock back exactly once.
   const claim = await Purchase.updateOne(
     { _id: purchase._id, 'supplierStock.status': 'reserved' },
     { $set: { 'supplierStock.status': 'restored', 'supplierStock.restoredAt': now } },
@@ -387,7 +358,6 @@ export async function cancelMyPurchase(req, res) {
   res.json({ purchase: toSellerView(fresh), message: 'Purchase cancelled.' });
 }
 
-/** POST /api/seller/purchases/:id/payments  { amount, paymentMethod, referenceNumber?, notes? } */
 export async function addMyPurchasePayment(req, res) {
   const existing = await ownPurchase(req);
   if (existing.status === 'cancelled') throw new ApiError(400, 'This purchase was cancelled.');
@@ -403,7 +373,6 @@ export async function addMyPurchasePayment(req, res) {
     throw new ApiError(400, `The payment is more than the balance due (${existing.balanceDue.toFixed(2)}).`, { amount: 'Too much.' });
   }
 
-  // Conditional update: two simultaneous payments can't overpay.
   const purchase = await Purchase.findOneAndUpdate(
     { _id: existing._id, buyer: req.user._id, balanceDue: { $gte: amount - 0.001 }, status: { $ne: 'cancelled' } },
     {

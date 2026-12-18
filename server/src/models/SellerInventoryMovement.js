@@ -56,7 +56,6 @@ const sellerInventoryMovementSchema = new Schema(
       maxlength: 250,
       default: '',
     },
-    // The person who made the change (empty for automatic order movements).
     createdBy: {
       type: Schema.Types.ObjectId,
       ref: 'User',

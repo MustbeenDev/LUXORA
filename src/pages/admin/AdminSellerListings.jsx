@@ -19,7 +19,6 @@ import { useApiData } from '../../hooks/useApiData';
 import { API_BASE_URL } from '../../services/api';
 import { fetchPublicCategories } from '../../services/marketplaceApi';
 
-// Same base address as the rest of the site (works with VITE_API_URL in production).
 const API = `${API_BASE_URL}/admin/seller-listings`;
 
 const FILTERS = [
@@ -65,10 +64,6 @@ function categoryName(categories, slug) {
   );
 }
 
-/**
- * Read-only: which category the product is in and who chose it. Store Owners choose
- * the category of the products they sell; admin cannot change it.
- */
 function ListingCategory({ listing, categories }) {
   const current = listing.product?.category || '';
   const suggested = listing.suggestedCategory || '';

@@ -1,4 +1,3 @@
-/** Helpers for Admin → Coupons. */
 import { countsTowardsSales } from './adminStats';
 import { isCouponExpired, normalizeCode, todayKey } from './cart';
 import { formatPrice, formatWholePrice } from './format';
@@ -9,14 +8,12 @@ export const COUPON_TYPES = [
   { value: 'shipping', label: 'Free delivery', hint: 'Standard Delivery becomes free' },
 ];
 
-/** "15% off" · "$50 off" · "Free delivery" */
 export function formatDiscount(coupon) {
   if (coupon.type === 'percent') return `${coupon.value}% off`;
   if (coupon.type === 'fixed') return `${formatPrice(coupon.value)} off`;
   return 'Free delivery';
 }
 
-/** Description used when the admin leaves it empty, e.g. "$50 off orders over $500". */
 export function describeCoupon({ type, value, minSubtotal }) {
   const over = minSubtotal > 0 ? `orders over ${formatWholePrice(minSubtotal)}` : '';
   if (type === 'shipping') return over ? `Free delivery on ${over}` : 'Free delivery on any order';
@@ -24,7 +21,6 @@ export function describeCoupon({ type, value, minSubtotal }) {
   return `${amount} off ${over || 'your order'}`;
 }
 
-/** 'active' | 'expired' | 'off' */
 export function getCouponStatus(coupon) {
   if (coupon.active === false) return 'off';
   return isCouponExpired(coupon) ? 'expired' : 'active';
@@ -38,10 +34,8 @@ export const COUPON_STATUS = {
 
 const endDateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
-/** "2026-12-31" → "Dec 31, 2026" (read at local noon so time zones never shift the day). */
 export const formatEndDate = (date) => endDateFormat.format(new Date(`${date}T12:00:00`));
 
-/** { CODE: { orders, discount, sales } } from orders that weren't cancelled. */
 export function getCouponUsage(orders) {
   const usage = {};
   orders.filter(countsTowardsSales).forEach((order) => {
@@ -54,8 +48,6 @@ export function getCouponUsage(orders) {
   });
   return usage;
 }
-
-/* ---------------------------------- Form ---------------------------------- */
 
 const toText = (value) => (value === null || value === undefined || value === 0 ? '' : String(value));
 
@@ -84,7 +76,6 @@ export function couponToForm(coupon) {
   };
 }
 
-/** Random 8-character code without look-alike letters (no O/0, I/1). */
 export function generateCode() {
   const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   return Array.from({ length: 8 }, () => letters[Math.floor(Math.random() * letters.length)]).join('');
@@ -92,7 +83,6 @@ export function generateCode() {
 
 const isNumber = (value) => value !== '' && Number.isFinite(Number(value));
 
-/** Returns { field: message } for every problem. `initial` = the values the form started with. */
 export function validateCouponForm(form, coupons, initial, isNew) {
   const errors = {};
   const code = normalizeCode(form.code);
@@ -124,7 +114,6 @@ export function validateCouponForm(form, coupons, initial, isNew) {
   return errors;
 }
 
-/** Turns form values into the saved coupon. */
 export function formToCoupon(form) {
   const coupon = {
     code: normalizeCode(form.code),

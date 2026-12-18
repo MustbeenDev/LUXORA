@@ -43,7 +43,6 @@ function AdjacentLink({ post, direction }) {
   );
 }
 
-/** Shown to admins only: draft notice and a shortcut to the editor. */
 function AdminBar({ post }) {
   return (
     <div className={post.draft ? 'bg-gold/15' : 'bg-sand'}>
@@ -67,7 +66,6 @@ function AdminBar({ post }) {
   );
 }
 
-/** Route: /blog/:slug */
 export default function BlogPost() {
   const { slug } = useParams();
   const { products } = useShop();

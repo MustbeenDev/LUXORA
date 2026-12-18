@@ -19,7 +19,6 @@ const STATUS = {
   expired: { label: 'Expired', className: 'bg-line text-muted' },
 };
 
-/** A page left open past its time is closed by the server the next time it's opened — show it as expired already. */
 function statusOf(payment) {
   if (payment.refundedAt) return 'refunded';
   if (OPEN_STATES.includes(payment.status) && new Date(payment.expiresAt) < new Date()) return 'expired';
@@ -31,14 +30,10 @@ const paidWith = (payment) => {
   return payment.walletNumber ?? '';
 };
 
-/**
- * Admin → order: every LUXORA Pay page opened for the order (test mode) — what the customer tried,
- * why it failed and the transaction ID when it was paid. Reloads when the order's status changes.
- */
 export default function PaymentAttempts({ order }) {
   const { id: orderId, status, paymentStatus, payment } = order;
   const key = `${orderId}|${status}|${paymentStatus}`;
-  const [result, setResult] = useState(null); // { key, payments, error }
+  const [result, setResult] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -52,7 +47,6 @@ export default function PaymentAttempts({ order }) {
 
   const current = result?.key === key ? result : null;
   const payments = current?.payments ?? result?.payments ?? [];
-  // Cash on delivery and sample orders never open a payment page — no panel unless there is something to show.
   if (current && !current.error && payments.length === 0 && (payment.id === 'cod' || order.demo)) return null;
 
   return (

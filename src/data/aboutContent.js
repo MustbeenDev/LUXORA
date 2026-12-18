@@ -1,13 +1,3 @@
-/**
- * About page (/about).
- * ⚠️ Sample story and numbers — replace them with your real ones.
- *
- * 👉 IMAGES (put them in /public/images/):
- *    about-hero.jpg       wide photo of a styled room, ~1800 × 800
- *    about-workshop.jpg   workshop / making photo, portrait ~900 × 1100
- *    about-showroom.jpg   showroom photo, ~1200 × 900
- */
-
 export const ABOUT_HERO = {
   eyebrow: 'About Us',
   title: 'Designed for the way you live',
@@ -32,7 +22,6 @@ export const ABOUT_STORY = {
   image: '/images/about-workshop.jpg',
 };
 
-/** `icon` keys map to Lucide icons in src/pages/About.jsx */
 export const ABOUT_VALUES = [
   { icon: 'materials', title: 'Natural materials', text: 'Solid woods, linen, bouclé and stone, chosen to age beautifully.' },
   { icon: 'craft', title: 'Made to last', text: 'Strong frames and careful joinery, backed by a 2-year warranty.' },

@@ -7,7 +7,6 @@ const STEPS = [
   { id: 'confirmation', label: 'Confirmation' },
 ];
 
-/** Cart → Checkout → Confirmation progress indicator. */
 export default function CheckoutSteps({ current }) {
   const currentIndex = STEPS.findIndex((step) => step.id === current);
 

@@ -14,13 +14,11 @@ import { formatOrderDate, getCustomerName } from '../../utils/orders';
 
 const STATUS_BAR = { gold: 'bg-gold', olive: 'bg-olive/70', done: 'bg-olive', muted: 'bg-muted/50' };
 
-/** "vs previous 30 days" only when there is something to compare with. */
 const compareHint = (change) => (change == null ? 'Last 30 days' : 'vs previous 30 days');
 
-/** Route: /admin */
 export default function AdminDashboard() {
   const { orders, products, addSampleOrders, removeSampleOrders } = useShop();
-  const [busy, setBusy] = useState(false); // sample orders being added or removed on the server
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   const stats = useMemo(() => {
@@ -161,7 +159,6 @@ export default function AdminDashboard() {
                       to={`/admin/orders/${order.id}`}
                       className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-5 py-3.5 hover:bg-page sm:grid-cols-[110px_minmax(0,1fr)_100px_130px]"
                     >
-                      {/* Phones: number + total on top, customer + status below. */}
                       <span className="text-[13.5px] font-semibold text-ink">#{order.id}</span>
                       <span className="order-3 min-w-0 text-[13.5px] text-ink sm:order-none">
                         <span className="block truncate">{getCustomerName(order)}</span>

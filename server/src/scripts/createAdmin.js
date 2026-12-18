@@ -1,11 +1,3 @@
-/**
- * Creates an admin account, or gives an existing account admin rights and a new password.
- *
- *   npm run create-admin
- *
- * It asks for the email and password. On a hosting service you can set ADMIN_EMAIL and
- * ADMIN_PASSWORD as environment variables instead and it won't ask.
- */
 import readline from 'node:readline/promises';
 import mongoose from 'mongoose';
 import { connectDB } from '../config/db.js';
@@ -13,7 +5,7 @@ import { env } from '../config/env.js';
 import User from '../models/User.js';
 import { isEmail, normalizeEmail, passwordProblem } from '../utils/validate.js';
 
-let prompt; // created only when a question is asked
+let prompt;
 
 async function ask(question, envName, check) {
   if (process.env[envName]) {

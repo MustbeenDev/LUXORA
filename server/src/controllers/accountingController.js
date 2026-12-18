@@ -44,7 +44,6 @@ const generateJournalEntryNumber = async () => {
   return `JE-${String(next).padStart(4, '0')}`;
 };
 
-// GET /api/admin/accounting/accounts
 export const getChartOfAccounts = async (req, res) => {
   try {
     const accounts = await ChartOfAccount.find()
@@ -61,7 +60,6 @@ export const getChartOfAccounts = async (req, res) => {
   }
 };
 
-// POST /api/admin/accounting/accounts
 export const createChartAccount = async (req, res) => {
   try {
     const { code, name, type, parentAccount, description } = req.body;
@@ -129,7 +127,6 @@ export const createChartAccount = async (req, res) => {
   }
 };
 
-// PATCH /api/admin/accounting/accounts/:id/status
 export const updateChartAccountStatus = async (req, res) => {
   try {
     const { id } = req.params;
@@ -197,7 +194,6 @@ export const updateChartAccountStatus = async (req, res) => {
   }
 };
 
-// GET /api/admin/accounting/journal-entries
 export const getJournalEntries = async (req, res) => {
   try {
     const page = Math.max(1, Number(req.query.page) || 1);
@@ -243,7 +239,6 @@ export const getJournalEntries = async (req, res) => {
   }
 };
 
-// POST /api/admin/accounting/journal-entries
 export const createJournalEntry = async (req, res) => {
   try {
     const {
@@ -341,7 +336,6 @@ export const createJournalEntry = async (req, res) => {
   }
 };
 
-// PATCH /api/admin/accounting/journal-entries/:id/post
 export const postJournalEntry = async (req, res) => {
   try {
     const { id } = req.params;
@@ -447,7 +441,6 @@ export const postJournalEntry = async (req, res) => {
   }
 };
 
-// POST /api/admin/accounting/opening-inventory
 export const createOpeningInventory = async (req, res) => {
   try {
     const amount = Number(req.body.amount);

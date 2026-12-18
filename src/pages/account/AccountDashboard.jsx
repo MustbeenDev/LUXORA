@@ -25,7 +25,6 @@ function StatCard({ to, icon: Icon, label, value }) {
   );
 }
 
-/** Route: /account */
 export default function AccountDashboard() {
   const { user } = useAuth();
   const { wishlistCount } = useShop();

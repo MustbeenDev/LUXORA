@@ -30,7 +30,6 @@ const calculatePaymentStatus = (amountPaid, total) => {
   return 'partial';
 };
 
-/** GET /api/admin/purchases?buyerType=&supplier=&buyer=&status= */
 export async function listPurchases(req, res) {
   const filter = {};
 
@@ -131,7 +130,6 @@ export async function createPurchase(req, res) {
       throw new ApiError(404, `Product ${productId} not found.`);
     }
 
-    // Optional link to the supplier's own product (for supplier analytics).
     let supplyProduct = null;
     if (item.supplierProductId) {
       if (!mongoose.isValidObjectId(item.supplierProductId)) {
@@ -212,7 +210,6 @@ export async function createPurchase(req, res) {
     notes,
   });
 
-   // Record supplier purchase accounting immediately.
   await recordSupplierPurchaseAccounting({
     purchaseId: purchase._id,
     amount: purchase.total,
@@ -221,7 +218,6 @@ export async function createPurchase(req, res) {
     createdBy: req.user?._id || null,
   });
 
-  // Record initial supplier payment separately.
   if (paid > 0) {
     const initialPayment = purchase.payments[0];
 
@@ -308,7 +304,6 @@ export async function receivePurchase(req, res) {
   const movementRecords = [];
 
   for (const update of updates) {
-    // Atomic increase: never overwrites stock that orders took meanwhile.
     const product = await Product.findByIdAndUpdate(
       update.purchaseItem.product,
       { $inc: { stockQuantity: update.quantity }, $set: { inStock: true } },
@@ -484,8 +479,6 @@ export async function cancelPurchase(req, res) {
   purchase.fulfillmentHistory.push({ status: 'cancelled', at: new Date(), note: 'Cancelled by admin', by: 'admin' });
   await purchase.save();
 
-  // The purchase was booked as inventory + supplier payable when it was created;
-  // cancelling it reverses that entry (idempotent per purchase).
   const booked = await JournalEntry.exists({ idempotencyKey: `supplier_purchase:${purchase._id}` });
 
   if (booked && Number(purchase.total) > 0) {

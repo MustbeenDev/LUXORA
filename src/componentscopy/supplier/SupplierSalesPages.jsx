@@ -25,7 +25,6 @@ const date = (value) =>
       })
     : '—';
 
-// Same styles as the admin panel (adminStyles.js / AdminUI.jsx).
 const inputClass =
   'w-full rounded-md border border-line bg-card px-3 py-2.5 text-[13.5px] text-ink placeholder:text-muted focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20';
 
@@ -52,7 +51,6 @@ const emptyItem = {
   unitPrice: '0',
 };
 
-/** Same page heading as the admin panel. */
 function Heading({ title, description, children }) {
   return <AdminPageHeader title={title} description={description} actions={children} />;
 }
@@ -132,10 +130,6 @@ function EmptyRow({ colSpan, children }) {
     </tr>
   );
 }
-
-// --------------------------------------------------
-// MY CUSTOMERS
-// --------------------------------------------------
 
 export function SupplierCustomers() {
   const [customers, setCustomers] = useState([]);
@@ -525,10 +519,6 @@ export function SupplierCustomers() {
     </>
   );
 }
-
-// --------------------------------------------------
-// MY SALES
-// --------------------------------------------------
 
 export function SupplierSales() {
   const [customers, setCustomers] = useState([]);
@@ -963,10 +953,6 @@ export function SupplierSales() {
   );
 }
 
-// --------------------------------------------------
-// CUSTOMER PAYMENTS
-// --------------------------------------------------
-
 export function SupplierCustomerPayments() {
   const [sales, setSales] = useState([]);
   const [selectedSale, setSelectedSale] = useState('');
@@ -1343,10 +1329,6 @@ export function SupplierCustomerPayments() {
     </>
   );
 }
-
-// --------------------------------------------------
-// CUSTOMER STATEMENTS
-// --------------------------------------------------
 
 export function SupplierCustomerStatements() {
   const [customers, setCustomers] = useState([]);
