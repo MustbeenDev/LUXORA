@@ -82,7 +82,7 @@ export async function createStripeCheckout(req, res) {
 
   const session = await stripe.checkout.sessions.create({
     mode: 'payment',
-    payment_method_types: ['card'],
+    allowed_payment_method_types: ['card'],
     customer_email: order.contact.email,
     client_reference_id: order.id,
 

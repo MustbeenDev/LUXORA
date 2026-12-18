@@ -12,8 +12,10 @@ export default function CategoryTiles() {
   useCategoryTreeVersion();
   const { shopProducts: products } = useShop();
 
-  const tiles = getCategoryRows()
-    .filter((category) => category.depth <= 1)
+  const rows = getCategoryRows();
+  const main = rows.filter((category) => category.depth === 0);
+  const picked = main.length >= 8 ? main : rows.filter((category) => category.depth <= 1);
+  const tiles = picked
     .slice(0, MAX_TILES)
     .map((category) => {
       const slugs = getDescendantSlugs(category.slug);

@@ -7,7 +7,7 @@ export const CATEGORY_ICONS = [
   'sofa', 'bed', 'armchair', 'lamp', 'utensils', 'briefcase', 'trees', 'bath', 'home', 'paint',
   'tv', 'smartphone', 'laptop', 'headphones', 'camera', 'watch', 'shirt', 'gem', 'baby', 'gamepad',
   'heart-pulse', 'sparkles', 'shopping-basket', 'apple', 'dumbbell', 'bike', 'car', 'book', 'paw', 'gift',
-  'wrench', 'tag',
+  'wrench', 'tag', 'shopping-bag',
 ];
 
 const id = (value) => (value ? String(value) : null);

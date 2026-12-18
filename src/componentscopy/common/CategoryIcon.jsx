@@ -21,6 +21,7 @@ import {
   Paintbrush,
   PawPrint,
   Shirt,
+  ShoppingBag,
   ShoppingBasket,
   Smartphone,
   Sofa,
@@ -66,6 +67,7 @@ const ICONS = {
   gift: Gift,
   wrench: Wrench,
   tag: Tag,
+  'shopping-bag': ShoppingBag,
 };
 
 const BY_SLUG = {

@@ -16,6 +16,13 @@ import FilterCheckboxList from './FilterCheckboxList';
 import FilterSection from './FilterSection';
 import PriceRangeSlider from './PriceRangeSlider';
 
+function shopCategoryOptions(counts, selected) {
+  const withProducts = CATEGORY_OPTIONS.filter(
+    (option) => ((counts[option.value] ?? 0) > 0 && (option.depth ?? 0) <= 1) || selected.includes(option.value),
+  );
+  return withProducts.length ? withProducts : CATEGORY_OPTIONS.filter((option) => !option.depth);
+}
+
 function CategoryLinks({ scope, counts, onNavigate }) {
   useCategoryTreeVersion();
   const current = getCategory(scope);
@@ -165,7 +172,7 @@ export default function FilterSidebar({ open, onClose, onApply, scope = null }) 
                 ) : (
                   <FilterCheckboxList
                     name="category"
-                    options={CATEGORY_OPTIONS}
+                    options={shopCategoryOptions(facetCounts.categories, filters.categories)}
                     selected={filters.categories}
                     counts={facetCounts.categories}
                     onToggle={(value) => toggleFilter('categories', value)}
