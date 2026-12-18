@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, Download, Search, SearchX, ShoppingBag, X } from 'lucide-react';
 import { Link } from 'react-router';
 import { AdminPageHeader, EmptyState, OrderStatusBadge, Panel, PaymentBadge } from '../../componentscopy/admin/AdminUI';
@@ -7,6 +7,7 @@ import Pagination from '../../componentscopy/shop/Pagination';
 import { BRAND } from '../../data/siteConfig';
 import { useShop } from '../../hooks/useShop';
 import { useUrlFilters } from '../../hooks/useUrlFilters';
+import { api } from '../../services/api';
 import { ORDER_SORTS, matchesOrderSearch, ordersToCsv, sortOrders } from '../../utils/adminStats';
 import { formatPrice } from '../../utils/format';
 import {
@@ -18,7 +19,30 @@ import {
 } from '../../utils/orders';
 
 const PAGE_SIZE = 10;
-const DEFAULTS = { status: 'all', sort: 'newest' };
+const DEFAULTS = { status: 'all', sort: 'newest', seller: 'all', supplier: 'all' };
+
+/** Store Owners that appear in the loaded orders, for the "Sold by" filter. */
+function getSellerOptions(orders) {
+  const sellers = new Map();
+  orders.forEach((order) =>
+    (order.sellerOrders || []).forEach((sellerOrder) => {
+      if (sellerOrder.sellerId) sellers.set(String(sellerOrder.sellerId), sellerOrder.sellerName || 'Store Owner');
+    }),
+  );
+  return [...sellers.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+}
+
+const soldBy = (order, seller) => {
+  if (seller === 'all') return true;
+  if (seller === 'platform') return (order.items || []).some((item) => !item.sellerId);
+  return (order.sellerOrders || []).some((sellerOrder) => String(sellerOrder.sellerId) === seller);
+};
+
+const sellerNames = (order) => {
+  const names = (order.sellerOrders || []).map((sellerOrder) => sellerOrder.sellerName).filter(Boolean);
+  if ((order.items || []).some((item) => !item.sellerId)) names.unshift('LUXORA');
+  return names.join(', ');
+};
 
 function downloadCsv(orders) {
   const blob = new Blob([ordersToCsv(orders)], { type: 'text/csv;charset=utf-8' });
@@ -38,10 +62,46 @@ export default function AdminOrders() {
   const statusParam = searchParams.get('status');
   const status = ORDER_STATUSES.some((item) => item.id === statusParam) ? statusParam : 'all';
   const query = searchParams.get('q') ?? '';
+  const sellerOptions = useMemo(() => getSellerOptions(orders), [orders]);
+  const sellerParam = searchParams.get('seller') ?? 'all';
+  const supplier = searchParams.get('supplier') ?? 'all';
+  const [suppliers, setSuppliers] = useState([]);
+  // Order numbers containing products the chosen supplier supplies (worked out by the server).
+  const [supplierResult, setSupplierResult] = useState({ supplier: null, ids: new Set() });
+  const supplierOrderIds = useMemo(
+    () => (supplier === 'all' ? null : supplierResult.supplier === supplier ? supplierResult.ids : new Set()),
+    [supplier, supplierResult],
+  );
+
+  useEffect(() => {
+    api.get('/admin/suppliers').then((data) => setSuppliers(data.suppliers || [])).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (supplier === 'all') return undefined;
+    let active = true;
+    api
+      .get(`/admin/orders?supplier=${encodeURIComponent(supplier)}`)
+      .then((data) => active && setSupplierResult({ supplier, ids: new Set((data.orders || []).map((order) => order.id)) }))
+      .catch(() => active && setSupplierResult({ supplier, ids: new Set() }));
+    return () => {
+      active = false;
+    };
+  }, [supplier]);
+  const seller = sellerParam === 'platform' || sellerOptions.some(([id]) => id === sellerParam) ? sellerParam : 'all';
   const sortParam = searchParams.get('sort');
   const sort = ORDER_SORTS.some((item) => item.value === sortParam) ? sortParam : 'newest';
 
-  const searched = useMemo(() => orders.filter((order) => matchesOrderSearch(order, query)), [orders, query]);
+  const searched = useMemo(
+    () =>
+      orders.filter(
+        (order) =>
+          matchesOrderSearch(order, query) &&
+          soldBy(order, seller) &&
+          (!supplierOrderIds || supplierOrderIds.has(order.id)),
+      ),
+    [orders, query, seller, supplierOrderIds],
+  );
   const filtered = useMemo(
     () => sortOrders(status === 'all' ? searched : searched.filter((order) => getOrderStatusId(order) === status), sort),
     [searched, status, sort],
@@ -57,7 +117,7 @@ export default function AdminOrders() {
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const page = Math.min(Math.max(1, Number(searchParams.get('page')) || 1), totalPages);
   const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const hasFilters = status !== 'all' || query;
+  const hasFilters = status !== 'all' || query || seller !== 'all' || supplier !== 'all';
 
   return (
     <>
@@ -101,8 +161,8 @@ export default function AdminOrders() {
         </nav>
 
         {/* Search + sort */}
-        <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
+        <div className="flex flex-col gap-3 border-b border-line p-4 lg:flex-row lg:flex-wrap lg:items-center">
+          <div className="relative min-w-[220px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
             <input
               type="search"
@@ -123,6 +183,38 @@ export default function AdminOrders() {
               </button>
             )}
           </div>
+          <label className="flex items-center gap-2 text-[13px] text-muted">
+            Sold by
+            <select
+              value={seller}
+              onChange={(event) => updateParams({ seller: event.target.value })}
+              className="h-10 max-w-[200px] rounded-md border border-line bg-card px-3 text-[13px] text-ink focus:border-gold focus:outline-none"
+            >
+              <option value="all">All sellers</option>
+              <option value="platform">LUXORA (platform stock)</option>
+              {sellerOptions.map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-[13px] text-muted">
+            Supplier
+            <select
+              value={supplier}
+              onChange={(event) => updateParams({ supplier: event.target.value })}
+              className="h-10 max-w-[180px] rounded-md border border-line bg-card px-3 text-[13px] text-ink focus:border-gold focus:outline-none"
+              title="Orders containing products this supplier supplies"
+            >
+              <option value="all">All suppliers</option>
+              {suppliers.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.companyName || item.name}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="flex items-center gap-2 text-[13px] text-muted">
             Sort
             <select
@@ -178,6 +270,9 @@ export default function AdminOrders() {
                           #{order.id}
                         </Link>
                         <span className="block text-[12px] text-muted">{formatOrderDate(order.createdAt)}</span>
+                        {sellerNames(order) && (
+                          <span className="block max-w-[200px] truncate text-[11.5px] text-olive">Sold by {sellerNames(order)}</span>
+                        )}
                       </td>
                       <td className="max-w-[240px] px-3 py-3.5">
                         <span className="block truncate font-medium text-ink">{getCustomerName(order)}</span>
@@ -224,6 +319,9 @@ export default function AdminOrders() {
                     <span className="mt-0.5 block text-[12px] text-muted">
                       {formatOrderDate(order.createdAt)} · {order.payment.label}
                     </span>
+                    {sellerNames(order) && (
+                      <span className="mt-0.5 block truncate text-[11.5px] text-olive">Sold by {sellerNames(order)}</span>
+                    )}
                     <span className="mt-2.5 flex flex-wrap gap-2">
                       <OrderStatusBadge order={order} />
                       <PaymentBadge order={order} />

@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { ArrowLeft, CircleAlert, LoaderCircle } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
@@ -86,15 +87,24 @@ export default function AdminLogin() {
               error={errors.password}
             />
 
-            <label className="flex cursor-pointer items-center gap-2.5 text-[13px] text-ink">
-              <input
-                type="checkbox"
-                checked={remember}
-                onChange={(event) => setRemember(event.target.checked)}
-                className="h-4 w-4 cursor-pointer accent-[var(--accent-olive)]"
-              />
-              Keep me signed in
-            </label>
+            <div className="flex items-center justify-between gap-3">
+              <label className="flex cursor-pointer items-center gap-2.5 text-[13px] text-ink">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(event) => setRemember(event.target.checked)}
+                  className="h-4 w-4 cursor-pointer accent-[var(--accent-olive)]"
+                />
+                Keep me signed in
+              </label>
+
+              <Link
+               to="/admin/forgot-password"
+                className="text-[13px] font-medium text-olive underline underline-offset-4 hover:text-ink"
+              >
+                Forgot password?
+              </Link>
+            </div>
 
             <button
               type="submit"

@@ -1,11 +1,14 @@
 import { useState } from 'react';
-import { ArrowRight, ChevronUp, Funnel, RotateCcw, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronUp, Funnel, RotateCcw, Star, X } from 'lucide-react';
+import { Link } from 'react-router';
 import {
   AVAILABILITY_OPTIONS,
   CATEGORY_OPTIONS,
   COLOR_OPTIONS,
   MATERIAL_OPTIONS,
+  RATING_OPTIONS,
 } from '../../data/filterOptions';
+import { getCategory, getChildren, useCategoryTreeVersion } from '../../data/categoryTree';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { useShop } from '../../hooks/useShop';
 import ColorSwatches from './ColorSwatches';
@@ -14,19 +17,99 @@ import FilterSection from './FilterSection';
 import PriceRangeSlider from './PriceRangeSlider';
 
 /**
+ * On a category page: links to its sub-categories (or, for the deepest level, to the
+ * categories next to it), plus a way back up — like Daraz's "Related categories".
+ */
+function CategoryLinks({ scope, counts, onNavigate }) {
+  useCategoryTreeVersion();
+  const current = getCategory(scope);
+  const kids = getChildren(scope);
+  const parentSlug = current?.parentSlug || '';
+  const list = kids.length ? kids : getChildren(parentSlug);
+  const parent = parentSlug ? getCategory(parentSlug) : null;
+
+  return (
+    <ul className="space-y-[7px] text-[12.5px] leading-[15.6px]">
+      <li>
+        <Link
+          to={parent ? `/category/${parent.slug}` : '/shop'}
+          onClick={onNavigate}
+          className="inline-flex items-center gap-1 text-muted hover:text-ink"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" />
+          {parent ? parent.name : 'All products'}
+        </Link>
+      </li>
+      {kids.length > 0 && current && (
+        <li className="font-semibold text-ink">{current.name}</li>
+      )}
+      {list.map((category) => {
+        const active = category.slug === scope;
+        return (
+          <li key={category.slug} className={kids.length ? 'pl-3' : ''}>
+            <Link
+              to={`/category/${category.slug}`}
+              onClick={onNavigate}
+              aria-current={active ? 'page' : undefined}
+              className={`flex justify-between gap-2 ${active ? 'font-semibold text-ink' : 'text-muted hover:text-ink'}`}
+            >
+              <span>{category.name}</span>
+              <span className="text-[12px] text-muted">({counts[category.slug] ?? 0})</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function RatingFilter({ value, counts, onSelect }) {
+  return (
+    <ul className="space-y-[5px]">
+      {RATING_OPTIONS.map((option) => {
+        const active = value === option.value;
+        return (
+          <li key={option.value}>
+            <button
+              type="button"
+              aria-pressed={active}
+              onClick={() => onSelect(option.value)}
+              className={`flex w-full items-center gap-2 rounded px-1 py-0.5 text-left text-[12px] ${active ? 'bg-sand/60 font-medium text-ink' : 'text-muted hover:text-ink'}`}
+            >
+              <span className="flex" aria-hidden="true">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <Star key={n} className={`h-3 w-3 ${n <= option.value ? 'fill-gold text-gold' : 'text-line'}`} />
+                ))}
+              </span>
+              <span className="flex-1">& up</span>
+              <span className="text-[11.5px]">({counts[option.value] ?? 0})</span>
+              <span className="sr-only">{option.label}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
  * Product filters. Static sidebar on desktop (≥1024px), slide-in drawer below that.
  * Filters apply instantly; "Apply Filters" closes the drawer and jumps to the results.
+ * `scope` (a category slug) is set on category pages: the Categories section then
+ * links to sub-categories instead of showing checkboxes.
  */
-export default function FilterSidebar({ open, onClose, onApply }) {
+export default function FilterSidebar({ open, onClose, onApply, scope = null }) {
   const {
     filters,
     facetCounts,
     toggleFilter,
     setPriceRange,
+    setRating,
     clearFilters,
     activeFilterCount,
     totalResults,
   } = useShop();
+  useCategoryTreeVersion();
   const [panelOpen, setPanelOpen] = useState(true);
 
   useLockBodyScroll(open);
@@ -89,17 +172,25 @@ export default function FilterSidebar({ open, onClose, onApply }) {
           <div className="overflow-hidden">
             <div className="pt-0.5">
               <FilterSection title="Categories">
-                <FilterCheckboxList
-                  name="category"
-                  options={CATEGORY_OPTIONS}
-                  selected={filters.categories}
-                  counts={facetCounts.categories}
-                  onToggle={(value) => toggleFilter('categories', value)}
-                />
+                {scope ? (
+                  <CategoryLinks scope={scope} counts={facetCounts.categories} onNavigate={onClose} />
+                ) : (
+                  <FilterCheckboxList
+                    name="category"
+                    options={CATEGORY_OPTIONS}
+                    selected={filters.categories}
+                    counts={facetCounts.categories}
+                    onToggle={(value) => toggleFilter('categories', value)}
+                  />
+                )}
               </FilterSection>
 
               <FilterSection title="Price Range" toggleIcon="chevron">
                 <PriceRangeSlider value={filters.price} onChange={setPriceRange} />
+              </FilterSection>
+
+              <FilterSection title="Rating">
+                <RatingFilter value={filters.rating} counts={facetCounts.rating || {}} onSelect={setRating} />
               </FilterSection>
 
               <FilterSection title="Material">

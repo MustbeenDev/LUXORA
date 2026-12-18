@@ -1,11 +1,10 @@
+
 /**
- * Orders — stored on the server (routes in server/src/routes/index.js).
- * The server prices every order itself; the website's totals are only for showing.
+ * Orders — stored on the server.
+ * The server prices every order itself.
  */
 import { api } from './api';
 
-// Each order placed in this browser gets a private key, so its page can be opened again later
-// (also by guests). Kept here: { 'LX-1234567': 'key…' }.
 const KEYS_STORAGE = 'luxora:order-keys';
 const MAX_KEYS = 50;
 
@@ -19,12 +18,20 @@ function readKeys() {
 
 function rememberKey(orderId, key) {
   try {
-    const keys = Object.entries({ ...readKeys(), [orderId]: key }).slice(-MAX_KEYS);
-    window.localStorage.setItem(KEYS_STORAGE, JSON.stringify(Object.fromEntries(keys)));
+    const keys = Object.entries({
+      ...readKeys(),
+      [orderId]: key,
+    }).slice(-MAX_KEYS);
+
+    window.localStorage.setItem(
+      KEYS_STORAGE,
+      JSON.stringify(Object.fromEntries(keys)),
+    );
   } catch {
-    // Storage blocked: the order page can still be opened from the account or Track Order.
+    // The order can still be accessed through the account or Track Order.
   }
 }
+
 export function getOrderAccessKey(orderId) {
   return readKeys()[orderId] ?? null;
 }
@@ -32,40 +39,81 @@ export function getOrderAccessKey(orderId) {
 /* ------------------------------------------------------------------ Shop */
 
 /**
- * Places the order. Returns { order, payment }: `payment` ({ id }) is set for card, JazzCash and Easypaisa
- * orders — the customer pays on /pay/:id next. Errors: 400 (form `fields`) or 409 (cart, coupon or total changed).
+ * Normalize cart items for marketplace checkout.
+ * Backend pricing expects listingId for seller listings.
  */
-export async function placeOrder(request) {
-  const { order, accessKey, payment } = await api.post('/orders', request);
-  rememberKey(order.id, accessKey);
-  return { order, payment: payment ?? null };
-}
-
-/** "Complete payment" on the order page: opens a new payment page. Returns { id }. */
-export async function startPayment(orderId) {
-  const { payment } = await api.post(`/orders/${encodeURIComponent(orderId)}/pay`, { key: readKeys()[orderId] });
-  return payment;
+function prepareCheckoutRequest(request) {
+  return {
+    ...request,
+    items: (request.items || []).map((item) => ({
+      ...item,
+      listingId: item.listingId ?? item.sellerListingId ?? undefined,
+    })),
+  };
 }
 
 /**
- * One order for its confirmation page (placed in this browser, by this account, or any order for admins).
- * `linkKey` comes from the link in the order emails (/order/LX-…?key=…), so the page opens in any browser;
- * it's remembered here for next time.
+ * Places an order.
+ * Returns { order, payment }.
  */
+export async function placeOrder(request) {
+  const checkoutRequest = prepareCheckoutRequest(request);
+
+  const { order, accessKey, payment } = await api.post(
+    '/orders',
+    checkoutRequest,
+  );
+
+  rememberKey(order.id, accessKey);
+
+  return {
+    order,
+    payment: payment ?? null,
+  };
+}
+
+/** Complete payment from the order page. */
+export async function startPayment(orderId) {
+  const { payment } = await api.post(
+    `/orders/${encodeURIComponent(orderId)}/pay`,
+    {
+      key: readKeys()[orderId],
+    },
+  );
+
+  return payment;
+}
+
+/** Fetch one order. */
 export async function fetchOrder(orderId, linkKey = null) {
-  const key = (linkKey && /^[a-f0-9]{48}$/.test(linkKey) ? linkKey : null) ?? readKeys()[orderId];
-  const { order } = await api.get(`/orders/${encodeURIComponent(orderId)}${key ? `?key=${key}` : ''}`);
-  if (key && key !== readKeys()[orderId]) rememberKey(order.id, key);
+  const key =
+    (linkKey && /^[a-f0-9]{48}$/.test(linkKey) ? linkKey : null) ??
+    readKeys()[orderId];
+
+  const { order } = await api.get(
+    `/orders/${encodeURIComponent(orderId)}${
+      key ? `?key=${key}` : ''
+    }`,
+  );
+
+  if (key && key !== readKeys()[orderId]) {
+    rememberKey(order.id, key);
+  }
+
   return order;
 }
 
-/** Track Order: the order number + the email or phone used at checkout. Throws a 404 error when nothing matches. */
+/** Track Order using order number and checkout email/phone. */
 export async function trackOrder(orderNumber, contact) {
-  const { order } = await api.post('/orders/track', { orderNumber, contact });
+  const { order } = await api.post('/orders/track', {
+    orderNumber,
+    contact,
+  });
+
   return order;
 }
 
-/** Orders placed while signed in to this account, newest first. */
+/** Customer account orders. */
 export async function fetchMyOrders() {
   const { orders } = await api.get('/account/orders');
   return orders;
@@ -73,26 +121,42 @@ export async function fetchMyOrders() {
 
 /* ----------------------------------------------------------------- Admin */
 
+/** Fetch orders visible to the authenticated admin role. */
 export async function fetchAllOrders() {
   const { orders } = await api.get('/admin/orders');
   return orders;
 }
 
 /**
- * changes: { status, note, notify } · { paymentStatus: 'paid' } · { paymentStatus: 'refunded' }
- * (notify: false = don't email the customer). Returns { order, email: 'sent' | 'not-set-up' | null }.
+ * Update parent order or a seller suborder.
+ *
+ * Seller update example:
+ * {
+ *   sellerOrderNumber: 'LX-1234567-S01',
+ *   status: 'shipped',
+ *   note: 'Dispatched'
+ * }
  */
 export async function updateOrder(orderId, changes) {
-  const { order, email } = await api.patch(`/admin/orders/${encodeURIComponent(orderId)}`, changes);
-  return { order, email: email ?? null };
+  const { order, sellerOrder, email } = await api.patch(
+    `/admin/orders/${encodeURIComponent(orderId)}`,
+    changes,
+  );
+
+  return {
+    order: order ?? null,
+    sellerOrder: sellerOrder ?? null,
+    email: email ?? null,
+  };
 }
 
-/** Adds the sample orders and returns them. */
+/** Add sample orders. */
 export async function addSampleOrders() {
   const { orders } = await api.post('/admin/orders/samples');
   return orders;
 }
 
+/** Remove sample orders. */
 export async function removeSampleOrders() {
   await api.delete('/admin/orders/samples');
 }

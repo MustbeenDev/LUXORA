@@ -1,9 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import Counter from '../models/Counter.js';
 import Product from '../models/Product.js';
+import Review from '../models/Review.js';
 import InventoryMovement from '../models/InventoryMovement.js';
+import SellerListing from '../models/SellerListing.js';
+import SupplierProduct from '../models/SupplierProduct.js';
 import { ApiError } from '../utils/ApiError.js';
 import { attachOfferDetails, checkProduct, slugify } from '../utils/catalog.js';
+import { assertUsableCategory } from './categoryController.js';
 import {
   recordInventoryAdjustmentAccounting,
 } from '../services/accountingService.js';
@@ -27,13 +31,32 @@ async function findProduct(param) {
 
 /** GET /api/products — every product, plus the id the next new product will probably get. */
 export async function listProducts(_req, res) {
-  const [products, lastId] = await Promise.all([Product.find().sort({ id: 1 }), Counter.current(COUNTER)]);
-  res.json({ products: products.map((product) => attachOfferDetails(product)), nextId: lastId + 1 });
+  const [products, lastId, ratings] = await Promise.all([
+    Product.find().sort({ id: 1 }),
+    Counter.current(COUNTER),
+    // Average review stars per product (for the shop's rating filter).
+    Review.aggregate([{ $group: { _id: '$productId', rating: { $avg: '$rating' }, count: { $sum: 1 } } }]),
+  ]);
+  const byProduct = new Map(ratings.map((row) => [row._id, row]));
+
+  res.json({
+    products: products.map((product) => {
+      const json = attachOfferDetails(product);
+      const stats = byProduct.get(product.id);
+      return {
+        ...json,
+        rating: stats ? Math.round(stats.rating * 10) / 10 : 0,
+        reviewCount: stats ? stats.count : 0,
+      };
+    }),
+    nextId: lastId + 1,
+  });
 }
 
 /** POST /api/admin/products */
 export async function createProduct(req, res) {
   const fields = checkProduct(req.body);
+  await assertUsableCategory(fields.category);
   const slug = slugify(fields.name);
   await assertNameFree(slug);
   // New products go after the existing ones in "Best selling" unless a rank is sent.
@@ -48,7 +71,15 @@ export async function updateProduct(req, res) {
   const product = await findProduct(req.params.id);
   const { id: _id, slug: _slug, ...changes } = req.body;
   const stockBefore = Number(product.stockQuantity);
+  // The category is chosen by the Store Owner selling the product (see
+  // services/categoryOwnershipService.js); LUXORA admin sets it only when creating a product.
+  if (changes.category !== undefined && String(changes.category ?? '').trim() !== String(product.category ?? '')) {
+    throw new ApiError(403, 'The category can’t be changed here. It is chosen by the store that sells this product.', {
+      category: 'The category is chosen by the store that sells this product.',
+    });
+  }
   const fields = checkProduct({ ...product.toJSON(), ...changes });
+  await assertUsableCategory(fields.category, product.category);
   const slug = slugify(fields.name);
   if (slug !== product.slug) await assertNameFree(slug, product.id);
 
@@ -87,6 +118,20 @@ export async function updateProduct(req, res) {
 /** DELETE /api/admin/products/:id — past orders keep their own copy of the product details. */
 export async function deleteProduct(req, res) {
   const product = await findProduct(req.params.id);
+
+  // Marketplace listings and supplier products point at this catalog product.
+  const [listings, supplyProducts] = await Promise.all([
+    SellerListing.countDocuments({ product: product._id, status: { $ne: 'rejected' } }),
+    SupplierProduct.countDocuments({ catalogProduct: product._id }),
+  ]);
+
+  if (listings || supplyProducts) {
+    throw new ApiError(
+      409,
+      `This product is linked to ${listings} Store Owner listing(s) and ${supplyProducts} supplier product(s). Ask them to deactivate those first, or set this product's stock to 0.`,
+    );
+  }
+
   await product.deleteOne();
   res.status(204).end();
 }

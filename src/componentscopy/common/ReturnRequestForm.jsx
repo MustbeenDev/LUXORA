@@ -82,7 +82,7 @@ export default function ReturnRequestForm({ order, onClose, onSubmitted }) {
       onSubmitted?.();
     } catch (err) {
       setError(
-        err.response?.data?.message ||
+        err?.message ||
         'Unable to submit your return request.'
       );
     } finally {

@@ -63,9 +63,13 @@ export const getDeliveryCost = (methodId, cartShipping) => {
  * `expectedTotal` is the total the customer saw, so the order is refused if it would cost something else.
  * Only the payment method is sent: card and mobile-account details are entered on the payment page.
  */
+
 export function buildOrderRequest({ form, cartItems, cartTotals, total }) {
   return {
-    contact: { email: form.email.trim(), phone: form.phone.trim() },
+    contact: {
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+    },
     shippingAddress: {
       firstName: form.firstName.trim(),
       lastName: form.lastName.trim(),
@@ -79,8 +83,20 @@ export function buildOrderRequest({ form, cartItems, cartTotals, total }) {
     notes: form.notes.trim(),
     delivery: form.delivery,
     payment: { id: form.payment },
-    items: cartItems.map((item) => ({ id: item.id, finish: item.finish, quantity: item.quantity })),
-    couponCode: cartTotals.couponActive ? cartTotals.coupon.code : null,
+
+    items: cartItems.map((item) => ({
+      id: item.id,
+      finish: item.finish,
+      quantity: item.quantity,
+      ...(item.listingId
+        ? { listingId: item.listingId }
+        : {}),
+    })),
+
+    couponCode: cartTotals.couponActive
+      ? cartTotals.coupon.code
+      : null,
+
     expectedTotal: total,
   };
 }

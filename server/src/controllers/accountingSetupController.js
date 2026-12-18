@@ -6,7 +6,7 @@ import {
   recordOpeningInventoryAccounting,
 } from '../services/accountingService.js';
 
-const DEFAULT_ACCOUNTS = [
+export const DEFAULT_ACCOUNTS = [
   { code: '1000', name: 'Cash on Hand', type: 'asset', normalBalance: 'debit' },
   { code: '1010', name: 'Bank Accounts', type: 'asset', normalBalance: 'debit' },
   { code: '1020', name: 'Stripe Clearing', type: 'asset', normalBalance: 'debit' },
@@ -24,6 +24,9 @@ const DEFAULT_ACCOUNTS = [
   { code: '6000', name: 'Operating Expenses', type: 'expense', normalBalance: 'debit' },
   { code: '6100', name: 'Shipping Expenses', type: 'expense', normalBalance: 'debit' },
   { code: '6200', name: 'Payment Processing Fees', type: 'expense', normalBalance: 'debit' },
+  // Marketplace
+  { code: '2200', name: 'Seller Payables', type: 'liability', normalBalance: 'credit' },
+  { code: '4300', name: 'Marketplace Commission Revenue', type: 'revenue', normalBalance: 'credit' },
 ];
 
 export const initializeChartOfAccounts = async (req, res) => {
@@ -49,7 +52,9 @@ export const initializeChartOfAccounts = async (req, res) => {
       )
     );
 
-    const purchases = await Purchase.find({}).lean();
+    // Only the platform's own purchases belong in the platform's books.
+    // Store Owner purchases are between the Store Owner and the Supplier.
+    const purchases = await Purchase.find({ buyerType: { $ne: 'store_owner' } }).lean();
 
     let reconciledPurchases = 0;
     let reconciledSupplierPayments = 0;

@@ -2,6 +2,7 @@ import { Check } from 'lucide-react';
 
 /**
  * Checkbox list with counts — used for Categories, Material and Availability.
+ * Options may carry `depth` (sub-categories are indented).
  * `compact` matches the tighter Material list in the reference.
  */
 export default function FilterCheckboxList({
@@ -19,7 +20,7 @@ export default function FilterCheckboxList({
         const count = counts[option.value] ?? 0;
 
         return (
-          <li key={option.value}>
+          <li key={option.value} style={option.depth ? { paddingLeft: `${option.depth * 12}px` } : undefined}>
             <label
               className={`group flex cursor-pointer items-center gap-2.5 ${
                 compact ? 'leading-[14px]' : 'leading-[15.6px]'

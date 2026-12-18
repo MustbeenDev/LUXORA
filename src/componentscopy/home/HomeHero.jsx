@@ -49,7 +49,7 @@ export default function HomeHero() {
             </button>
             <button
               type="button"
-              onClick={() => scrollToSection('categories')}
+              onClick={() => scrollToSection(document.getElementById('all-categories') ? 'all-categories' : 'categories')}
               className="inline-flex h-12 items-center rounded-md border border-white/40 px-7 text-[14px] font-semibold text-white hover:border-white hover:bg-white hover:text-ink"
             >
               {HOME_HERO.secondaryCta}

@@ -1,3 +1,4 @@
+
 import { useSyncExternalStore } from 'react';
 import {
   Inbox,
@@ -25,6 +26,10 @@ import {
   ListTree,
   RotateCcw,
   X,
+  FolderTree,
+  ClipboardCheck,
+  Building2,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router';
 import { BRAND } from '../../data/siteConfig';
@@ -34,7 +39,7 @@ import { useShop } from '../../hooks/useShop';
 import { countUnread } from '../../utils/messages';
 import { needsAction } from '../../utils/orders';
 
-/** Admin menu, in groups. 👉 Add new admin pages here. */
+/** Admin menu, grouped by management area. */
 const NAV_GROUPS = [
   {
     label: 'Store',
@@ -45,6 +50,16 @@ const NAV_GROUPS = [
       { to: '/admin/products', label: 'Products', icon: Package, badge: 'stock' },
       { to: '/admin/customers', label: 'Customers', icon: Users },
       { to: '/admin/coupons', label: 'Coupons', icon: TicketPercent },
+    ],
+  },
+  {
+    label: 'Marketplace',
+    items: [
+      { to: '/admin/store-owners', label: 'Store Owners', icon: Building2 },
+      { to: '/admin/seller-listings', label: 'Seller Listings', icon: Store },
+      { to: '/admin/categories', label: 'Categories', icon: FolderTree },
+      { to: '/admin/supplier-products', label: 'Supplier Products', icon: ClipboardCheck },
+      { to: '/admin/marketplace-settings', label: 'Marketplace Settings', icon: SlidersHorizontal },
     ],
   },
   {
@@ -89,11 +104,13 @@ const BADGE_LABELS = {
 };
 
 const DESKTOP_QUERY = '(min-width: 64rem)';
+
 const subscribe = (callback) => {
   const query = window.matchMedia(DESKTOP_QUERY);
   query.addEventListener('change', callback);
   return () => query.removeEventListener('change', callback);
 };
+
 const getIsDesktop = () => window.matchMedia(DESKTOP_QUERY).matches;
 
 /** Fixed sidebar on desktop, slide-in drawer on mobile. */

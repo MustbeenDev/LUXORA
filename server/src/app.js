@@ -15,7 +15,20 @@ export function createApp() {
   if (env.isProduction) app.set('trust proxy', 1);
 
   app.use(helmet());
-  app.use(cors({ origin: env.clientUrls, credentials: true }));
+  app.use(cors({
+    credentials: true,
+    origin(origin, callback) {
+      if (!origin) return callback(null, true);
+
+      if (env.clientUrls.includes(origin)) return callback(null, true);
+
+      if (!env.isProduction && /^http:\/\/(?:localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}):\d+$/.test(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error('Origin is not allowed by CORS'));
+    },
+  }));
 
   // Stripe's webhook needs the RAW body to check its signature, so it must come BEFORE express.json().
   app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), stripeWebhook);

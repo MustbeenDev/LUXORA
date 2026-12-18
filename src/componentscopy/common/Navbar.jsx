@@ -1,14 +1,15 @@
 import { useRef, useState } from 'react';
 import { Heart, Menu, ShoppingCart, User, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router';
-import { NAV_LINKS } from '../../data/siteConfig';
 import { useClickOutside } from '../../hooks/useClickOutside';
+import { useNavLinks } from '../../hooks/useNavLinks';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { useAuth } from '../../hooks/useAuth';
 import { useShop } from '../../hooks/useShop';
 import { scrollToSection } from '../../utils/scroll';
 import AccountPanel from './AccountPanel';
 import CartPanel from './CartPanel';
+import CategoryBar from './CategoryBar';
 import Container from './Container';
 import Logo from './Logo';
 import MobileMenu from './MobileMenu';
@@ -48,6 +49,7 @@ export default function Navbar() {
     setActivePanel: setOpenPanel,
   } = useShop();
   const { user } = useAuth();
+  const navLinks = useNavLinks();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [activeLink, setActiveLink] = useState('shop');
@@ -59,8 +61,8 @@ export default function Navbar() {
   // otherwise the link whose `path` matches the page — including pages inside it (/blog/…).
   const getCurrentLink = () => {
     if (pathname === '/shop') return activeLink === 'collections' ? 'collections' : 'shop';
-    if (pathname.startsWith('/product')) return 'shop';
-    const match = NAV_LINKS.find(
+    if (pathname.startsWith('/product') || pathname.startsWith('/category/')) return 'shop';
+    const match = navLinks.find(
       (link) => link.path === pathname || (link.path && link.path !== '/' && pathname.startsWith(`${link.path}/`)),
     );
     return match?.id ?? null;
@@ -74,8 +76,14 @@ export default function Navbar() {
 
   const handleNavigate = (link, child) => {
     setActiveLink(link.id);
-    if (child?.action) applyQuickAction(child.action);
     setMobileOpen(false);
+
+    // Menu items with their own page (e.g. Shop → a category page).
+    if (child?.to) {
+      navigate(child.to);
+      return;
+    }
+    if (child?.action) applyQuickAction(child.action);
 
     // Links without a page yet scroll to the footer, which is on every page.
     if (!link.path) {
@@ -98,8 +106,8 @@ export default function Navbar() {
 
         {/* Desktop navigation */}
         <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-6 xl:gap-[32px]">
-            {NAV_LINKS.map((link) => (
+          <ul className="flex items-center gap-[14px] xl:gap-[32px]">
+            {navLinks.map((link) => (
               <li key={link.id}>
                 {link.children ? (
                   <NavDropdown
@@ -125,7 +133,7 @@ export default function Navbar() {
         </nav>
 
         <div className="flex items-center gap-3 xl:gap-[18px]">
-          <SearchBar className="hidden w-[216px] lg:block xl:w-[245px]" />
+          <SearchBar className="hidden w-[176px] lg:block xl:w-[245px]" />
 
           <div ref={panelRef} className="relative flex items-center gap-0.5 sm:gap-3">
             <HeaderIconButton
@@ -173,6 +181,9 @@ export default function Navbar() {
           </button>
         </div>
       </Container>
+
+      {/* Desktop: "Categories" menu + main category links (Admin → Categories) */}
+      <CategoryBar />
 
       <MobileMenu
         open={mobileOpen}

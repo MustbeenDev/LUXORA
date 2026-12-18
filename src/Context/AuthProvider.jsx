@@ -31,6 +31,18 @@ export default function AuthProvider({ children }) {
     return nextUser;
   }, []);
 
+  const registerSeller = useCallback(async (details) => {
+    const nextUser = await authService.registerSeller(details);
+    setUser(nextUser);
+    return nextUser;
+  }, []);
+
+  const activateSeller = useCallback(async (credentials) => {
+    const nextUser = await authService.activateSeller(credentials);
+    setUser(nextUser);
+    return nextUser;
+  }, []);
+
   const login = useCallback(async (credentials) => {
     const nextUser = await authService.login(credentials);
     setUser(nextUser);
@@ -43,6 +55,28 @@ export default function AuthProvider({ children }) {
     return nextUser;
   }, []);
 
+  const sellerLogin = useCallback(async (credentials) => {
+    const nextUser = await authService.sellerLogin(credentials);
+    setUser(nextUser);
+    return nextUser;
+  }, []);
+  const supplierLogin = useCallback(async (credentials) => {
+    const loginUser = await authService.supplierLogin(credentials);
+    if (loginUser?.role !== 'supplier') {
+      throw new Error('This account does not have supplier access.');
+    }
+
+    const sessionUser = await authService.fetchSession();
+    if (sessionUser?.role !== 'supplier' ||
+        String(sessionUser.supplierId) !== String(loginUser.supplierId)) {
+      await authService.logout().catch(() => {});
+      setUser(null);
+      throw new Error('Supplier session could not be established. Please try again.');
+    }
+
+    setUser(sessionUser);
+    return sessionUser;
+  }, []);
   const logout = useCallback(async () => {
     try {
       await authService.logout();
@@ -80,10 +114,18 @@ export default function AuthProvider({ children }) {
     () => ({
       user,
       isLoggedIn: Boolean(user),
-      isAdmin: user?.role === 'admin',
+      // Platform administrators (admin and super_admin) use the admin panel.
+      isAdmin: user?.role === 'admin' || user?.role === 'super_admin',
+      isSuperAdmin: user?.role === 'super_admin',
+      isSeller: user?.role === 'seller',
+      isSupplier: user?.role === 'supplier',
       register,
+      registerSeller,
+      activateSeller,
       login,
       adminLogin,
+      sellerLogin,
+      supplierLogin,
       logout,
       requestPasswordReset: authService.requestPasswordReset,
       resetPassword,
@@ -91,7 +133,7 @@ export default function AuthProvider({ children }) {
       changePassword,
       saveAddresses,
     }),
-    [user, register, login, adminLogin, logout, resetPassword, updateProfile, changePassword, saveAddresses],
+    [user, register, registerSeller, activateSeller, login, adminLogin, sellerLogin, supplierLogin, logout, resetPassword, updateProfile, changePassword, saveAddresses],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

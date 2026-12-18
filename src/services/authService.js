@@ -18,6 +18,23 @@ export async function register({ firstName, lastName, email, phone, password }) 
   return user;
 }
 
+export async function registerSeller({ firstName, lastName, email, phone, password, storeName = '' }) {
+  const { user } = await api.post('/auth/seller-register', {
+    firstName,
+    lastName,
+    email,
+    phone,
+    password,
+    storeName,
+  });
+  return user;
+}
+
+export async function activateSeller({ email, password }) {
+  const { user } = await api.post('/auth/seller-activate', { email, password });
+  return user;
+}
+
 export async function login({ email, password, remember = true }) {
   const { user } = await api.post('/auth/login', { email, password, remember });
   return user;
@@ -29,6 +46,18 @@ export async function adminLogin({ email, password, remember = true }) {
   return user;
 }
 
+export async function sellerLogin({ email, password, remember = true }) {
+  const { user } = await api.post('/auth/seller-login', { email, password, remember });
+  return user;
+}
+export async function supplierLogin({ email, password, remember = true }) {
+  const { user } = await api.post('/auth/supplier-login', {
+    email,
+    password,
+    remember,
+  });
+  return user;
+}
 export async function logout() {
   await api.post('/auth/logout');
 }

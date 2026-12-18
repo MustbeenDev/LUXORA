@@ -1,6 +1,7 @@
 import Container from '../componentscopy/common/Container';
 import BrandStory from '../componentscopy/home/BrandStory';
 import CategoryGrid from '../componentscopy/home/CategoryGrid';
+import CategoryTiles from '../componentscopy/home/CategoryTiles';
 import FeatureStrip from '../componentscopy/home/FeatureStrip';
 import HomeHero from '../componentscopy/home/HomeHero';
 import JournalTeaser from '../componentscopy/home/JournalTeaser';
@@ -27,7 +28,7 @@ export default function Home() {
 
       <HomeHero />
       <FeatureStrip />
-      <CategoryGrid />
+      <CategoryTiles />
       {products.filter((product) => isOfferActive(product)).length > 0 && (
         <Container className="py-16 lg:py-20">
           <div className="mb-6 flex items-end justify-between gap-4">
@@ -44,6 +45,7 @@ export default function Home() {
         </Container>
       )}
       <ProductShowcase />
+      <CategoryGrid />
       <PromoBanners />
       <BrandStory />
       <JournalTeaser />

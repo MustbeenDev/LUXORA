@@ -26,6 +26,8 @@ const movementLabels = {
   damaged: 'Damaged stock',
   returned: 'Returned',
   adjustment: 'Stock adjustment',
+  sale: 'Sold (customer order)',
+  sale_restored: 'Order cancelled – stock back',
 };
 
 function formatDate(date) {
@@ -459,11 +461,14 @@ export default function AdminInventory() {
 
               <tbody className="divide-y divide-line">
                 {filteredMovements.map((movement) => {
-                  const isIncrease = [
-                    'purchase_received',
-                    'manual_in',
-                    'returned',
-                  ].includes(movement.type);
+                  const isIncrease =
+                    [
+                      'purchase_received',
+                      'manual_in',
+                      'returned',
+                      'sale_restored',
+                    ].includes(movement.type) ||
+                    (movement.type === 'adjustment' && movement.stockAfter > movement.stockBefore);
 
                   return (
                     <tr key={movement._id || movement.id} className="hover:bg-page/40">

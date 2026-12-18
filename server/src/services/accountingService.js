@@ -603,3 +603,151 @@ export const recordOpeningInventoryAccounting = async ({
     ],
   });
 };
+
+/* ------------------------------------------------------------------
+   Marketplace accounting
+   ------------------------------------------------------------------
+   Customer money for a marketplace order is first held in 2100 Customer Deposits.
+   When the order is delivered and paid, it is split:
+     - Store Owner earnings  → 2200 Seller Payables (owed to the Store Owner)
+     - Platform commission   → 4300 Marketplace Commission Revenue
+     - Platform's own items, shipping and coupon effects → 4000 Sales Revenue
+       (a coupon larger than the platform's share is a 4100 allowance)
+   Cost of goods sold is only booked for platform-owned items, because Store Owners
+   carry their own stock (it was never in the platform's 1200 Inventory).
+------------------------------------------------------------------ */
+
+export const MARKETPLACE_ACCOUNTS = [
+  { code: '2200', name: 'Seller Payables', type: 'liability', normalBalance: 'credit' },
+  { code: '4300', name: 'Marketplace Commission Revenue', type: 'revenue', normalBalance: 'credit' },
+];
+
+/** Splits an order's total into seller earnings, commission and the platform's own share. */
+export function splitOrderRevenue(order) {
+  const total = round(order.totals?.total || 0);
+  const sellerOrders = order.sellerOrders || [];
+  const sellerSubtotal = round(sellerOrders.reduce((sum, so) => sum + Number(so.totals?.total || 0), 0));
+  const commission = round(sellerOrders.reduce((sum, so) => sum + Number(so.commissionAmount || 0), 0));
+  const earnings = round(sellerSubtotal - commission);
+  const platformShare = round(total - sellerSubtotal);
+  return { total, sellerSubtotal, commission, earnings, platformShare };
+}
+
+function revenueLines(split, direction) {
+  // direction 1 = recognise sale, -1 = reverse it (refund)
+  const lines = [];
+  const add = (accountCode, amount, side, description) => {
+    const value = round(amount);
+    if (value <= 0) return;
+    const debitSide = direction === 1 ? side === 'debit' : side === 'credit';
+    lines.push({ accountCode, debit: debitSide ? value : 0, credit: debitSide ? 0 : value, description });
+  };
+
+  add('2200', split.earnings, 'credit', 'Store Owner earnings payable');
+  add('4300', split.commission, 'credit', 'Marketplace commission');
+  if (split.platformShare > 0) add('4000', split.platformShare, 'credit', 'Platform sales revenue');
+  if (split.platformShare < 0) add('4100', -split.platformShare, 'debit', 'Coupon discount funded by the platform');
+  return lines;
+}
+
+/** Revenue recognition when an order is delivered and fully paid (idempotent per order). */
+export async function recordMarketplaceSaleAccounting({ order, date = new Date(), createdBy = null }) {
+  const split = splitOrderRevenue(order);
+  if (split.total <= 0) return null;
+
+  const lines = [
+    { accountCode: '2100', debit: split.total, credit: 0, description: 'Customer deposit released' },
+    ...revenueLines(split, 1),
+  ];
+
+  // Balance check: 2100 debit = earnings + commission + platformShare.
+  return createAutomaticJournalEntry({
+    sourceType: 'order_delivery',
+    sourceId: order.id,
+    date,
+    currency: 'USD',
+    memo: split.sellerSubtotal > 0
+      ? `Marketplace sale recognized for order ${order.id}`
+      : `Sales revenue recognized for order ${order.id}`,
+    createdBy,
+    lines,
+  });
+}
+
+/** Cost of goods sold for the platform's own (non-seller) items only. */
+export async function recordPlatformCogsAccounting({ order, date = new Date(), createdBy = null }) {
+  const amount = round(
+    (order.items || [])
+      .filter((item) => !item.sellerId)
+      .reduce((sum, item) => sum + Number(item.costPrice || 0) * Number(item.quantity || 0), 0),
+  );
+  if (amount <= 0) return null;
+  return recordOrderCogsAccounting({ orderId: String(order._id), amount, date, createdBy });
+}
+
+/**
+ * Full refund of an order.
+ * - Before revenue was recognised (not delivered): the customer deposit is simply paid back.
+ * - After recognition: the sale split is reversed (seller payable, commission, platform revenue).
+ */
+export async function recordOrderRefundAccounting({
+  order,
+  paymentMethod = 'cash',
+  date = new Date(),
+  createdBy = null,
+}) {
+  const split = splitOrderRevenue(order);
+  const amount = round(order.amountPaid || split.total);
+  if (amount <= 0) return null;
+
+  const recognised = await JournalEntry.exists({ idempotencyKey: `order_delivery:${order.id}` });
+  const cashAccount = { stripe: '1020', bank: '1010', transfer: '1010' }[paymentMethod] || '1000';
+
+  let lines;
+  if (!recognised) {
+    lines = [
+      { accountCode: '2100', debit: amount, credit: 0, description: 'Customer deposit refunded' },
+      { accountCode: cashAccount, debit: 0, credit: amount, description: 'Customer refund paid' },
+    ];
+  } else if (split.sellerSubtotal > 0) {
+    lines = [
+      ...revenueLines(split, -1),
+      { accountCode: cashAccount, debit: 0, credit: split.total, description: 'Customer refund paid' },
+    ];
+  } else {
+    lines = [
+      { accountCode: '4100', debit: split.total, credit: 0, description: 'Sales returns and allowances' },
+      { accountCode: cashAccount, debit: 0, credit: split.total, description: 'Customer refund paid' },
+    ];
+  }
+
+  return createAutomaticJournalEntry({
+    sourceType: 'customer_refund',
+    sourceId: `${order._id}-refund`,
+    memo: `Customer refund for order ${order.id}`,
+    currency: 'USD',
+    date,
+    createdBy,
+    lines,
+  });
+}
+
+/** Platform pays a Store Owner part of their earnings. */
+export async function recordSellerPayoutAccounting({ payout, createdBy = null }) {
+  const amount = round(payout.amount);
+  if (amount <= 0) throw new Error('Payout amount must be greater than zero.');
+  const cashAccount = payout.method === 'cash' ? '1000' : '1010';
+
+  return createAutomaticJournalEntry({
+    sourceType: 'seller_payout',
+    sourceId: String(payout._id),
+    memo: `Store Owner payout ${payout.payoutNumber}`,
+    currency: 'USD',
+    date: payout.paidAt || new Date(),
+    createdBy,
+    lines: [
+      { accountCode: '2200', debit: amount, credit: 0, description: 'Seller payable settled' },
+      { accountCode: cashAccount, debit: 0, credit: amount, description: 'Payout to Store Owner' },
+    ],
+  });
+}

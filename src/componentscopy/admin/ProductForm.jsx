@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Check, CircleAlert } from 'lucide-react';
-import { CATEGORY_OPTIONS, COLOR_OPTIONS, MATERIAL_OPTIONS } from '../../data/filterOptions';
+import { COLOR_OPTIONS, MATERIAL_OPTIONS } from '../../data/filterOptions';
+import { getCategories, getCategoryPathLabel } from '../../data/categoryTree';
+import CategoryPicker from '../common/CategoryPicker';
 import { formToProduct, validateProductForm } from '../../utils/adminProducts';
 import { FieldError, SelectField, TextField } from '../checkout/FormFields';
 import ImageWithFallback from '../common/ImageWithFallback';
@@ -283,14 +285,31 @@ export default function ProductForm({ initialValues, products, editingId = null,
 
         <Panel title="Organisation">
           <div className="space-y-5">
-            <SelectField
-              idPrefix="product"
-              name="category"
-              label="Category"
-              options={CATEGORY_OPTIONS}
-              value={form.category}
-              onChange={(event) => update('category', event.target.value)}
-            />
+            {editingId != null ? (
+              // The category of an existing product is chosen by the store that sells it.
+              <div>
+                <p className="mb-1.5 text-[12.5px] font-medium text-ink">Category</p>
+                <p className="flex h-11 items-center rounded-md border border-line bg-sand/50 px-3 text-[14px] text-ink" aria-readonly="true">
+                  {getCategoryPathLabel(form.category) || '—'}
+                </p>
+                <p className="mt-1.5 text-[12px] text-muted">
+                  Chosen by the store that sells this product. It can’t be changed here.
+                </p>
+              </div>
+            ) : (
+              <div>
+                <CategoryPicker
+                  idPrefix="product-category"
+                  categories={getCategories()}
+                  value={form.category}
+                  onChange={(slug) => update('category', slug)}
+                  layout="stack"
+                  labelClassName="mb-1.5 block text-[12.5px] font-medium text-ink"
+                  selectClassName={`h-11 w-full rounded-md border bg-card px-3 text-[14px] text-ink focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 ${errors.category ? 'border-gold' : 'border-line'}`}
+                />
+                <FieldError id="product-category-error" message={errors.category} />
+              </div>
+            )}
             <SelectField
               idPrefix="product"
               name="color"

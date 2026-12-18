@@ -21,7 +21,12 @@ const cookieOptions = {
  * otherwise the cookie ends when the browser closes (and the token after 1 day).
  */
 export function startSession(res, user, remember = true) {
-  const token = jwt.sign({ sub: user.id, remember }, env.jwtSecret, {
+  const token = jwt.sign({
+    sub: user.id,
+    remember,
+    role: user.role,
+    supplierId: user.role === 'supplier' ? String(user.supplierId || '') : undefined,
+  }, env.jwtSecret, {
     algorithm: 'HS256',
     expiresIn: remember ? '30d' : '1d',
   });

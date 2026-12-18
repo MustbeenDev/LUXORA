@@ -3,11 +3,23 @@ import Purchase from '../models/Purchase.js';
 import Product from '../models/Product.js';
 import Supplier from '../models/Supplier.js';
 import InventoryMovement from '../models/InventoryMovement.js';
+import SupplierProduct from '../models/SupplierProduct.js';
+import JournalEntry from '../models/JournalEntry.js';
 import { ApiError } from '../utils/ApiError.js';
 import {
+  createAutomaticJournalEntry,
   recordSupplierPurchaseAccounting,
   recordSupplierPaymentAccounting,
 } from '../services/accountingService.js';
+
+const STORE_OWNER_PURCHASE =
+  'This purchase belongs to a Store Owner. It is received, paid and cancelled from the Seller Portal.';
+
+function assertPlatformPurchase(purchase) {
+  if (purchase.buyerType === 'store_owner') {
+    throw new ApiError(400, STORE_OWNER_PURCHASE);
+  }
+}
 
 const generatePurchaseNumber = () =>
   `PUR-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
@@ -18,9 +30,21 @@ const calculatePaymentStatus = (amountPaid, total) => {
   return 'partial';
 };
 
+/** GET /api/admin/purchases?buyerType=&supplier=&buyer=&status= */
 export async function listPurchases(req, res) {
-  const purchases = await Purchase.find()
+  const filter = {};
+
+  if (req.query.buyerType === 'store_owner') filter.buyerType = 'store_owner';
+  if (req.query.buyerType === 'platform') filter.buyerType = { $ne: 'store_owner' };
+  if (req.query.supplier && mongoose.isValidObjectId(req.query.supplier)) filter.supplier = req.query.supplier;
+  if (req.query.buyer && mongoose.isValidObjectId(req.query.buyer)) filter.buyer = req.query.buyer;
+  if (['draft', 'ordered', 'partially_received', 'received', 'cancelled'].includes(req.query.status)) {
+    filter.status = req.query.status;
+  }
+
+  const purchases = await Purchase.find(filter)
     .populate('supplier', 'name')
+    .populate('buyer', 'firstName lastName email store.name')
     .sort({ createdAt: -1 });
 
   res.json({ purchases });
@@ -41,6 +65,7 @@ export async function getPurchase(req, res) {
   res.json({ purchase });
 }
 
+
 export async function createPurchase(req, res) {
   const {
     supplierId,
@@ -50,6 +75,11 @@ export async function createPurchase(req, res) {
     amountPaid = 0,
     expectedDate = null,
     notes = '',
+    paymentMethod = 'cash',
+    paymentDate,
+    referenceNumber = '',
+    accountName = '',
+    paymentNotes = '',
   } = req.body;
 
   if (!mongoose.isValidObjectId(supplierId)) {
@@ -101,6 +131,18 @@ export async function createPurchase(req, res) {
       throw new ApiError(404, `Product ${productId} not found.`);
     }
 
+    // Optional link to the supplier's own product (for supplier analytics).
+    let supplyProduct = null;
+    if (item.supplierProductId) {
+      if (!mongoose.isValidObjectId(item.supplierProductId)) {
+        throw new ApiError(400, 'Invalid supplier product.');
+      }
+      supplyProduct = await SupplierProduct.findOne({ _id: item.supplierProductId, supplier: supplier._id }).lean();
+      if (!supplyProduct) {
+        throw new ApiError(400, 'That supplier product does not belong to the selected supplier.');
+      }
+    }
+
     const lineTotal = quantity * unitCost;
     subtotal += lineTotal;
 
@@ -109,6 +151,8 @@ export async function createPurchase(req, res) {
       productId: product.id,
       productName: product.name,
       productImage: product.image || '',
+      supplierProduct: supplyProduct?._id || null,
+      sku: supplyProduct?.sku || '',
       quantity,
       receivedQuantity: 0,
       unitCost,
@@ -119,11 +163,19 @@ export async function createPurchase(req, res) {
   const total =
     subtotal + Number(shippingCost) + Number(otherCost);
 
-  if (Number(amountPaid) > total) {
+  const paid = Number(amountPaid);
+
+  if (paid > total) {
     throw new ApiError(400, 'Paid amount cannot exceed purchase total.');
   }
 
-  const paid = Number(amountPaid);
+  const paidAt = paymentDate
+    ? new Date(paymentDate)
+    : new Date();
+
+  if (paid > 0 && Number.isNaN(paidAt.getTime())) {
+    throw new ApiError(400, 'Invalid payment date.');
+  }
 
   const purchase = await Purchase.create({
     purchaseNumber: generatePurchaseNumber(),
@@ -135,20 +187,41 @@ export async function createPurchase(req, res) {
     otherCost: Number(otherCost),
     total,
     amountPaid: paid,
-    balanceDue: total - paid,
+    balanceDue: Math.max(0, total - paid),
+
     payments: paid > 0
       ? [{
           amount: paid,
-          paymentMethod: req.body.paymentMethod || 'cash',
-          paidAt: new Date(),
+          paymentMethod,
+          paidAt,
+          referenceNumber,
+          accountName,
+          notes: paymentNotes,
+          recordedBy: req.user?._id || null,
         }]
       : [],
+
     paymentStatus: calculatePaymentStatus(paid, total),
     status: 'ordered',
+    buyerType: 'platform',
+    buyer: null,
+    buyerName: 'LUXORA',
+    fulfillmentStatus: 'pending',
+    fulfillmentHistory: [{ status: 'pending', at: new Date(), note: 'Purchase order created by admin', by: 'admin' }],
     expectedDate: expectedDate || null,
     notes,
   });
 
+   // Record supplier purchase accounting immediately.
+  await recordSupplierPurchaseAccounting({
+    purchaseId: purchase._id,
+    amount: purchase.total,
+    currency: 'USD',
+    date: purchase.orderDate || new Date(),
+    createdBy: req.user?._id || null,
+  });
+
+  // Record initial supplier payment separately.
   if (paid > 0) {
     const initialPayment = purchase.payments[0];
 
@@ -164,6 +237,7 @@ export async function createPurchase(req, res) {
   res.status(201).json({ purchase });
 }
 
+
 export async function receivePurchase(req, res) {
   if (!mongoose.isValidObjectId(req.params.id)) {
     throw new ApiError(400, 'Invalid purchase ID.');
@@ -174,6 +248,8 @@ export async function receivePurchase(req, res) {
   if (!purchase) {
     throw new ApiError(404, 'Purchase not found.');
   }
+
+  assertPlatformPurchase(purchase);
 
   if (['cancelled', 'received'].includes(purchase.status)) {
     throw new ApiError(400, 'This purchase cannot receive more stock.');
@@ -232,7 +308,12 @@ export async function receivePurchase(req, res) {
   const movementRecords = [];
 
   for (const update of updates) {
-    const product = await Product.findById(update.purchaseItem.product);
+    // Atomic increase: never overwrites stock that orders took meanwhile.
+    const product = await Product.findByIdAndUpdate(
+      update.purchaseItem.product,
+      { $inc: { stockQuantity: update.quantity }, $set: { inStock: true } },
+      { new: true },
+    );
 
     if (!product) {
       throw new ApiError(
@@ -241,13 +322,8 @@ export async function receivePurchase(req, res) {
       );
     }
 
-    const stockBefore = Number(product.stockQuantity || 0);
-    const stockAfter = stockBefore + update.quantity;
-
-    product.stockQuantity = stockAfter;
-    product.inStock = stockAfter > 0;
-
-    await product.save();
+    const stockAfter = Number(product.stockQuantity || 0);
+    const stockBefore = stockAfter - update.quantity;
 
     update.purchaseItem.receivedQuantity += update.quantity;
 
@@ -286,24 +362,13 @@ export async function receivePurchase(req, res) {
 
   if (allReceived) {
     purchase.receivedAt = new Date();
+    purchase.fulfillmentStatus = 'delivered';
+    purchase.fulfillmentHistory.push({ status: 'delivered', at: new Date(), note: 'Received by LUXORA', by: 'admin' });
   }
 
   await purchase.save();
 
-  // Create accounting entry when the complete purchase is received
-  const isFullyReceived = purchase.items.every(
-    (item) => Number(item.receivedQuantity) >= Number(item.quantity)
-  );
 
-  if (isFullyReceived) {
-    await recordSupplierPurchaseAccounting({
-      purchaseId: purchase._id,
-      amount: purchase.total,
-      currency: 'USD',
-      date: purchase.receivedAt || new Date(),
-      createdBy: req.user?._id || null,
-    });
-  }
 
   res.json({ purchase });
 }
@@ -318,6 +383,8 @@ export async function updatePurchasePayment(req, res) {
   if (!purchase) {
     throw new ApiError(404, 'Purchase not found.');
   }
+
+  assertPlatformPurchase(purchase);
 
   if (purchase.status === 'cancelled') {
     throw new ApiError(400, 'Cancelled purchases cannot receive payments.');
@@ -335,15 +402,31 @@ export async function updatePurchasePayment(req, res) {
 
   const paymentMethod = req.body.paymentMethod || 'cash';
 
+  const paidAt = req.body.paidAt
+    ? new Date(req.body.paidAt)
+    : new Date();
+
+  if (Number.isNaN(paidAt.getTime())) {
+    throw new ApiError(400, 'Invalid payment date.');
+  }
+
   const payment = {
     amount: paymentAmount,
     paymentMethod,
-    paidAt: new Date(),
+    paidAt,
+    referenceNumber: String(req.body.referenceNumber || '').trim(),
+    accountName: String(req.body.accountName || '').trim(),
+    notes: String(req.body.paymentNotes || '').trim(),
+    recordedBy: req.user?._id || null,
   };
 
   purchase.payments.push(payment);
+
   purchase.amountPaid += paymentAmount;
-  purchase.balanceDue = Math.max(0, purchase.total - purchase.amountPaid);
+  purchase.balanceDue = Math.max(
+    0,
+    purchase.total - purchase.amountPaid,
+  );
 
   purchase.paymentStatus = calculatePaymentStatus(
     purchase.amountPaid,
@@ -376,6 +459,8 @@ export async function cancelPurchase(req, res) {
     throw new ApiError(404, 'Purchase not found.');
   }
 
+  assertPlatformPurchase(purchase);
+
   if (purchase.status === 'cancelled') {
     throw new ApiError(400, 'Purchase is already cancelled.');
   }
@@ -395,7 +480,32 @@ export async function cancelPurchase(req, res) {
   }
 
   purchase.status = 'cancelled';
+  purchase.fulfillmentStatus = 'cancelled';
+  purchase.fulfillmentHistory.push({ status: 'cancelled', at: new Date(), note: 'Cancelled by admin', by: 'admin' });
   await purchase.save();
+
+  // The purchase was booked as inventory + supplier payable when it was created;
+  // cancelling it reverses that entry (idempotent per purchase).
+  const booked = await JournalEntry.exists({ idempotencyKey: `supplier_purchase:${purchase._id}` });
+
+  if (booked && Number(purchase.total) > 0) {
+    try {
+      await createAutomaticJournalEntry({
+        sourceType: 'supplier_purchase',
+        sourceId: `${purchase._id}-cancel`,
+        memo: `Supplier purchase ${purchase.purchaseNumber} cancelled`,
+        currency: 'USD',
+        date: new Date(),
+        createdBy: req.user?._id || null,
+        lines: [
+          { accountCode: '2000', debit: Number(purchase.total), credit: 0, description: 'Supplier payable cancelled' },
+          { accountCode: '1200', debit: 0, credit: Number(purchase.total), description: 'Ordered inventory cancelled' },
+        ],
+      });
+    } catch (error) {
+      console.error(`⚠️  Purchase ${purchase.purchaseNumber} cancelled, but its accounting reversal failed: ${error.message}`);
+    }
+  }
 
   res.json({ purchase });
 }

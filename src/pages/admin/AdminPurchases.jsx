@@ -571,23 +571,56 @@ function ReceiveModal({ purchase, onClose, onSave, saving }) {
   );
 }
 
+
 function PaymentModal({ purchase, onClose, onSave, saving }) {
-  const [amount, setAmount] = useState('');
+  const today = new Date();
+  const localDate = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, '0'),
+    String(today.getDate()).padStart(2, '0'),
+  ].join('-');
+
+  const [form, setForm] = useState({
+    amount: '',
+    paymentMethod: 'cash',
+    paidAt: localDate,
+    referenceNumber: '',
+    accountName: '',
+    paymentNotes: '',
+  });
+
   const [error, setError] = useState('');
+
+  const update = (event) => {
+    const { name, value } = event.target;
+    setForm((current) => ({ ...current, [name]: value }));
+  };
 
   const submit = async (event) => {
     event.preventDefault();
     setError('');
 
-    const value = Number(amount);
+    const value = Number(form.amount);
 
     if (!Number.isFinite(value) || value <= 0 || value > purchase.balanceDue) {
       setError('Enter an amount within the remaining balance.');
       return;
     }
 
+    if (!form.paidAt || Number.isNaN(new Date(form.paidAt).getTime())) {
+      setError('Select a valid payment date.');
+      return;
+    }
+
     try {
-      await onSave(value);
+      await onSave({
+        amount: value,
+        paymentMethod: form.paymentMethod,
+        paidAt: form.paidAt,
+        referenceNumber: form.referenceNumber.trim(),
+        accountName: form.accountName.trim(),
+        paymentNotes: form.paymentNotes.trim(),
+      });
     } catch (err) {
       setError(err.message || 'Unable to record payment.');
     }
@@ -598,7 +631,7 @@ function PaymentModal({ purchase, onClose, onSave, saving }) {
       title="Record supplier payment"
       subtitle={purchase.purchaseNumber}
       onClose={onClose}
-      size="max-w-md"
+      size="max-w-lg"
     >
       <form onSubmit={submit} className="space-y-4 p-5">
         <div className="rounded-md bg-page p-4 text-sm">
@@ -616,17 +649,99 @@ function PaymentModal({ purchase, onClose, onSave, saving }) {
           </div>
         </div>
 
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block sm:col-span-2">
+            <span className="mb-1.5 block text-xs font-medium text-ink">
+              Payment amount *
+            </span>
+            <input
+              type="number"
+              name="amount"
+              min="0.01"
+              max={purchase.balanceDue}
+              step="0.01"
+              value={form.amount}
+              onChange={update}
+              placeholder="Enter payment amount"
+              className={inputClass}
+              required
+            />
+          </label>
+
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-medium text-ink">
+              Payment method *
+            </span>
+            <select
+              name="paymentMethod"
+              value={form.paymentMethod}
+              onChange={update}
+              className={selectClass}
+              required
+            >
+              <option value="cash">Cash</option>
+              <option value="bank_transfer">Bank transfer</option>
+              <option value="cheque">Cheque</option>
+              <option value="online">Online payment</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-medium text-ink">
+              Payment date *
+            </span>
+            <input
+              type="date"
+              name="paidAt"
+              value={form.paidAt}
+              onChange={update}
+              className={inputClass}
+              required
+            />
+          </label>
+
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-medium text-ink">
+              Reference number
+            </span>
+            <input
+              type="text"
+              name="referenceNumber"
+              value={form.referenceNumber}
+              onChange={update}
+              placeholder="e.g. TXN-001"
+              className={inputClass}
+            />
+          </label>
+
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-medium text-ink">
+              Account name
+            </span>
+            <input
+              type="text"
+              name="accountName"
+              value={form.accountName}
+              onChange={update}
+              placeholder="e.g. Business account"
+              className={inputClass}
+            />
+          </label>
+        </div>
+
         <label className="block">
-          <span className="mb-1.5 block text-xs font-medium text-ink">Payment amount</span>
-          <input
-            type="number"
-            min="0.01"
-            max={purchase.balanceDue}
-            step="0.01"
-            value={amount}
-            onChange={(event) => setAmount(event.target.value)}
-            className={inputClass}
-            required
+          <span className="mb-1.5 block text-xs font-medium text-ink">
+            Payment notes
+          </span>
+          <textarea
+            name="paymentNotes"
+            rows={3}
+            maxLength={500}
+            value={form.paymentNotes}
+            onChange={update}
+            placeholder="Add payment remarks..."
+            className="w-full rounded-md border border-line bg-card p-3 text-[13px] text-ink outline-none focus:border-gold"
           />
         </label>
 
@@ -649,6 +764,7 @@ function PaymentModal({ purchase, onClose, onSave, saving }) {
   );
 }
 
+
 export default function AdminPurchases() {
   const { products } = useShop();
 
@@ -662,6 +778,8 @@ export default function AdminPurchases() {
   const [showCreate, setShowCreate] = useState(false);
   const [receiving, setReceiving] = useState(null);
   const [paying, setPaying] = useState(null);
+  // platform = LUXORA's own purchases (payables); store_owner = Store Owners buying from suppliers.
+  const [scope, setScope] = useState('platform');
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -669,7 +787,7 @@ export default function AdminPurchases() {
 
     try {
       const [purchaseData, supplierData] = await Promise.all([
-        api.get('/admin/purchases'),
+        api.get(`/admin/purchases?buyerType=${scope}`),
         api.get('/admin/suppliers'),
       ]);
 
@@ -680,7 +798,7 @@ export default function AdminPurchases() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [scope]);
 
   useEffect(() => {
     loadData();
@@ -752,16 +870,22 @@ export default function AdminPurchases() {
     }
   };
 
-  const recordPayment = async (amount) => {
-    setSaving(true);
-    try {
-      await api.patch(`/admin/purchases/${paying.id}/payment`, { amount });
-      setPaying(null);
-      await loadData();
-    } finally {
-      setSaving(false);
-    }
-  };
+
+const recordPayment = async (paymentData) => {
+  setSaving(true);
+  try {
+    await api.patch(
+      `/admin/purchases/${paying.id}/payment`,
+      paymentData,
+    );
+
+    setPaying(null);
+    await loadData();
+  } finally {
+    setSaving(false);
+  }
+};
+
 
   const cancelPurchase = async (purchase) => {
     const confirmed = window.confirm(
@@ -796,6 +920,29 @@ export default function AdminPurchases() {
           </button>
         }
       />
+
+      <div className="mb-4 inline-flex rounded-md border border-line bg-card p-1" role="tablist" aria-label="Purchase type">
+        {[
+          { value: 'platform', label: 'LUXORA purchases' },
+          { value: 'store_owner', label: 'Store Owner purchases' },
+        ].map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            role="tab"
+            aria-selected={scope === option.value}
+            onClick={() => setScope(option.value)}
+            className={`rounded px-3 py-1.5 text-[13px] font-medium ${scope === option.value ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+      {scope === 'store_owner' && (
+        <p className="mb-4 text-[12.5px] text-muted">
+          Store Owners buy from suppliers directly and manage receiving and payment in the Seller Portal. These are shown here for oversight only and are not part of LUXORA’s books.
+        </p>
+      )}
 
       <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
@@ -910,6 +1057,11 @@ export default function AdminPurchases() {
 
                     <td className="px-3 py-4 text-ink">
                       {purchase.supplierName || purchase.supplier?.name || '—'}
+                      {purchase.buyerType === 'store_owner' && (
+                        <p className="mt-1 text-[11px] text-muted">
+                          Buyer: {purchase.buyerContact?.storeName || purchase.buyerName || 'Store Owner'}
+                        </p>
+                      )}
                     </td>
 
                     <td className="px-3 py-4 text-muted">
@@ -929,6 +1081,9 @@ export default function AdminPurchases() {
 
                     <td className="px-3 py-4">
                       <StatusBadge status={purchase.status} />
+                      {purchase.fulfillmentStatus && !['received', 'cancelled'].includes(purchase.status) && (
+                        <p className="mt-1 text-[11px] capitalize text-muted">Supplier: {purchase.fulfillmentStatus}</p>
+                      )}
                     </td>
 
                     <td className="px-3 py-4">
@@ -937,7 +1092,10 @@ export default function AdminPurchases() {
 
                     <td className="px-5 py-4">
                       <div className="flex justify-end gap-2">
-                        {!['received', 'cancelled'].includes(purchase.status) && (
+                        {purchase.buyerType === 'store_owner' && (
+                          <span className="text-[11px] text-muted">Managed by Store Owner</span>
+                        )}
+                        {purchase.buyerType !== 'store_owner' && !['received', 'cancelled'].includes(purchase.status) && (
                           <button
                             type="button"
                             onClick={() => setReceiving(purchase)}
@@ -947,7 +1105,7 @@ export default function AdminPurchases() {
                           </button>
                         )}
 
-                        {purchase.balanceDue > 0 && purchase.status !== 'cancelled' && (
+                        {purchase.buyerType !== 'store_owner' && purchase.balanceDue > 0 && purchase.status !== 'cancelled' && (
                           <button
                             type="button"
                             onClick={() => setPaying(purchase)}
@@ -957,7 +1115,7 @@ export default function AdminPurchases() {
                           </button>
                         )}
 
-                        {purchase.status === 'ordered' && purchase.amountPaid === 0 && (
+                        {purchase.buyerType !== 'store_owner' && purchase.status === 'ordered' && purchase.amountPaid === 0 && (
                           <button
                             type="button"
                             onClick={() => cancelPurchase(purchase)}

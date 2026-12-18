@@ -1,18 +1,14 @@
+import { Fragment } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { Link, useNavigate } from 'react-router';
-import { useShop } from '../../hooks/useShop';
+import { Link } from 'react-router';
+import { getCategoryPath } from '../../data/categoryTree';
 import { getCategoryLabel } from '../../utils/product';
 
 const Separator = () => <ChevronRight className="h-3 w-3 shrink-0 text-muted/60" aria-hidden="true" />;
 
+/** Home › Shop › Category › Sub-category › Product — each category opens its own page. */
 export default function ProductBreadcrumb({ product }) {
-  const { applyQuickAction } = useShop();
-  const navigate = useNavigate();
-
-  const openCategory = () => {
-    applyQuickAction({ type: 'category', value: product.category });
-    navigate('/shop', { state: { scrollTo: 'products' } });
-  };
+  const path = getCategoryPath(product.category);
 
   return (
     <nav aria-label="Breadcrumb" className="py-4 lg:py-5">
@@ -29,12 +25,24 @@ export default function ProductBreadcrumb({ product }) {
           </Link>
         </li>
         <Separator />
-        <li>
-          <button type="button" onClick={openCategory} className="hover:text-ink">
-            {getCategoryLabel(product.category)}
-          </button>
-        </li>
-        <Separator />
+        {path.length ? (
+          path.map((category) => (
+            <Fragment key={category.slug}>
+              <li>
+                <Link to={`/category/${category.slug}`} className="hover:text-ink">
+                  {category.name}
+                </Link>
+              </li>
+              <Separator />
+            </Fragment>
+          ))
+        ) : (
+          <>
+            {/* A category that is switched off has no page: show its name only. */}
+            <li>{getCategoryLabel(product.category)}</li>
+            <Separator />
+          </>
+        )}
         <li aria-current="page" className="font-medium text-ink">
           {product.name}
         </li>

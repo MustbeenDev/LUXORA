@@ -22,6 +22,11 @@ costPrice: { type: Number, default: 0, min: 0 },
     badge: { type: String, default: null },
     inStock: { type: Boolean, default: true },
     stockQuantity: { type: Number, default: 25, min: 0 },
+    // Orders whose stock has already been given back (makes cancellations idempotent).
+    restoredOrderIds: { type: [String], default: [], select: false },
+    // The Store Owner who chose this product's category (the first store selling it).
+    // Hidden from normal reads; see services/categoryOwnershipService.js.
+    categorySetBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, select: false },
     size: { type: [Number], default: [] }, // [width, depth, height] in cm — empty = not shown
     weight: { type: Number, default: null }, // kg
     dateAdded: { type: String, required: true }, // "YYYY-MM-DD"
@@ -45,6 +50,8 @@ productSchema.set('toJSON', {
     delete ret.__v;
     delete ret.createdAt;
     delete ret.updatedAt;
+    delete ret.restoredOrderIds;
+    delete ret.categorySetBy;
     ret.size = ret.size?.length === 3 ? ret.size : null;
     return ret;
   },

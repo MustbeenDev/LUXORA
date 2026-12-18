@@ -1,8 +1,12 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
+
 import AdminLayout from './componentscopy/admin/AdminLayout';
 import RequireAdmin from './componentscopy/admin/RequireAdmin';
 import RequireAuth from './componentscopy/auth/RequireAuth';
 import Layout from './componentscopy/common/Layout';
+import SupplierPortal from './componentscopy/supplier/SupplierPortal';
+import StoreOwnerPortal from './componentscopy/seller/StoreOwnerPortal';
+
 import AuthProvider from './Context/AuthProvider';
 import ContentProvider from './Context/ContentProvider';
 import ShopProvider from './Context/ShopProvider';
@@ -45,11 +49,17 @@ import AdminTrialBalance from './pages/admin/AdminTrialBalance';
 import AdminProfitLoss from './pages/admin/AdminProfitLoss';
 import AdminBalanceSheet from './pages/admin/AdminBalanceSheet';
 import AdminReturns from './pages/admin/AdminReturns';
+import AdminSellerListings from './pages/admin/AdminSellerListings';
+import AdminCategories from './pages/admin/AdminCategories';
+import AdminStoreOwners from './pages/admin/AdminStoreOwners';
+import AdminSupplierProducts from './pages/admin/AdminSupplierProducts';
+import AdminMarketplaceSettings from './pages/admin/AdminMarketplaceSettings';
 
 import About from './pages/About';
 import Blog from './pages/Blog';
 import BlogPost from './pages/BlogPost';
 import Cart from './pages/Cart';
+import Category from './pages/Category';
 import Checkout from './pages/Checkout';
 import Contact from './pages/Contact';
 import Faq from './pages/Faq';
@@ -69,6 +79,11 @@ import Unsubscribe from './pages/Unsubscribe';
 import Wishlist from './pages/Wishlist';
 import Offers from './pages/Offers';
 
+import AdminForgotPassword from './pages/admin/AdminForgotPassword';
+import AdminResetPassword from './pages/admin/AdminResetPassword';
+import SupplierForgotPassword from './pages/supplier/SupplierForgotPassword';
+import SupplierResetPassword from './pages/supplier/SupplierResetPassword';
+
 export default function App() {
   return (
     <AuthProvider>
@@ -76,8 +91,18 @@ export default function App() {
         <ContentProvider>
           <BrowserRouter>
             <Routes>
-              {/* Admin Login */}
+              {/* Admin public authentication */}
               <Route path="admin/login" element={<AdminLogin />} />
+
+              <Route
+                path="admin/forgot-password"
+                element={<AdminForgotPassword />}
+              />
+
+              <Route
+                path="admin/reset-password"
+                element={<AdminResetPassword />}
+              />
 
               {/* Admin Panel */}
               <Route
@@ -92,14 +117,36 @@ export default function App() {
 
                 {/* Orders */}
                 <Route path="orders" element={<AdminOrders />} />
-                <Route path="orders/:orderId" element={<AdminOrderDetail />} />
+                <Route
+                  path="orders/:orderId"
+                  element={<AdminOrderDetail />}
+                />
 
                 {/* Products */}
                 <Route path="products" element={<AdminProducts />} />
-                <Route path="products/new" element={<AdminProductEditor />} />
+                <Route
+                  path="products/new"
+                  element={<AdminProductEditor />}
+                />
                 <Route
                   path="products/:productId/edit"
                   element={<AdminProductEditor />}
+                />
+
+                {/* Marketplace - Seller Listings */}
+                <Route
+                  path="seller-listings"
+                  element={<AdminSellerListings />}
+                />
+                <Route path="store-owners" element={<AdminStoreOwners />} />
+                <Route path="categories" element={<AdminCategories />} />
+                <Route
+                  path="supplier-products"
+                  element={<AdminSupplierProducts />}
+                />
+                <Route
+                  path="marketplace-settings"
+                  element={<AdminMarketplaceSettings />}
                 />
 
                 {/* Customers */}
@@ -111,7 +158,10 @@ export default function App() {
 
                 {/* Coupons */}
                 <Route path="coupons" element={<AdminCoupons />} />
-                <Route path="coupons/new" element={<AdminCouponEditor />} />
+                <Route
+                  path="coupons/new"
+                  element={<AdminCouponEditor />}
+                />
                 <Route
                   path="coupons/:code/edit"
                   element={<AdminCouponEditor />}
@@ -120,20 +170,30 @@ export default function App() {
                 {/* Blog */}
                 <Route path="blog" element={<AdminBlog />} />
                 <Route path="blog/new" element={<AdminPostEditor />} />
-                <Route path="blog/:slug/edit" element={<AdminPostEditor />} />
+                <Route
+                  path="blog/:slug/edit"
+                  element={<AdminPostEditor />}
+                />
 
-                {/* Messages & Subscribers */}
+                {/* Messages */}
                 <Route path="messages" element={<AdminMessages />} />
                 <Route
                   path="messages/:messageId"
                   element={<AdminMessageDetail />}
                 />
-                <Route path="subscribers" element={<AdminSubscribers />} />
 
-                {/* Finance & Accounts */}
+                {/* Subscribers */}
+                <Route
+                  path="subscribers"
+                  element={<AdminSubscribers />}
+                />
+
+                {/* Suppliers and Purchases */}
                 <Route path="suppliers" element={<AdminSuppliers />} />
                 <Route path="purchases" element={<AdminPurchases />} />
                 <Route path="inventory" element={<AdminInventory />} />
+
+                {/* Receivables and Payables */}
                 <Route
                   path="supplier-payables"
                   element={<AdminSupplierPayables />}
@@ -142,12 +202,21 @@ export default function App() {
                   path="customer-receivables"
                   element={<AdminCustomerReceivables />}
                 />
+
+                {/* Expenses and Transactions */}
                 <Route path="expenses" element={<AdminExpenses />} />
-                <Route path="transactions" element={<AdminTransactions />} />
+                <Route
+                  path="transactions"
+                  element={<AdminTransactions />}
+                />
+
+                {/* Bank and Gateway Accounts */}
                 <Route
                   path="bank-gateway-accounts"
                   element={<AdminBankGatewayAccounts />}
                 />
+
+                {/* Accounting */}
                 <Route
                   path="accounting/accounts"
                   element={<AdminChartOfAccounts />}
@@ -172,43 +241,82 @@ export default function App() {
                   path="accounting/balance-sheet"
                   element={<AdminBalanceSheet />}
                 />
+
+                {/* Returns */}
                 <Route path="returns" element={<AdminReturns />} />
+
                 {/* Settings */}
                 <Route path="settings" element={<AdminSettings />} />
 
-                {/* Admin 404 */}
+                {/* Admin fallback */}
                 <Route path="*" element={<AdminNotFound />} />
               </Route>
 
-              {/* LUXORA Pay */}
-              <Route path="pay/:paymentId" element={<Payment />} />
+              {/* Supplier Portal */}
+              <Route
+                path="/supplier/*"
+                element={<SupplierPortal />}
+              />
 
-              {/* Store */}
+              {/* Store Owner Portal */}
+              <Route
+                path="/seller/*"
+                element={<StoreOwnerPortal />}
+              />
+
+              {/* LUXORA Pay */}
+              <Route
+                path="pay/:paymentId"
+                element={<Payment />}
+              />
+
+              {/* Public Store */}
               <Route element={<Layout />}>
                 <Route index element={<Home />} />
                 <Route path="shop" element={<Shop />} />
-                <Route path="product/:slug" element={<ProductDetail />} />
+                <Route path="category/:slug" element={<Category />} />
+                <Route
+                  path="product/:slug"
+                  element={<ProductDetail />}
+                />
                 <Route path="cart" element={<Cart />} />
                 <Route path="checkout" element={<Checkout />} />
-                <Route path="order/:orderId" element={<OrderConfirmation />} />
+                <Route
+                  path="order/:orderId"
+                  element={<OrderConfirmation />}
+                />
                 <Route path="wishlist" element={<Wishlist />} />
                 <Route path="track-order" element={<TrackOrder />} />
                 <Route path="offers" element={<Offers />} />
-
-                {/* Information Pages */}
                 <Route path="about" element={<About />} />
+
+                {/* Blog */}
                 <Route path="blog" element={<Blog />} />
                 <Route path="blog/:slug" element={<BlogPost />} />
+
+                {/* Information */}
                 <Route path="contact" element={<Contact />} />
                 <Route path="faq" element={<Faq />} />
-                <Route path="policies/:slug" element={<Policy />} />
+                <Route
+                  path="policies/:slug"
+                  element={<Policy />}
+                />
 
-                {/* Authentication */}
+                {/* Customer Authentication */}
                 <Route path="login" element={<Login />} />
                 <Route path="register" element={<Register />} />
-                <Route path="forgot-password" element={<ForgotPassword />} />
-                <Route path="reset-password" element={<ResetPassword />} />
-                <Route path="unsubscribe" element={<Unsubscribe />} />
+                <Route
+                  path="forgot-password"
+                  element={<ForgotPassword />}
+                />
+                <Route
+                  path="reset-password"
+                  element={<ResetPassword />}
+                />
+                <Route
+                  path="unsubscribe"
+                  element={<Unsubscribe />}
+                />
 
                 {/* Customer Account */}
                 <Route
@@ -219,14 +327,29 @@ export default function App() {
                     </RequireAuth>
                   }
                 >
-                  <Route index element={<AccountDashboard />} />
-                  <Route path="orders" element={<AccountOrders />} />
-                  <Route path="addresses" element={<AccountAddresses />} />
-                  <Route path="wishlist" element={<Wishlist embedded />} />
-                  <Route path="profile" element={<AccountProfile />} />
+                  <Route
+                    index
+                    element={<AccountDashboard />}
+                  />
+                  <Route
+                    path="orders"
+                    element={<AccountOrders />}
+                  />
+                  <Route
+                    path="addresses"
+                    element={<AccountAddresses />}
+                  />
+                  <Route
+                    path="wishlist"
+                    element={<Wishlist embedded />}
+                  />
+                  <Route
+                    path="profile"
+                    element={<AccountProfile />}
+                  />
                 </Route>
 
-                {/* Store 404 */}
+                {/* Store fallback */}
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>

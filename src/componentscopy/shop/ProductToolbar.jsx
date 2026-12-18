@@ -31,7 +31,8 @@ function ViewToggle({ view, onChange }) {
   );
 }
 
-export default function ProductToolbar({ onOpenFilters }) {
+/** `title` / `subtitle` replace "Our Products" and its line (e.g. on a category page). */
+export default function ProductToolbar({ onOpenFilters, title = 'Our Products', subtitle = 'Premium furniture collection for your modern home.' }) {
   const { sortBy, setSortBy, view, setView, activeFilterCount, searchQuery, totalResults } =
     useShop();
 
@@ -39,7 +40,7 @@ export default function ProductToolbar({ onOpenFilters }) {
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div>
         <h2 className="font-serif text-[27px] leading-none text-ink sm:text-[29px] sm:leading-[30px]">
-          Our Products
+          {title}
         </h2>
         <p className="mt-[3px] text-[11.5px] leading-4 text-ink/85 sm:text-[11px]">
           {searchQuery ? (
@@ -48,7 +49,7 @@ export default function ProductToolbar({ onOpenFilters }) {
               <span className="font-semibold">{searchQuery}</span>”
             </>
           ) : (
-            'Premium furniture collection for your modern home.'
+            subtitle
           )}
         </p>
       </div>

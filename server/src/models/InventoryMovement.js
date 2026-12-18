@@ -32,6 +32,8 @@ const inventoryMovementSchema = new mongoose.Schema(
         'damaged',
         'returned',
         'adjustment',
+        'sale',
+        'sale_restored',
       ],
     },
 

@@ -12,6 +12,7 @@ import { fetchSession } from './authService';
 import { fetchPosts } from './contentService';
 import { fetchCartCoupons } from './couponService';
 import { fetchProducts } from './productService';
+import { applyServerCategories } from '../data/filterOptions';
 
 const CACHE_KEY = 'luxora:startup-cache';
 const WAIT_MS = 5000; // open the site after this long even if the server hasn't answered
@@ -92,11 +93,16 @@ export async function loadStartupData() {
     keep('coupons', fetchCartCoupons(readSavedCoupon())),
     keep('posts', fetchPosts()),
     keep('user', sessionRequest),
+    keep('categories', api.get('/categories')),
   ]);
   await Promise.race([requests, new Promise((resolve) => setTimeout(resolve, WAIT_MS))]);
 
   const online = Boolean(answers.catalog && answers.settings);
   const cached = readCache();
+
+  // Live product categories (Admin → Categories) for the shop filters and forms.
+  const categories = answers.categories?.categories ?? cached.categories ?? null;
+  applyServerCategories(categories);
   const catalog = answers.catalog ?? cached;
   const settings = answers.settings ? answers.settings.settings : cached.settings;
 
@@ -113,7 +119,14 @@ export async function loadStartupData() {
   if (online) {
     const { products, nextProductId: nextId, settings: savedSettings, coupons, posts } = startup;
     // Draft articles (admins only) are never kept in the browser copy.
-    writeCache({ products, nextId, settings: savedSettings, coupons, posts: posts?.filter((post) => !post.draft) ?? null });
+    writeCache({
+      products,
+      nextId,
+      settings: savedSettings,
+      coupons,
+      posts: posts?.filter((post) => !post.draft) ?? null,
+      categories,
+    });
   }
   markLoaded();
 }

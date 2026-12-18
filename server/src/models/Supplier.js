@@ -101,6 +101,12 @@ const supplierSchema = new mongoose.Schema(
       default: 'active',
       index: true,
     },
+    userId: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: 'User',
+  unique: true,
+  sparse: true,
+},
   },
   { timestamps: true },
 );

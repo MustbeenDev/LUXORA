@@ -332,6 +332,8 @@ export async function newsletterWelcomeEmail(subscriber, coupon) {
 /* ------------------------------------------------------------------- Admin */
 
 /** "Send a test email" in Admin → Settings. */
+
+/** "Send a test email" in Admin → Settings. */
 export async function testEmail(to, status) {
   const email = await renderEmail({
     subject: `Test email from your ${BRAND_NAME} store`,
@@ -339,15 +341,52 @@ export async function testEmail(to, status) {
     blocks: [
       { eyebrow: 'Test' },
       { heading: 'Emails are working' },
-      { p: 'If you can read this, your store can send order confirmations, password reset links and newsletter emails.' },
+      {
+        p: 'If you can read this, your store can send order confirmations, password reset links and newsletter emails.',
+      },
       {
         rows: [
           ['Sent from', status.from],
           ['Mail server', status.host],
-          ['Order & message alerts', status.notifyEmail || 'Off (set NOTIFY_EMAIL in server/.env)'],
+          [
+            'Order & message alerts',
+            status.notifyEmail || 'Off (set NOTIFY_EMAIL in server/.env)',
+          ],
         ],
       },
     ],
   });
+
   return { ...email, to };
+}
+
+/** Invitation for a new LUXORA supplier account. */
+export async function supplierInviteEmail(user, supplier, link) {
+  const email = await renderEmail({
+    subject: `Your ${BRAND_NAME} Supplier Portal account`,
+    preheader: 'Set up your supplier account to get started.',
+    blocks: [
+      { eyebrow: 'Supplier invitation' },
+      { heading: 'Welcome to the LUXORA Supplier Portal' },
+      {
+        p: [
+          'Hi ',
+          user.firstName,
+          ', your supplier account for ',
+          { b: supplier.name },
+          ' has been created.',
+        ],
+      },
+      {
+        p: 'Set your password to access your purchase orders, deliveries, payments and supplier statement.',
+      },
+      { button: 'Set up your account', url: link },
+      {
+        small: 'This link expires in 1 hour and can only be used once. If you were not expecting this invitation, you can ignore this email.',
+      },
+    ],
+    footer: `You are receiving this email because ${supplier.name} was registered as a supplier with ${BRAND_NAME}.`,
+  });
+
+  return { ...email, to: user.email, link };
 }

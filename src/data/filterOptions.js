@@ -2,13 +2,45 @@
  * Filter, sort and pagination settings for the shop page.
  * `value` must match the matching field in src/data/products.js.
  */
+import { getCategoryRows, setCategoryTree } from './categoryTree';
 
+/**
+ * Product categories. These five are the defaults used before the server answers;
+ * the live list (Admin → Categories) replaces them at start-up — see applyServerCategories().
+ */
 export const CATEGORY_OPTIONS = [
   { value: 'living-room', label: 'Living Room' },
   { value: 'bedroom', label: 'Bedroom' },
   { value: 'dining-room', label: 'Dining Room' },
   { value: 'office', label: 'Office' },
   { value: 'outdoor', label: 'Outdoor' },
+];
+
+// Until the server answers, the defaults above are the (top-level) category tree.
+setCategoryTree(CATEGORY_OPTIONS.map((option) => ({ slug: option.value, name: option.label })));
+
+/**
+ * Replaces CATEGORY_OPTIONS (in place, so every importer sees it) with the active,
+ * approved categories from GET /api/categories, in menu order. Sub-categories carry
+ * `depth` (1 = sub-category, 2 = sub-sub-category). Also updates the category tree
+ * used by menus and category pages (src/data/categoryTree.js).
+ */
+export function applyServerCategories(categories) {
+  if (!Array.isArray(categories) || !categories.length) return;
+  setCategoryTree(categories);
+  const next = getCategoryRows().map((category) => ({
+    value: category.slug,
+    label: category.name,
+    depth: category.depth,
+  }));
+  if (next.length) CATEGORY_OPTIONS.splice(0, CATEGORY_OPTIONS.length, ...next);
+}
+
+/** Minimum review stars (0 = any). */
+export const RATING_OPTIONS = [
+  { value: 4, label: '4 stars & up' },
+  { value: 3, label: '3 stars & up' },
+  { value: 2, label: '2 stars & up' },
 ];
 
 export const MATERIAL_OPTIONS = [
@@ -54,4 +86,5 @@ export const DEFAULT_FILTERS = {
   colors: [],
   availability: [],
   price: [PRICE_LIMITS.min, PRICE_LIMITS.max],
+  rating: 0, // minimum average review stars; 0 = any
 };

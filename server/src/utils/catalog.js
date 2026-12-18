@@ -1,6 +1,7 @@
 /**
- * Product rules. The lists must match src/data/filterOptions.js on the website.
- * 👉 If you add a category, colour or material there, add it here too.
+ * Product rules. Colours and materials must match src/data/filterOptions.js on the website.
+ * Categories are managed in Admin → Categories (CATEGORIES below are only the defaults
+ * that are created on first start).
  */
 import { assertValid, text } from './validate.js';
 
@@ -106,7 +107,11 @@ export function checkProduct(raw = {}) {
     errors.oldPrice = 'The compare-at price must be higher than the price.';
   }
   if (!IMAGE_PATH.test(product.image)) errors.image = 'Enter an image path like /images/product-25.jpg.';
-  if (!CATEGORIES.includes(product.category)) errors.category = 'Please choose a category.';
+  // Categories live in the database (Admin → Categories); the controller checks the slug is
+  // active and approved. Here we only check its shape.
+  if (typeof product.category !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(product.category) || product.category.length > 70) {
+    errors.category = 'Please choose a category.';
+  }
   if (!COLORS.includes(product.color)) errors.color = 'Please choose a colour.';
   if (!product.materials.length || !onlyFrom(product.materials, MATERIALS)) errors.materials = 'Choose at least one material.';
   if (!product.finishes.length || !onlyFrom(product.finishes, COLORS)) errors.finishes = 'Choose at least one finish.';
@@ -126,7 +131,8 @@ export function checkProduct(raw = {}) {
     title: text(rawOffer?.title).slice(0, 100),
     description: text(rawOffer?.description).slice(0, 500),
     discountType: rawOffer?.discountType === 'fixed' ? 'fixed' : 'percentage',
-    discountValue: Number(rawOffer?.discountValue),
+    // A missing value must not become NaN (it would fail to save even with the offer switched off).
+    discountValue: Number.isFinite(Number(rawOffer?.discountValue)) ? Number(rawOffer.discountValue) : 0,
     startAt: rawOffer?.startAt ? new Date(rawOffer.startAt) : null,
     endAt: rawOffer?.endAt ? new Date(rawOffer.endAt) : null,
   };

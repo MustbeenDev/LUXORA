@@ -84,6 +84,7 @@ const journalEntrySchema = new Schema(
         'order_cogs',
         'inventory_adjustment',
         'opening_balance',
+        'seller_payout',
       ],
       default: 'manual',
     },

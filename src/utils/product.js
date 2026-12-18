@@ -1,4 +1,5 @@
 import { CATEGORY_OPTIONS, COLOR_OPTIONS, MATERIAL_OPTIONS } from '../data/filterOptions';
+import { getCategoryPath } from '../data/categoryTree';
 import {
   CATEGORY_DETAILS,
   DEFAULT_CARE,
@@ -28,7 +29,18 @@ export const getProductPath = (product) => `/product/${getProductSlug(product)}`
 export const getProductBySlug = (products, slug) =>
   products.find((product) => getProductSlug(product) === slug) ?? null;
 
-export const getCategoryLabel = (value) => labelFor(CATEGORY_OPTIONS, value);
+/**
+ * Category name with its parents ("Furniture › Sofas"); a category that was switched off
+ * still gets a readable label ("home-office" → "Home Office").
+ */
+export const getCategoryLabel = (value) => {
+  const path = getCategoryPath(value);
+  if (path.length) return path.map((category) => category.name).join(' › ');
+  const label = labelFor(CATEGORY_OPTIONS, value);
+  return label === value && typeof value === 'string'
+    ? value.split('-').filter(Boolean).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ')
+    : label;
+};
 
 export const getMaterialLabels = (product) =>
   product.materials.map((material) => labelFor(MATERIAL_OPTIONS, material));

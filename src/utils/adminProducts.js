@@ -1,5 +1,6 @@
 /** Helpers for the admin product list and product form. */
-import { CATEGORY_OPTIONS, COLOR_OPTIONS } from '../data/filterOptions';
+import { COLOR_OPTIONS } from '../data/filterOptions';
+import { getDescendantSlugs } from '../data/categoryTree';
 import { isOnSale } from './catalog';
 import { getProductSpecs, slugify } from './product';
 import { localPartsToIso, toLocalDateTimeParts } from './offers';
@@ -40,7 +41,7 @@ export function filterAdminProducts(products, { query = '', category = 'all', st
           product.name.toLowerCase().includes(text) ||
           product.subtitle.toLowerCase().includes(text) ||
           getSku(product).toLowerCase().includes(text)) &&
-        (category === 'all' || product.category === category) &&
+        (category === 'all' || getDescendantSlugs(category).has(product.category)) &&
         (stock === 'all' ||
           (stock === 'in-stock' && product.inStock) ||
           (stock === 'out-of-stock' && !product.inStock) ||
@@ -63,7 +64,7 @@ export function productToForm(product, nextId) {
       price: '',
       oldPrice: '',
       image: `/images/product-${nextId}.jpg`,
-      category: CATEGORY_OPTIONS[0].value,
+      category: '', // chosen with the 3-level category picker
       color: COLOR_OPTIONS[0].value,
       materials: [],
       finishes: [],
@@ -137,6 +138,7 @@ export function validateProductForm(form, products, editingId = null) {
   if (!/^(\/|https?:\/\/)\S+\.(jpe?g|png|webp|avif)$/i.test(form.image.trim())) {
     errors.image = 'Enter an image path like /images/product-25.jpg.';
   }
+  if (!form.category) errors.category = 'Choose a category, down to the last level (e.g. Furniture › Sofas).';
   if (!form.materials.length) errors.materials = 'Choose at least one material.';
   if (!form.finishes.length) errors.finishes = 'Choose at least one finish.';
 

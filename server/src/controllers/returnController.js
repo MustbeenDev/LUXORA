@@ -2,7 +2,11 @@ import Order from '../models/Order.js';
 import Product from '../models/Product.js';
 import ReturnRequest from '../models/ReturnRequest.js';
 import InventoryMovement from '../models/InventoryMovement.js';
+import SellerInventoryMovement from '../models/SellerInventoryMovement.js';
+import SellerListing from '../models/SellerListing.js';
 import { ApiError } from '../utils/ApiError.js';
+import { createAutomaticJournalEntry } from '../services/accountingService.js';
+import { roundMoney, sameId } from '../services/marketplaceService.js';
 
 const makeReturnNumber = () =>
   `RET-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
@@ -242,10 +246,53 @@ export async function markReturnReceived(req, res) {
     }
   });
 
-  const restockUpdates = [];
+  // Marketplace items go back to the Store Owner's listing they were sold from;
+  // platform items go back to the platform's product stock.
+  const order = await Order.findOne({ id: request.orderId }).lean();
+  const soldFrom = new Map(
+    (order?.items || [])
+      .filter((item) => item.sellerListingId)
+      .map((item) => [Number(item.id), { listingId: item.sellerListingId, sellerId: item.sellerId }]),
+  );
 
   try {
     for (const item of groupedItems.values()) {
+      const source = soldFrom.get(item.productId);
+
+      if (source) {
+        const duplicate = await SellerInventoryMovement.findOne({
+          listing: source.listingId,
+          referenceType: 'order',
+          referenceNumber: request.returnNumber,
+        }).lean();
+        if (duplicate) continue;
+
+        const listing = await SellerListing.findOneAndUpdate(
+          { _id: source.listingId, seller: source.sellerId },
+          { $inc: { stockQuantity: item.quantity } },
+          { new: true },
+        );
+
+        if (!listing) {
+          throw new ApiError(404, `The seller listing for ${item.name} no longer exists. Restock it manually.`);
+        }
+
+        await SellerInventoryMovement.create({
+          seller: source.sellerId,
+          listing: listing._id,
+          product: listing.product,
+          type: 'sale_restored',
+          quantityChange: item.quantity,
+          previousQuantity: listing.stockQuantity - item.quantity,
+          newQuantity: listing.stockQuantity,
+          referenceType: 'order',
+          referenceNumber: request.returnNumber,
+          note: `Customer return ${request.returnNumber} (order ${request.orderId})`,
+          createdBy: req.user?._id || null,
+        });
+        continue;
+      }
+
       const duplicateMovement = await InventoryMovement.findOne({
         referenceType: 'return',
         referenceId: request._id,
@@ -254,7 +301,12 @@ export async function markReturnReceived(req, res) {
 
       if (duplicateMovement) continue;
 
-      const product = await Product.findOne({ id: item.productId });
+      // Atomic increase so concurrent orders are never overwritten.
+      const product = await Product.findOneAndUpdate(
+        { id: item.productId },
+        { $inc: { stockQuantity: item.quantity }, $set: { inStock: true } },
+        { new: true },
+      );
 
       if (!product) {
         throw new ApiError(
@@ -263,32 +315,14 @@ export async function markReturnReceived(req, res) {
         );
       }
 
-      const stockBefore = Number(product.stockQuantity || 0);
-      const stockAfter = stockBefore + item.quantity;
-
-      restockUpdates.push({
-        product,
-        item,
-        stockBefore,
-        stockAfter,
-      });
-    }
-
-    for (const update of restockUpdates) {
-      const { product, item, stockBefore, stockAfter } = update;
-
-      product.stockQuantity = stockAfter;
-      product.inStock = stockAfter > 0;
-      await product.save();
-
       await InventoryMovement.create({
         product: product._id,
         productId: product.id,
         productName: product.name,
         type: 'returned',
         quantity: item.quantity,
-        stockBefore,
-        stockAfter,
+        stockBefore: product.stockQuantity - item.quantity,
+        stockAfter: product.stockQuantity,
         referenceType: 'return',
         referenceId: request._id,
         referenceNumber: request.returnNumber,
@@ -346,6 +380,8 @@ export async function markRefundRecorded(req, res) {
     throw new ApiError(400, 'Refund reference is required.');
   }
 
+  const refundMethod = ['cash', 'bank', 'stripe'].includes(req.body.method) ? req.body.method : 'bank';
+
   const now = new Date();
   request.status = 'refunded';
   request.refundStatus = 'refunded';
@@ -362,8 +398,69 @@ export async function markRefundRecorded(req, res) {
 
   await request.save();
 
+  let accounting = 'recorded';
+  try {
+    await recordReturnRefundAccounting(request, refundMethod, req.user?._id || null);
+  } catch (error) {
+    accounting = `not recorded: ${error.message}`;
+  }
+
   res.json({
     message: 'Refund record saved successfully.',
     returnRequest: request,
+    accounting,
+  });
+}
+
+/**
+ * Journal entry for a refunded return (the order was delivered and paid, so its
+ * revenue was already recognised):
+ *   platform items   → Dr 4100 Sales Returns
+ *   marketplace items→ Dr 2200 Seller Payables (Store Owner's share) + Dr 4300 commission
+ *   Cr cash / bank / Stripe clearing for the refund.
+ */
+async function recordReturnRefundAccounting(request, method, createdBy) {
+  const order = await Order.findOne({ id: request.orderId }).lean();
+  const lines = [];
+  let total = 0;
+  let houseAmount = 0;
+  let sellerShare = 0;
+  let commission = 0;
+
+  for (const item of request.items) {
+    const amount = roundMoney(Number(item.unitPrice || 0) * Number(item.quantity || 0));
+    total = roundMoney(total + amount);
+    const orderItem = (order?.items || []).find((line) => Number(line.id) === Number(item.productId));
+
+    if (orderItem?.sellerId) {
+      const sub = (order.sellerOrders || []).find((so) => sameId(so.sellerId, orderItem.sellerId));
+      const rate = Number(sub?.commissionRate || 0);
+      const itemCommission = roundMoney((amount * rate) / 100);
+      commission = roundMoney(commission + itemCommission);
+      sellerShare = roundMoney(sellerShare + amount - itemCommission);
+    } else {
+      houseAmount = roundMoney(houseAmount + amount);
+    }
+  }
+
+  if (total <= 0) return null;
+  if (houseAmount > 0) lines.push({ accountCode: '4100', debit: houseAmount, credit: 0, description: 'Sales returns' });
+  if (sellerShare > 0) lines.push({ accountCode: '2200', debit: sellerShare, credit: 0, description: 'Store Owner share of returned items' });
+  if (commission > 0) lines.push({ accountCode: '4300', debit: commission, credit: 0, description: 'Commission on returned items' });
+  lines.push({
+    accountCode: { cash: '1000', bank: '1010', stripe: '1020' }[method] || '1010',
+    debit: 0,
+    credit: total,
+    description: `Refund ${request.refundReference}`,
+  });
+
+  return createAutomaticJournalEntry({
+    sourceType: 'customer_refund',
+    sourceId: `return:${request.returnNumber}`,
+    memo: `Refund for return ${request.returnNumber} (order ${request.orderId})`,
+    currency: 'USD',
+    date: new Date(),
+    createdBy,
+    lines,
   });
 }

@@ -59,7 +59,7 @@ export default function AdminLayout() {
     `${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`.toUpperCase() || 'A';
 
   return (
-    <div className="min-h-screen bg-page font-sans text-ink lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
+   <div className="luxora-admin-shell min-h-screen bg-page font-sans text-ink lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
       <meta name="robots" content="noindex" />
 
       <AdminSidebar

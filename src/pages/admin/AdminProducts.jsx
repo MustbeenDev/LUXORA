@@ -8,6 +8,7 @@ import { adminButton } from '../../componentscopy/admin/adminStyles';
 import ImageWithFallback from '../../componentscopy/common/ImageWithFallback';
 import Pagination from '../../componentscopy/shop/Pagination';
 import { CATEGORY_OPTIONS } from '../../data/filterOptions';
+import { useCategoryTreeVersion } from '../../data/categoryTree';
 import { BRAND } from '../../data/siteConfig';
 import { useShop } from '../../hooks/useShop';
 import { useUrlFilters } from '../../hooks/useUrlFilters';
@@ -70,13 +71,14 @@ export default function AdminProducts() {
     return options.some((option) => option.value === value) ? value : DEFAULTS[key];
   };
   const query = searchParams.get('q') ?? '';
+  const treeVersion = useCategoryTreeVersion(); // re-render when categories load or change
   const category = read('category', CATEGORY_OPTIONS);
   const stock = read('stock', STOCK_FILTERS);
   const sort = read('sort', PRODUCT_SORTS);
 
   const filtered = useMemo(
-    () => filterAdminProducts(products, { query, category, stock, sort }),
-    [products, query, category, stock, sort],
+    () => filterAdminProducts(products, { query, category, stock, sort, treeVersion }),
+    [products, query, category, stock, sort, treeVersion],
   );
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const page = Math.min(Math.max(1, Number(searchParams.get('page')) || 1), totalPages);
@@ -170,7 +172,7 @@ export default function AdminProducts() {
               <option value="all">All categories</option>
               {CATEGORY_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {`${'\u00A0\u00A0\u00A0'.repeat(option.depth || 0)}${option.depth ? '↳ ' : ''}${option.label}`}
                 </option>
               ))}
             </select>

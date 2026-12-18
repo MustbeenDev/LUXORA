@@ -9,20 +9,59 @@ import {
   countActiveFilters,
   filterProducts,
   getFacetCounts,
+  isInCategory,
   sortProducts,
   toggleInArray,
 } from '../utils/catalog';
 
+const getProductPrice = (product) => {
+  const sellerPrices = (product.sellers || [])
+    .map((seller) => Number(seller.price))
+    .filter((price) => Number.isFinite(price) && price > 0);
+
+  if (sellerPrices.length) {
+    return Math.min(...sellerPrices);
+  }
+
+  return Number(product.price ?? product.salePrice ?? 0);
+};
+
+const normalizeMarketplaceProduct = (product) => {
+  if (!Array.isArray(product.sellers)) return product;
+
+  const sellers = product.sellers;
+  const lowestPrice = getProductPrice(product);
+
+  return {
+    ...product,
+    price: lowestPrice,
+    salePrice: lowestPrice,
+    inStock: sellers.some(
+      (seller) => Number(seller.stockQuantity) > 0,
+    ),
+    sellers,
+    sellerCount: sellers.length,
+  };
+};
+
 /**
- * Search, filters, sorting, view mode and pagination for the product listing.
- * Every change that alters the result set resets to page 1.
+ * Search, filters, sorting, view mode and pagination.
+ * Supports both normal catalog products and marketplace products.
  */
-export function useCatalog(products) {
+export function useCatalog(products = []) {
   const [searchQuery, setSearchQueryState] = useState('');
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [sortBy, setSortByState] = useState(DEFAULT_SORT);
   const [view, setView] = useState('grid');
   const [page, setPage] = useState(1);
+  // The category page (/category/:slug) limits everything to one category and its
+  // sub-categories. Separate from the sidebar filters, so "Clear all" keeps it.
+  const [categoryScope, setCategoryScopeState] = useState(null);
+
+  const normalizedProducts = useMemo(
+    () => products.map(normalizeMarketplaceProduct),
+    [products],
+  );
 
   const setSearchQuery = useCallback((query) => {
     setSearchQueryState(query);
@@ -30,14 +69,48 @@ export function useCatalog(products) {
   }, []);
 
   const toggleFilter = useCallback((group, value) => {
-    setFilters((prev) => ({ ...prev, [group]: toggleInArray(prev[group], value) }));
+    setFilters((prev) => ({
+      ...prev,
+      [group]: toggleInArray(prev[group], value),
+    }));
     setPage(1);
   }, []);
 
   const setPriceRange = useCallback(([min, max]) => {
-    const safeMin = Math.max(PRICE_LIMITS.min, Math.min(min, max));
-    const safeMax = Math.min(PRICE_LIMITS.max, Math.max(min, max));
-    setFilters((prev) => ({ ...prev, price: [safeMin, safeMax] }));
+    const safeMin = Math.max(
+      PRICE_LIMITS.min,
+      Math.min(min, max),
+    );
+    const safeMax = Math.min(
+      PRICE_LIMITS.max,
+      Math.max(min, max),
+    );
+
+    setFilters((prev) => ({
+      ...prev,
+      price: [safeMin, safeMax],
+    }));
+    setPage(1);
+  }, []);
+
+  const setRating = useCallback((value) => {
+    setFilters((prev) => ({
+      ...prev,
+      rating: prev.rating === value ? 0 : value,
+    }));
+    setPage(1);
+  }, []);
+
+  /**
+   * Opens a category page: limits the products to it and starts with fresh filters.
+   * `null` (leaving the page) only lifts the limit, so a menu choice made on the way
+   * out (e.g. Shop → On Sale) is kept.
+   */
+  const setCategoryScope = useCallback((slug) => {
+    setCategoryScopeState(slug || null);
+    if (!slug) return;
+    setFilters(DEFAULT_FILTERS);
+    setSearchQueryState('');
     setPage(1);
   }, []);
 
@@ -51,23 +124,32 @@ export function useCatalog(products) {
     setPage(1);
   }, []);
 
-  /** Shortcuts used by the navbar dropdowns (e.g. Shop → Bedroom). */
   const applyQuickAction = useCallback((action) => {
     if (!action) return;
+
     setSearchQueryState('');
     setPage(1);
 
     switch (action.type) {
       case 'category':
-        setFilters({ ...DEFAULT_FILTERS, categories: [action.value] });
+        setFilters({
+          ...DEFAULT_FILTERS,
+          categories: [action.value],
+        });
         break;
+
       case 'availability':
-        setFilters({ ...DEFAULT_FILTERS, availability: [action.value] });
+        setFilters({
+          ...DEFAULT_FILTERS,
+          availability: [action.value],
+        });
         break;
+
       case 'sort':
         setFilters(DEFAULT_FILTERS);
         setSortByState(action.value);
         break;
+
       case 'reset':
       default:
         setFilters(DEFAULT_FILTERS);
@@ -75,18 +157,41 @@ export function useCatalog(products) {
     }
   }, []);
 
-  const results = useMemo(
-    () => sortProducts(filterProducts(products, filters, searchQuery), sortBy),
-    [products, filters, searchQuery, sortBy],
+  const scopedProducts = useMemo(
+    () =>
+      categoryScope
+        ? normalizedProducts.filter((product) => isInCategory(product, categoryScope))
+        : normalizedProducts,
+    [normalizedProducts, categoryScope],
   );
 
-  const facetCounts = useMemo(() => getFacetCounts(products), [products]);
+  const results = useMemo(
+    () =>
+      sortProducts(
+        filterProducts(scopedProducts, filters, searchQuery),
+        sortBy,
+      ),
+    [scopedProducts, filters, searchQuery, sortBy],
+  );
+
+  const facetCounts = useMemo(
+    () => getFacetCounts(scopedProducts),
+    [scopedProducts],
+  );
 
   const totalResults = results.length;
-  const totalPages = Math.max(1, Math.ceil(totalResults / PRODUCTS_PER_PAGE));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(totalResults / PRODUCTS_PER_PAGE),
+  );
+
   const currentPage = Math.min(page, totalPages);
   const startIndex = (currentPage - 1) * PRODUCTS_PER_PAGE;
-  const pageItems = results.slice(startIndex, startIndex + PRODUCTS_PER_PAGE);
+
+  const pageItems = results.slice(
+    startIndex,
+    startIndex + PRODUCTS_PER_PAGE,
+  );
 
   return useMemo(
     () => ({
@@ -95,6 +200,9 @@ export function useCatalog(products) {
       filters,
       toggleFilter,
       setPriceRange,
+      setRating,
+      categoryScope,
+      setCategoryScope,
       clearFilters,
       activeFilterCount: countActiveFilters(filters),
       facetCounts,
@@ -117,6 +225,9 @@ export function useCatalog(products) {
       filters,
       toggleFilter,
       setPriceRange,
+      setRating,
+      categoryScope,
+      setCategoryScope,
       clearFilters,
       facetCounts,
       sortBy,
